@@ -1,0 +1,278 @@
+{
+ "question": "Which hashlib functions are suitable for storing passwords, and what settings are recommended?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "Key derivation and key stretching algorithms are designed for secure password hashing.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "Key derivation and key stretching algorithms are designed for secure password hashing."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Naive algorithms such as sha1(password) are not resistant against brute-force attacks.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "Naive algorithms such as sha1(password) are not resistant against brute-force attacks."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "A good password hashing function must be tunable, slow, and include a salt.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "A good password hashing function must be tunable, slow, and include a salt."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "The pbkdf2_hmac function provides PKCS#5 password-based key derivation function 2, which uses HMAC as a pseudorandom function.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "The function provides PKCS#5 password-based key derivation function 2. It\nuses HMAC as pseudorandom function."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "hashlib.pbkdf2_hmac and hashlib.scrypt are functions provided for password-based key derivation.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "hashlib.pbkdf2_hmac(hash_name, password, salt, iterations, dklen=None) ... The function provides PKCS#5 password-based key derivation function 2. ... hashlib.scrypt(password, *, salt, n, r, p, maxmem=0, dklen=64) ... The function provides scrypt password-based key derivation function"
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "For pbkdf2_hmac, salt should be about 16 or more bytes, and hundreds of thousands of iterations of SHA-256 are suggested.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "salt should be about 16 or more bytes from a proper source, e.g. os.urandom(). ... As of 2022, hundreds of thousands of iterations of SHA-256 are suggested."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "For scrypt, salt should be about 16 or more bytes.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "salt should be about 16 or more bytes from a proper source, e.g. os.urandom()."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "A good password hashing function must be tunable, slow, and include a salt to improve security.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "A good password hashing function must be tunable, slow, and include a salt."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The claim adds the phrase 'to improve security' which is not present in the source quote.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "General-purpose cryptographic hash functions like BLAKE2 or SHA-256 are not suitable for hashing passwords.",
+   "source": {
+    "document": "library/hashlib.html",
+    "section": null,
+    "evidence": "Salted hashing (or just hashing) with BLAKE2 or any other general-purpose cryptographic hash function, such as SHA-256, is not suitable for hashing passwords."
+   },
+   "created_by": {
+    "worker_id": "reader:library/hashlib.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Password Hashing Recommendations",
+   "sentences": [
+    {
+     "text": "General-purpose cryptographic hash functions like SHA-256 or BLAKE2 and naive algorithms like sha1 are not suitable for password storage because they lack resistance to brute-force attacks.",
+     "cites": [
+      "e2",
+      "e9"
+     ]
+    },
+    {
+     "text": "Secure password hashing requires tunable, slow algorithms that incorporate a salt, such as key derivation and stretching functions.",
+     "cites": [
+      "e1",
+      "e3",
+      "e8"
+     ]
+    },
+    {
+     "text": "The hashlib module provides pbkdf2_hmac and scrypt for this purpose.",
+     "cites": [
+      "e5"
+     ]
+    },
+    {
+     "text": "For pbkdf2_hmac, it is recommended to use a salt of at least 16 bytes and hundreds of thousands of SHA-256 iterations.",
+     "cites": [
+      "e4",
+      "e6"
+     ]
+    },
+    {
+     "text": "For scrypt, a salt of at least 16 bytes is recommended.",
+     "cites": [
+      "e7"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Password Hashing Recommendations",
+   "sentences": [
+    {
+     "text": "General-purpose cryptographic hash functions like BLAKE2 or SHA-256 and naive algorithms like sha1 are not suitable for password storage because they lack resistance to brute-force attacks.",
+     "cites": [
+      "e2",
+      "e9"
+     ]
+    },
+    {
+     "text": "Secure password hashing requires key derivation and stretching algorithms that are tunable, slow, and include a salt.",
+     "cites": [
+      "e1",
+      "e3"
+     ]
+    },
+    {
+     "text": "The pbkdf2_hmac function is available for key derivation, and for scrypt, a salt of at least 16 bytes is recommended.",
+     "cites": [
+      "e4",
+      "e7"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 11336,
+  "off": 788,
+  "on": 1390
+ }
+}

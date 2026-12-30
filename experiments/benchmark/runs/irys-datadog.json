@@ -1,0 +1,117 @@
+{
+ "question": "How did Irys and Claude Code differ on the Datadog analysis, and how strong is that evidence?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "Irys completed the task successfully, while Claude Code failed due to context window thrashing.",
+   "source": {
+    "document": "examples/datadog-strategic-analysis/COMPARISON.md",
+    "section": null,
+    "evidence": "irys-stateful-swarms (stateful swarm) | Status | **Completed successfully** ... Claude Code sub-agent (Claude Opus) | Status | **Failed — context window thrashing**"
+   },
+   "created_by": {
+    "worker_id": "reader:examples/datadog-strategic-analysis/COMPARISON.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Irys used 2,115 blackboard entries across 12 iterations to produce a 12,657-word memo, whereas Claude Code produced no output after 19 tool calls.",
+   "source": {
+    "document": "examples/datadog-strategic-analysis/COMPARISON.md",
+    "section": null,
+    "evidence": "Blackboard entries | 2,115 (1,511 observations, 512 calculations, 41 analyses, 41 gaps, 10 strategies) | ... | Iterations | 12 | Output | 12,657-word investment memo ... The sub-agent attempted to read the 7 10-K PDFs but could not hold them in its context window. After 19 tool calls and repeated context compaction cycles, the system gave up. No investment memo was produced."
+   },
+   "created_by": {
+    "worker_id": "reader:examples/datadog-strategic-analysis/COMPARISON.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "The source attributes the performance gap to the architectural difference between stateless systems that use context windows as memory and stateful swarms that use persistent blackboards.",
+   "source": {
+    "document": "examples/datadog-strategic-analysis/COMPARISON.md",
+    "section": null,
+    "evidence": "This is the fundamental architectural difference. A stateless system treats the context window as its memory — and context windows are lossy, bounded, and ephemeral. A stateful swarm treats the blackboard as its memory — and blackboards are lossless, unbounded, and persistent."
+   },
+   "created_by": {
+    "worker_id": "reader:examples/datadog-strategic-analysis/COMPARISON.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Datadog Analysis Comparison",
+   "sentences": [
+    {
+     "text": "Irys successfully completed the Datadog analysis by utilizing 2,115 blackboard entries over 12 iterations to generate a 12,657-word memo.",
+     "cites": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "text": "In contrast, Claude Code failed to produce output after 19 tool calls, reportedly due to context window thrashing.",
+     "cites": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "text": "The evidence for this performance gap is attributed to the architectural distinction between stateless systems relying on context windows and stateful swarms using persistent blackboards.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Comparison of Irys and Claude Code",
+   "sentences": [
+    {
+     "text": "The performance gap between Irys and Claude Code is attributed to the architectural distinction between stateless systems utilizing context windows as memory and stateful swarms employing persistent blackboards.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 2314,
+  "off": 483,
+  "on": 576
+ }
+}

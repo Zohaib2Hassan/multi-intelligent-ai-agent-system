@@ -1,0 +1,258 @@
+{
+ "question": "After a merge has been reverted, how do you bring that branch's changes back, and what decides which method to use?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "If the faulty side branch was fixed by adding corrections on top, you should revert the previous revert using 'git revert W'.",
+   "source": {
+    "document": "howto/revert-a-faulty-merge.adoc",
+    "section": null,
+    "evidence": "If the faulty side branch was fixed by adding corrections on top, then doing a revert of the previous revert would be the right thing to do. ... Such a \"revert of the revert\" can be done with: $ git revert W"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-a-faulty-merge.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "If the side branch was rebuilt from scratch, you should re-merge the result without doing anything else.",
+   "source": {
+    "document": "howto/revert-a-faulty-merge.adoc",
+    "section": null,
+    "evidence": "If the faulty side branch whose effects were discarded by an earlier revert of a merge was rebuilt from scratch (i.e. rebasing and fixing, as you seem to have interpreted), then re-merging the result without doing anything else fancy would be the right thing to do."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-a-faulty-merge.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Reverting a merge and then reverting the revert creates a single commit that contains all the changes of the merged commits, which can make debugging difficult because you lose the ability to pinpoint specific changes.",
+   "source": {
+    "document": "howto/revert-a-faulty-merge.adoc",
+    "section": null,
+    "evidence": "When you have a problem you are chasing down, and you hit a \"revert this merge\", what you're hitting is essentially a single commit that contains all the changes (but obviously in reverse) of all the commits that got merged. So it's debugging hell, because now you don't have lots of small changes that you can try to pinpoint which _part_ of it changes."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-a-faulty-merge.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Re-merging a branch that was previously reverted can lead to many overlapping changes and conflicts if the branch was rebuilt from scratch.",
+   "source": {
+    "document": "howto/revert-a-faulty-merge.adoc",
+    "section": null,
+    "evidence": "There will be a lot of overlapping changes that result in conflicts. So do not do \"revert of revert\" blindly without thinking.."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-a-faulty-merge.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The document states that 'revert of revert' (not re-merging) leads to overlapping changes and conflicts when the branch is rebased/rebuilt.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The decision between re-merging or reverting the revert depends on whether the branch was fixed by adding corrections on top or rebuilt from scratch.",
+   "source": {
+    "document": "howto/revert-a-faulty-merge.adoc",
+    "section": null,
+    "evidence": "To recap, these are two very different scenarios, and they want two very different resolution strategies: - If the faulty side branch was fixed by adding corrections on top, then doing a revert of the previous revert would be the right thing to do. - If the faulty side branch whose effects were discarded by an earlier revert of a merge was rebuilt from scratch (i.e. rebasing and fixing, as you seem to have interpreted), then re-merging the result without doing anything else fancy would be the right thing to do."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-a-faulty-merge.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The provided text does not contain information on how to re-apply changes from a branch after a merge revert has been performed.",
+   "source": {
+    "document": "howto/revert-branch-rebase.adoc",
+    "section": null,
+    "evidence": "I could have screwed up in any of the above steps, but in the worst case I could just have done 'git checkout master' to start over."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-branch-rebase.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The provided text does not contain information regarding the potential side effects of re-merging a branch that was previously reverted.",
+   "source": {
+    "document": "howto/revert-branch-rebase.adoc",
+    "section": null,
+    "evidence": "I could have screwed up in any of the above steps, but in the worst case I could just have done 'git checkout master' to start over."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-branch-rebase.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The provided text does not contain criteria for deciding between re-merging, rebasing, or cherry-picking to restore reverted changes.",
+   "source": {
+    "document": "howto/revert-branch-rebase.adoc",
+    "section": null,
+    "evidence": "I could have screwed up in any of the above steps, but in the worst case I could just have done 'git checkout master' to start over."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/revert-branch-rebase.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Restoring Reverted Merge Changes",
+   "sentences": [
+    {
+     "text": "The method for bringing back changes depends on whether the branch was fixed by adding corrections on top or rebuilt from scratch.",
+     "cites": [
+      "e5"
+     ]
+    },
+    {
+     "text": "If the branch was fixed by adding corrections, you should revert the previous revert using 'git revert W'.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Reverting a revert creates a single commit containing all merged changes, which can complicate debugging by obscuring specific changes.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "If the branch was rebuilt from scratch, you should re-merge the result.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Re-merging a previously reverted branch that was rebuilt from scratch can result in numerous overlapping changes and conflicts.",
+     "cites": [
+      "e4"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Restoring Reverted Merge Changes",
+   "sentences": [
+    {
+     "text": "The method for restoring changes depends on whether the branch was fixed by adding corrections on top or rebuilt from scratch.",
+     "cites": [
+      "e5"
+     ]
+    },
+    {
+     "text": "If the branch was fixed by adding corrections, you should revert the previous revert, though this can complicate debugging by obscuring individual commit history.",
+     "cites": [
+      "e1",
+      "e3"
+     ]
+    },
+    {
+     "text": "If the branch was rebuilt from scratch, you should re-merge the result.",
+     "cites": [
+      "e2"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 6697,
+  "off": 756,
+  "on": 3496,
+  "old": 888
+ },
+ "old_rejected": {
+  "e1": "quote_not_found: The quote does not appear in the source.",
+  "e4": "not_supported: The quote warns against a 'revert of revert' causing conflicts, but it does not explicitly state that 're-merging' a branch rebuilt from scratch leads to these conflicts; in fact, the other provided text suggests re-merging is the correct approach for that specific scenario.",
+  "e6": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e7": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e8": "absence_claim: It says something is missing, but the quote does not say so."
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "question": "Which tempfile functions should be avoided, and how do the alternatives differ in cleanup and security?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "mkstemp() and mkdtemp() are lower-level functions which require manual cleanup.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "mkstemp() and\nmkdtemp() are lower-level functions which require manual cleanup."
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Unlike TemporaryFile(), the user of mkstemp() is responsible for closing the file descriptor and deleting the temporary file.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "Unlike TemporaryFile(), the user of mkstemp() is responsible\nfor closing the file descriptor (for example, using os.close()) and\ndeleting the temporary file (for example, using os.remove())."
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "TemporaryFile, NamedTemporaryFile, TemporaryDirectory, and SpooledTemporaryFile provide automatic cleanup.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "TemporaryFile, NamedTemporaryFile,\nTemporaryDirectory, and SpooledTemporaryFile are high-level\ninterfaces which provide automatic cleanup"
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "mkstemp() creates a temporary file in the most secure manner possible.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "mkstemp() ... Creates a temporary file in the most secure manner possible."
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The mktemp() function is deprecated since version 2.3 and is considered insecure because a different process may create a file with the same name between the call to mktemp() and the file creation.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "Deprecated since version 2.3: Use mkstemp() instead. ... Unfortunately this is not secure, because a different process may create a file with this name in the time between the call to mktemp() and the subsequent attempt to create the file by the first process."
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "Modern functions like mkstemp() and mkdtemp() are more secure than mktemp() because they combine the steps of generating a name and creating the file, preventing race conditions.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "The solution is to combine the two steps and create the file immediately. This approach is used by mkstemp() and the other functions described above. ... Creates a temporary directory in the most secure manner possible. There are no race conditions in the directory’s creation."
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The user of mkstemp() is responsible for closing the file descriptor and deleting the temporary file, whereas TemporaryFile() and NamedTemporaryFile() can handle cleanup automatically, such as when using a context manager.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "the user of mkstemp() is responsible for closing the file descriptor (for example, using os.close()) and deleting the temporary file (for example, using os.remove()). ... # create a temporary file using a context manager\n>>> with tempfile.TemporaryFile() as fp:\n...     fp.write(b'Hello world!')\n...     fp.seek(0)\n...     fp.read()\nb'Hello world!'\n>>>\n# file is now closed and removed"
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The user of mkdtemp() is responsible for deleting the temporary directory and its contents, while the TemporaryDirectory() context manager handles this automatically.",
+   "source": {
+    "document": "library/tempfile.html",
+    "section": null,
+    "evidence": "The user of mkdtemp() is responsible for deleting the temporary directory and its contents when done with it. ... # create a temporary directory using the context manager\n>>> with tempfile.TemporaryDirectory() as tmpdirname:\n...     print('created temporary directory', tmpdirname)\n>>>\n# directory and contents have been removed"
+   },
+   "created_by": {
+    "worker_id": "reader:library/tempfile.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Functions to Avoid",
+   "sentences": [
+    {
+     "text": "The mktemp() function is deprecated and considered insecure because a race condition allows other processes to create a file with the same name before the file is created.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Security and Cleanup Differences",
+   "sentences": [
+    {
+     "text": "Modern functions like mkstemp() and mkdtemp() are more secure than mktemp() because they atomically generate a name and create the file, preventing race conditions.",
+     "cites": [
+      "e6"
+     ]
+    },
+    {
+     "text": "While mkstemp() creates files in a secure manner, it requires manual cleanup of the file descriptor and the file itself.",
+     "cites": [
+      "e1",
+      "e2",
+      "e4"
+     ]
+    },
+    {
+     "text": "Similarly, mkdtemp() requires the user to manually delete the directory and its contents.",
+     "cites": [
+      "e1",
+      "e8"
+     ]
+    },
+    {
+     "text": "In contrast, TemporaryFile, NamedTemporaryFile, TemporaryDirectory, and SpooledTemporaryFile provide automatic cleanup, such as when used with a context manager.",
+     "cites": [
+      "e3",
+      "e7",
+      "e8"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Temporary File Functions and Cleanup",
+   "sentences": [
+    {
+     "text": "The functions mkstemp() and mkdtemp() should be avoided for automatic management because they are lower-level functions that require manual cleanup.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Unlike TemporaryFile(), users of mkstemp() are responsible for closing the file descriptor and deleting the file.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "In contrast, TemporaryFile, NamedTemporaryFile, TemporaryDirectory, and SpooledTemporaryFile provide automatic cleanup.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Security Considerations",
+   "sentences": [
+    {
+     "text": "Despite requiring manual cleanup, mkstemp() creates temporary files in the most secure manner possible.",
+     "cites": [
+      "e4"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 6660,
+  "off": 851,
+  "on": 1123
+ }
+}

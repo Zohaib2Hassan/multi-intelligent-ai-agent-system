@@ -1,0 +1,283 @@
+{
+ "judged": {
+  "accepted": {
+   "S": 25,
+   "P": 2,
+   "U": 0
+  },
+  "on": {
+   "S": 30,
+   "P": 5,
+   "U": 1
+  },
+  "off": {
+   "S": 48,
+   "P": 6,
+   "U": 3
+  },
+  "rejected": {
+   "S": 25,
+   "P": 2,
+   "U": 9
+  },
+  "old_rejected": {
+   "S": 37,
+   "P": 4,
+   "U": 7
+  }
+ },
+ "per_question": {
+  "git-revert": {
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   },
+   "on": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   },
+   "off": {
+    "S": 4,
+    "P": 0,
+    "U": 1
+   },
+   "rejected": {
+    "S": 0,
+    "P": 0,
+    "U": 4
+   },
+   "old_rejected": {
+    "S": 1,
+    "P": 0,
+    "U": 4
+   }
+  },
+  "git-corrupt": {
+   "off": {
+    "S": 5,
+    "P": 0,
+    "U": 0
+   },
+   "on": {
+    "S": 6,
+    "P": 0,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 2,
+    "P": 1,
+    "U": 0
+   },
+   "accepted": {
+    "S": 2,
+    "P": 1,
+    "U": 0
+   },
+   "rejected": {
+    "S": 2,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "git-maint": {
+   "off": {
+    "S": 7,
+    "P": 0,
+    "U": 0
+   },
+   "rejected": {
+    "S": 7,
+    "P": 1,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 7,
+    "P": 1,
+    "U": 0
+   }
+  },
+  "git-reftable": {
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   },
+   "rejected": {
+    "S": 8,
+    "P": 0,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 8,
+    "P": 0,
+    "U": 0
+   },
+   "off": {
+    "S": 2,
+    "P": 1,
+    "U": 0
+   }
+  },
+  "py-licence": {
+   "accepted": {
+    "S": 2,
+    "P": 1,
+    "U": 0
+   },
+   "rejected": {
+    "S": 2,
+    "P": 0,
+    "U": 2
+   },
+   "on": {
+    "S": 3,
+    "P": 1,
+    "U": 0
+   },
+   "off": {
+    "S": 2,
+    "P": 1,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "py-gil": {
+   "off": {
+    "S": 5,
+    "P": 1,
+    "U": 0
+   },
+   "on": {
+    "S": 4,
+    "P": 1,
+    "U": 0
+   },
+   "rejected": {
+    "S": 1,
+    "P": 0,
+    "U": 1
+   },
+   "old_rejected": {
+    "S": 3,
+    "P": 0,
+    "U": 1
+   },
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "py-removed": {
+   "rejected": {
+    "S": 2,
+    "P": 0,
+    "U": 2
+   },
+   "old_rejected": {
+    "S": 6,
+    "P": 0,
+    "U": 2
+   },
+   "off": {
+    "S": 9,
+    "P": 2,
+    "U": 0
+   },
+   "on": {
+    "S": 3,
+    "P": 2,
+    "U": 0
+   },
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "irys-mcp": {
+   "on": {
+    "S": 4,
+    "P": 1,
+    "U": 1
+   },
+   "off": {
+    "S": 7,
+    "P": 1,
+    "U": 2
+   },
+   "rejected": {
+    "S": 3,
+    "P": 1,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 6,
+    "P": 2,
+    "U": 0
+   },
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "irys-swe": {
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   },
+   "off": {
+    "S": 2,
+    "P": 0,
+    "U": 0
+   },
+   "on": {
+    "S": 2,
+    "P": 0,
+    "U": 0
+   }
+  },
+  "irys-design": {
+   "off": {
+    "S": 5,
+    "P": 0,
+    "U": 0
+   },
+   "on": {
+    "S": 5,
+    "P": 0,
+    "U": 0
+   },
+   "accepted": {
+    "S": 3,
+    "P": 0,
+    "U": 0
+   },
+   "old_rejected": {
+    "S": 1,
+    "P": 0,
+    "U": 0
+   }
+  }
+ },
+ "claims": {
+  "read": 170,
+  "rejected_new": 68,
+  "rejected_old": 101
+ },
+ "sentences_removed_by_gate": 4,
+ "tokens": {
+  "shared": 175617,
+  "off": 12518,
+  "on": 71094,
+  "old": 10866
+ }
+}

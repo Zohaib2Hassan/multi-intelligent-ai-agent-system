@@ -1,0 +1,28 @@
+{
+ "locked_at": "2026-12-29 14:27:49 +0500",
+ "model": "gemini-3.1-flash-lite",
+ "sha256": {
+  "experiments/benchmark/PROTOCOL.md": "57693a84aa4639480b41f757757f2d54c4bd58c1bebafd1dd9cb0061302fb7f0",
+  "experiments/benchmark/questions.json": "02e70f677ae7ed222404679c181f2d074dc97eea2651c2474f2164a27737893d",
+  "src/intelliresearch/__init__.py": "b036938a887557be58e191b60c060bce3c1efc542193c4babb5307b6725a8cc7",
+  "src/intelliresearch/__main__.py": "b702f08515f5bfe09bd6ab3ca95fbfa5a35bfe14d081626bbec963bf60f2fb39",
+  "src/intelliresearch/audit.py": "083cd628b79aebdcdb529036d7e1dd85e694387da5a781fe6d1772b3bd79d1b4",
+  "src/intelliresearch/board.py": "3e393581c84f8a604009949171f09c31fc9d784c38c5ab6e90f8da9433783f1c",
+  "src/intelliresearch/demo.py": "c125ddbc3cf08c154b12f2a7e5e4dc2b494d9ecda8f0a0f4d2fe82cdf884780a",
+  "src/intelliresearch/llm.py": "0aecb4d5698beb9c3a9d6b899ae040965f97e4d661606d5160c1151879f7cc0c",
+  "src/intelliresearch/report.py": "408da1b051b2f7c92a380e92c7343757bbc21f3889bcb7352605ed042630c441",
+  "src/intelliresearch/sources.py": "c8957335964432809c6ccd9254ced87154f7aeddb911837710f22dd785880e09",
+  "src/intelliresearch/swarm.py": "71237a385262548556031b9f3731ad488764ad89332630cc686b3e261473ee35",
+  "src/intelliresearch/verify.py": "b60b3f511252f51115e211f6b3a7df53f3c0ce06b719d5470bce6ceece048f3f",
+  "git:BreakingChanges.adoc": "a497ce5bffac99873ce3b24a5cc549376fa050e2993dc22f4a4a6bbf3e191119",
+  "git:gitfaq.adoc": "e7b3fb68fe05f5e45822e56fe4c95de1482587a97997c87942c8deaee295ba63",
+  "git:git-gc.adoc": "e3dbc4081095faf8d2d760eb4a47a1350f89d0c772f55eaada9cfbcdbeafba8c",
+  "git:git-worktree.adoc": "9dffe46a7cb20420ea638a59b0c8e103ea0a783c4900f68258343c05ff411c9c",
+  "py:howto/free-threading-python.html": "a3c2844dd0e746fbcbfb57dfcc8fe0cfdd7aa50121b478d542ed1a70c272c05a",
+  "py:library/pickle.html": "e0a361847e77e07956479d28f97074e3658b458bcb08af707003ba2d99162103",
+  "py:library/venv.html": "f49182c37b60577766a97e6b8e3f5444cc2dbeca5bf9099e2e37fafe47809cf7",
+  "py:library/tempfile.html": "66ae8d3a724cbea25084a3529d740a65dced8449f509764c2ef29ef754a7673e",
+  "py:library/hashlib.html": "af7c83f778d20756c81ddb05b7bb6bbe969ba7b614f24f0a8501419b98e2788d",
+  "irys:examples/datadog-strategic-analysis/COMPARISON.md": "ae54f1fa302e486540cea1fe8c7ee1a5477af834735136c84f7bb368e7a4b397"
+ }
+}

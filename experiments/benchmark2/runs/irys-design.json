@@ -1,0 +1,611 @@
+{
+ "question": "Which parts of the Irys swarm design are already built, and which are only proposed?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "The orchestrator loop (Phase 6) is currently implemented in the codebase.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The orchestrator loop (Phase 6) runs up to max_iterations, dispatching workers based on blackboard state"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Debt sensors are currently implemented in the codebase.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Debt sensors (src/swarm/debt_sensors.py) measure specific failure modes: relation debt, source-object debt, severity debt, authority debt"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "The three-tier model cascade is already implemented in the runner.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "This is already implemented in the runner (src/runner.py:64-71): worker_caller (Flash Lite), synthesis_caller (Flash), reviewer_caller (Flash, configurable)."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "The concept of persistent objects that accumulate fields across entries is not implemented yet.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "There is no concept of a persistent object that accumulates fields across entries. ... This is not implemented yet."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The controller currently treats gaps as advisory rather than operational, which is a proposed change.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The introspection traces prove the system can identify gaps but treats them as advisory, not operational. ... The controller must classify gaps and enforce blocking on operational ones."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The system currently checks survival of blackboard entries post-hoc, whereas the design proposes enforcing it during construction.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The survival trace (src/swarm/survival_trace.py) already does this partially — it tracks whether blackboard entries survive into deliverables. The gap is that survival is checked post-hoc rather than enforced during construction."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The documentation distinguishes between current operational status and proposed design by noting that debt sensors run after convergence rather than inside the main loop.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "All debt sensors are env-gated and default OFF. They run after convergence, supervisor review, and state repair — NOT inside the main swarm loop."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The debt sensor system is currently implemented in src/swarm/debt_sensors.py.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The debt sensor system (`src/swarm/debt_sensors.py`) is the current implementation of what the design calls \"lenses.\""
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "The current curation system is implemented in src/swarm/curation.py.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The current curation system (`src/swarm/curation.py`) selects \"must-include\" items."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "The current synthesis system is implemented in src/swarm/synthesis.py.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The current synthesis (`src/swarm/synthesis.py`) takes curated entries + obligations and produces deliverable text"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "The survival trace system is implemented in src/swarm/survival_trace.py.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The survival trace system (`src/swarm/survival_trace.py`) already tracks whether blackboard entries appear in final deliverables."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "The introspection identifies five specific subtypes of calculation failure that the current system does not distinguish.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "The introspection identifies five specific subtypes of calculation failure that the current system doesn't distinguish:"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "The system currently accepts the risk of late-stage additions not being convergence-checked as the default option.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Currently option 2 is in effect by default."
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "The system uses a budget governor to prevent runaway loops, which is already implemented.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Budget governor: Hard token budget prevents runaway loops (already implemented: `budget_used_pct >= 85`)"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "The Blackboard as shared state component is implemented and tested.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Blackboard as shared state | Implemented, tested | 133 tests pass, used in 1251-task benchmark"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e16",
+   "type": "observation",
+   "content": "The three-tier cascade architecture is implemented.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Three-tier cascade | Implemented | Runner wires worker/synthesis/reviewer callers"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e17",
+   "type": "observation",
+   "content": "Debt sensors are implemented but currently unvalidated.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Debt sensors as lenses | Implemented, unvalidated | Sensors exist but precision/recall unknown"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e18",
+   "type": "observation",
+   "content": "Operational gap enforcement is not yet implemented.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Operational gap enforcement | Not implemented | Design is clear, no code yet"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e19",
+   "type": "observation",
+   "content": "Object permanence is not implemented.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Object permanence | Not implemented | Identified by introspection, no code"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e20",
+   "type": "observation",
+   "content": "The documentation distinguishes between operational status by categorizing components as implemented, partially implemented, or not implemented.",
+   "source": {
+    "document": "docs/SWARM_INTELLIGENCE.md",
+    "section": null,
+    "evidence": "Control-system architecture | Designed, partially implemented | `run_swarm` loop exists, but late-lifecycle stages break the control model"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/SWARM_INTELLIGENCE.md:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e21",
+   "type": "observation",
+   "content": "The loop architecture is currently implemented and runnable via the provided CLI command.",
+   "source": {
+    "document": "docs/LOOP_ARCHITECTURE.md",
+    "section": null,
+    "evidence": "Running with the loop architecture\n\n```bash\nexport SWARM_ARCH=loop\npython -m src.cli run <task_directory> --output-dir results/\n```"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/LOOP_ARCHITECTURE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e22",
+   "type": "observation",
+   "content": "The loop architecture is currently being used as a research platform to experiment with target density, convergence thresholds, extraction depth, and routing strategies.",
+   "source": {
+    "document": "docs/LOOP_ARCHITECTURE.md",
+    "section": null,
+    "evidence": "We're actively experimenting with target density, convergence thresholds, extraction depth, and routing strategies. The loop architecture is a research platform as much as a production system"
+   },
+   "created_by": {
+    "worker_id": "reader:docs/LOOP_ARCHITECTURE.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Implemented Components",
+   "sentences": [
+    {
+     "text": "The orchestrator loop, three-tier model cascade, blackboard as shared state, budget governor, curation system, synthesis system, and survival trace system are currently implemented.",
+     "cites": [
+      "e1",
+      "e3",
+      "e9",
+      "e10",
+      "e11",
+      "e14",
+      "e15",
+      "e16",
+      "e21"
+     ]
+    },
+    {
+     "text": "Debt sensors are implemented in the codebase, though they are currently unvalidated and run after convergence rather than inside the main loop.",
+     "cites": [
+      "e2",
+      "e7",
+      "e8",
+      "e17"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Proposed or Unimplemented Components",
+   "sentences": [
+    {
+     "text": "Persistent objects that accumulate fields across entries and operational gap enforcement are not yet implemented.",
+     "cites": [
+      "e4",
+      "e18",
+      "e19"
+     ]
+    },
+    {
+     "text": "The system currently treats gaps as advisory and checks blackboard entry survival post-hoc, whereas the design proposes making gaps operational and enforcing survival during construction.",
+     "cites": [
+      "e5",
+      "e6"
+     ]
+    },
+    {
+     "text": "The current system does not distinguish between five specific subtypes of calculation failure identified in the design.",
+     "cites": [
+      "e12"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Implemented Components",
+   "sentences": [
+    {
+     "text": "The orchestrator loop, three-tier model cascade, blackboard as shared state, budget governor, curation system, synthesis system, and survival trace system are currently implemented.",
+     "cites": [
+      "e1",
+      "e3",
+      "e9",
+      "e10",
+      "e11",
+      "e14",
+      "e15",
+      "e16",
+      "e21"
+     ]
+    },
+    {
+     "text": "Debt sensors are implemented in the codebase, though they are currently unvalidated and run after convergence rather than inside the main loop.",
+     "cites": [
+      "e2",
+      "e7",
+      "e8",
+      "e17"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Proposed or Unimplemented Components",
+   "sentences": [
+    {
+     "text": "Persistent objects that accumulate fields across entries and operational gap enforcement are not yet implemented.",
+     "cites": [
+      "e4",
+      "e18",
+      "e19"
+     ]
+    },
+    {
+     "text": "The system currently treats gaps as advisory and checks blackboard entry survival post-hoc, whereas the design proposes making gaps operational and enforcing survival during construction.",
+     "cites": [
+      "e5",
+      "e6"
+     ]
+    },
+    {
+     "text": "The current system does not distinguish between five specific subtypes of calculation failure identified in the design.",
+     "cites": [
+      "e12"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 11280,
+  "off": 1257,
+  "on": 10050,
+  "old": 2362
+ },
+ "old_rejected": {
+  "e13": "not_supported: The quote mentions 'option 2' is in effect, but does not define what 'option 2' is or confirm it relates to the risk of late-stage additions."
+ }
+}

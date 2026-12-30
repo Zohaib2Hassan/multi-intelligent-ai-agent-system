@@ -1,0 +1,1599 @@
+{
+  "task_instruction": "What was removed or deprecated in Python 3.9 and in Python 3.10 that can break existing code?",
+  "documents": [
+    {
+      "name": "whatsnew-3.10.txt",
+      "size_bytes": 84953
+    },
+    {
+      "name": "whatsnew-3.9.txt",
+      "size_bytes": 63327
+    }
+  ],
+  "entries": [
+    {
+      "id": "e1",
+      "type": "observation",
+      "content": "In Python 3.10, the distutils module is deprecated.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "PEP 632, Deprecate distutils module."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "observation",
+      "content": "In Python 3.10, the Py_UNICODE encoder APIs were removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "PEP 624, Remove Py_UNICODE encoder APIs"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e3",
+      "type": "observation",
+      "content": "The co_lnotab attribute of code objects is deprecated and will be removed in 3.12.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The co_lnotab attribute of code objects is deprecated and will be removed in 3.12."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:2",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "observation",
+      "content": "The bdist_wininst command was removed in Python 3.9.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The bdist_wininst command deprecated in Python 3.8 has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:3",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 3.9",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e5",
+      "type": "observation",
+      "content": "A SyntaxError is raised when deleting the __debug__ constant in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "A SyntaxError (instead of a NameError) will be raised when deleting\nthe __debug__ constant."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:3",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "observation",
+      "content": "Annotations containing yield, yield from, await or named expressions are forbidden under from __future__ import annotations in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Annotations consist of yield, yield from, await or named expressions\nare now forbidden under from __future__ import annotations due to their side\neffects."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:3",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e7",
+      "type": "observation",
+      "content": "In Python 3.10, collections.abc.Callable may raise a TypeError for invalid forms of parameterization that previously passed silently.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Note that a TypeError may be raised for invalid forms of parameterizing\ncollections.abc.Callable which may have passed silently in Python 3.9."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:3",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 3.1",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e8",
+      "type": "observation",
+      "content": "The bdist_wininst command was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The bdist_wininst command deprecated in Python 3.8 has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e9",
+      "type": "observation",
+      "content": "Subclasses of typing.Protocol that only have data variables declared will now raise a TypeError when checked with isinstance unless they are decorated with @runtime_checkable.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Subclasses of typing.Protocol which only have data variables declared will now raise a TypeError when checked with isinstance unless they are decorated with @~typing.runtime_checkable."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e10",
+      "type": "observation",
+      "content": "Python 3.10 changed urllib.parse.parse_qs() and urllib.parse.parse_qsl() to allow only a single separator key, with & as the default, instead of allowing both ; and &.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Python versions earlier than Python 3.10 allowed using both ; and & as query parameter separators in urllib.parse.parse_qs() and urllib.parse.parse_qsl().  Due to security concerns, and to conform with newer W3C recommendations, this has been changed to allow only a single separator key, with & as the default."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e11",
+      "type": "observation",
+      "content": "The parser module was removed in Python 3.10, having been deprecated in Python 3.9.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed the parser module, which was deprecated in 3.9 due to the switch to the new PEG parser"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e12",
+      "type": "observation",
+      "content": "The formatter module was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed the formatter module, which was deprecated in Python 3.4."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e13",
+      "type": "observation",
+      "content": "The loop parameter was removed from most of asyncio's high-level API in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The loop parameter has been removed from most of asyncio‘s high-level API following deprecation in Python 3.8."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e14",
+      "type": "observation",
+      "content": "In Python 3.10, a deprecation warning is emitted when a numeric literal is immediately followed by a keyword.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Deprecation warning is now emitted when compiling previously valid syntax if the numeric literal is immediately followed by a keyword (like in 0in x)."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e15",
+      "type": "observation",
+      "content": "In Python 3.10, socket.htons() and socket.ntohs() raise OverflowError instead of DeprecationWarning for values that do not fit in a 16-bit unsigned integer.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "socket.htons() and socket.ntohs() now raise OverflowError instead of DeprecationWarning if the given parameter will not fit in a 16-bit unsigned integer."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e16",
+      "type": "observation",
+      "content": "The undocumented function Py_FrozenMain has been removed from the limited API in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The undocumented function Py_FrozenMain has been removed from the limited API."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e17",
+      "type": "observation",
+      "content": "In Python 3.10, Py_UNICODE_str* functions manipulating Py_UNICODE* strings were removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed Py_UNICODE_str* functions manipulating Py_UNICODE* strings."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e18",
+      "type": "observation",
+      "content": "PyUnicode_GetMax() was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed PyUnicode_GetMax(). Please migrate to new (PEP 393) APIs."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e19",
+      "type": "observation",
+      "content": "PyLong_FromUnicode() was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed PyLong_FromUnicode(). Please migrate to PyLong_FromUnicodeObject()."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e20",
+      "type": "observation",
+      "content": "PyUnicode_AsUnicodeCopy() was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed PyUnicode_AsUnicodeCopy(). Please use PyUnicode_AsUCS4Copy() or\nPyUnicode_AsWideCharString()"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e21",
+      "type": "observation",
+      "content": "The undocumented PyOS_InitInterrupts() function was removed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Removed the undocumented PyOS_InitInterrupts() function."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e22",
+      "type": "observation",
+      "content": "Calling PyDict_GetItem() without the GIL held is no longer allowed in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Calling PyDict_GetItem() without GIL held had been allowed\nfor historical reason. It is no longer allowed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e23",
+      "type": "observation",
+      "content": "PyUnicode_FromUnicode(NULL, size) and PyUnicode_FromStringAndSize(NULL, size) raise DeprecationWarning in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "PyUnicode_FromUnicode(NULL, size) and PyUnicode_FromStringAndSize(NULL, size)\nraise DeprecationWarning now."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e24",
+      "type": "observation",
+      "content": "PyList_SET_ITEM(), PyTuple_SET_ITEM() and PyCell_SET() macros can no longer be used as l-value or r-value in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "PyList_SET_ITEM(), PyTuple_SET_ITEM() and\nPyCell_SET() macros can no longer be used as l-value or r-value."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:7",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e25",
+      "type": "observation",
+      "content": "In Python 3.10, the ast.h, asdl.h, and Python-ast.h header files were removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Remove ast.h, asdl.h, and Python-ast.h header files."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:8",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e26",
+      "type": "observation",
+      "content": "In Python 3.10, compiler and parser functions using the struct _mod type were removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Remove the compiler and parser functions using struct _mod type, because the public AST C API was removed"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:8",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e27",
+      "type": "observation",
+      "content": "In Python 3.10, the pyarena.h header file and its associated functions were removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Remove the pyarena.h header file with functions"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:8",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e28",
+      "type": "observation",
+      "content": "In Python 3.10, the PyThreadState.use_tracing member was removed.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "The PyThreadState.use_tracing member has been removed to optimize Python."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:8",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e29",
+      "type": "observation",
+      "content": "In Python 3.10.7, converting between int and str in bases other than 2, 4, 8, 16, or 32 now raises a ValueError if the number of digits exceeds 4300.",
+      "source": {
+        "document": "whatsnew-3.10.txt",
+        "section": null,
+        "evidence": "Converting between int and str in bases other than 2 (binary), 4, 8 (octal), 16 (hexadecimal), or 32 such as base 10 (decimal) now raises a ValueError if the number of digits in string form is above a limit... The default limit is 4300 digits in string form."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.10.txt:8",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 3.1, 7",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e30",
+      "type": "observation",
+      "content": "Aliases to Abstract Base Classes in the collections module will be removed from Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Aliases to Abstract Base Classes in the collections module, like collections.Mapping alias to collections.abc.Mapping, are kept for one last release for backward compatibility. They will be removed from Python 3.10."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e31",
+      "type": "observation",
+      "content": "In Python 3.10, the old parser will be deleted and so will all functionality that depends on it (primarily the parser module).",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "In Python 3.10, the old parser will be deleted and so will all functionality that depends on it (primarily the parser module, which has long been deprecated)."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e32",
+      "type": "observation",
+      "content": "Unparenthesized lambda expressions can no longer be the expression part in an if clause in comprehensions and generator expressions.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Unparenthesized lambda expressions can no longer be the expression part in an\nif clause in comprehensions and generator expressions."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e33",
+      "type": "observation",
+      "content": "__import__() now raises ImportError instead of ValueError when a relative import goes past its top-level package.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "__import__() now raises ImportError instead of\nValueError, which used to occur when a relative import went past\nits top-level package."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e34",
+      "type": "observation",
+      "content": "Parallel running of aclose(), asend(), or athrow() is now prohibited.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Parallel running of aclose() / asend() /\nathrow() is now prohibited"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:1",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e35",
+      "type": "observation",
+      "content": "In Python 3.9, the reuse_address parameter of asyncio.loop.create_datagram_endpoint() is no longer supported.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "the reuse_address parameter of asyncio.loop.create_datagram_endpoint() is no longer supported."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:2",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e36",
+      "type": "observation",
+      "content": "In Python 3.9, daemon threads were removed from ThreadPoolExecutor and ProcessPoolExecutor.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Removed daemon threads from ThreadPoolExecutor and ProcessPoolExecutor."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:2",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e37",
+      "type": "observation",
+      "content": "Starting with Python 3.9.5, the ipaddress module no longer accepts any leading zeros in IPv4 address strings.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Starting with Python 3.9.5 the ipaddress module no longer accepts any leading zeros in IPv4 address strings."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:2",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e38",
+      "type": "observation",
+      "content": "In Python 3.9, importlib.util.resolve_name() now raises ImportError instead of ValueError for invalid relative import attempts.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "importlib.util.resolve_name() now raises ImportError instead of ValueError for invalid relative import attempts."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:2",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e39",
+      "type": "observation",
+      "content": "The Public C API functions PyParser_SimpleParseStringFlags(), PyParser_SimpleParseStringFlagsFilename(), PyParser_SimpleParseFileFlags() and PyNode_Compile() are deprecated and will be removed in Python 3.10 together with the old parser.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The Public C API functions PyParser_SimpleParseStringFlags(),\nPyParser_SimpleParseStringFlagsFilename(), PyParser_SimpleParseFileFlags() and PyNode_Compile()\nare deprecated and will be removed in Python 3.10 together with the old parser."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:3",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e40",
+      "type": "observation",
+      "content": "The nntplib.NNTP methods xpath() and xgtitle() have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "nntplib.NNTP: xpath() and xgtitle() methods have been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e41",
+      "type": "observation",
+      "content": "The array.array methods tostring() and fromstring() have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "array.array: tostring() and fromstring() methods have been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e42",
+      "type": "observation",
+      "content": "The undocumented sys.callstats() function has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The undocumented sys.callstats() function has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e43",
+      "type": "observation",
+      "content": "The sys.getcheckinterval() and sys.setcheckinterval() functions have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The sys.getcheckinterval() and sys.setcheckinterval() functions have\nbeen removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e44",
+      "type": "observation",
+      "content": "The C function PyImport_Cleanup() has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The C function PyImport_Cleanup() has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e45",
+      "type": "observation",
+      "content": "The _dummy_thread and dummy_threading modules have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "_dummy_thread and dummy_threading modules have been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e46",
+      "type": "observation",
+      "content": "The aifc.openfp(), sunau.openfp(), and wave.openfp() aliases have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "aifc.openfp() alias to aifc.open(), sunau.openfp() alias to\nsunau.open(), and wave.openfp() alias to wave.open() have been\nremoved."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e47",
+      "type": "observation",
+      "content": "The isAlive() method of threading.Thread has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The isAlive() method of threading.Thread\nhas been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e48",
+      "type": "observation",
+      "content": "The getchildren() and getiterator() methods of ElementTree and Element classes have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Methods getchildren() and getiterator() of classes\nElementTree and\nElement in the ElementTree\nmodule have been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e49",
+      "type": "observation",
+      "content": "The old plistlib API has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The old plistlib API has been removed, it was deprecated since Python\n3.4."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e50",
+      "type": "observation",
+      "content": "The C function PyGen_NeedsFinalizing has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The C function PyGen_NeedsFinalizing has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e51",
+      "type": "observation",
+      "content": "The base64.encodestring() and base64.decodestring() aliases have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "base64.encodestring() and base64.decodestring(), aliases deprecated\nsince Python 3.1, have been removed"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e52",
+      "type": "observation",
+      "content": "The fractions.gcd() function has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "fractions.gcd() function has been removed, it was deprecated since Python\n3.5"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e53",
+      "type": "observation",
+      "content": "The buffering parameter of bz2.BZ2File has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The buffering parameter of bz2.BZ2File has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e54",
+      "type": "observation",
+      "content": "The encoding parameter of json.loads() has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The encoding parameter of json.loads() has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e55",
+      "type": "observation",
+      "content": "The statements with (await asyncio.lock): and with (yield from asyncio.lock): are no longer supported.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "with (await asyncio.lock): and with (yield from asyncio.lock): statements are\nnot longer supported"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s2"
+      ]
+    },
+    {
+      "id": "e56",
+      "type": "observation",
+      "content": "The sys.getcounts() function, the -X showalloccount command line option, and the show_alloc_count field of the C structure PyConfig have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The sys.getcounts() function, the -X showalloccount command line\noption and the show_alloc_count field of the C structure\nPyConfig have been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e57",
+      "type": "observation",
+      "content": "The _field_types attribute of the typing.NamedTuple class has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The _field_types attribute of the typing.NamedTuple class\nhas been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e58",
+      "type": "observation",
+      "content": "The symtable.SymbolTable.has_exec() method has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The symtable.SymbolTable.has_exec() method has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e59",
+      "type": "observation",
+      "content": "The asyncio.Task.current_task() and asyncio.Task.all_tasks() have been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The asyncio.Task.current_task() and asyncio.Task.all_tasks()\nhave been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e60",
+      "type": "observation",
+      "content": "The unescape() method in the html.parser.HTMLParser class has been removed.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The unescape() method in the html.parser.HTMLParser class\nhas been removed"
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e61",
+      "type": "observation",
+      "content": "The logging.getLogger() API now returns the root logger when passed the name 'root', whereas previously it returned a non-root logger named 'root'.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The logging.getLogger() API now returns the root logger when passed\nthe name 'root', whereas previously it returned a non-root logger named\n'root'."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e62",
+      "type": "observation",
+      "content": "The ipaddress module no longer accepts any leading zeros in IPv4 address strings.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Starting with Python 3.9.5 the ipaddress module no longer\naccepts any leading zeros in IPv4 address strings."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:4",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e63",
+      "type": "observation",
+      "content": "The tp_print slot of PyTypeObject has been removed in Python 3.9.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "The tp_print slot of PyTypeObject has been removed."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e64",
+      "type": "observation",
+      "content": "Several free list clearing functions were removed from the C API in Python 3.9, including PyAsyncGen_ClearFreeLists, PyContext_ClearFreeList, PyDict_ClearFreeList, PyFloat_ClearFreeList, PyFrame_ClearFreeList, PyList_ClearFreeList, PyMethod_ClearFreeList, PyCFunction_ClearFreeList, PySet_ClearFreeList, PyTuple_ClearFreeList, and PyUnicode_ClearFreeList.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Removed the following functions from the C API. Call PyGC_Collect() explicitly to clear all free lists.\n(Contributed by Inada Naoki and Victor Stinner in bpo-37340,\nbpo-38896 and bpo-40428.)\n\n\n\nPyAsyncGen_ClearFreeLists()\n\nPyContext_ClearFreeList()\n\nPyDict_ClearFreeList()\n\nPyFloat_ClearFreeList()\n\nPyFrame_ClearFreeList()\n\nPyList_ClearFreeList()\n\nPyMethod_ClearFreeList() and PyCFunction_ClearFreeList():\nthe free lists of bound method objects have been removed.\n\nPySet_ClearFreeList(): the set free list has been removed\nin Python 3.4.\n\nPyTuple_ClearFreeList()\n\nPyUnicode_ClearFreeList(): the Unicode free list has been removed in\nPython 3.3."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 3.9",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e65",
+      "type": "observation",
+      "content": "Py_UNICODE_MATCH was removed in Python 3.9.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Removed Py_UNICODE_MATCH. It has been deprecated by PEP 393, and\nbroken since Python 3.3."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 3.9",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e66",
+      "type": "observation",
+      "content": "The behavior of typing.Literal was changed in Python 3.9.1, causing Literal[0] == Literal[False] to evaluate to False instead of True.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Literal comparisons now respect types.  For example,\nLiteral[0] == Literal[False] previously evaluated to True.  It is\nnow False."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:5",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    },
+    {
+      "id": "e67",
+      "type": "observation",
+      "content": "In Python 3.9.2, the collections.abc.Callable generic change means that code accessing arguments via typing.get_args() or __args__ needs to account for the change, and invalid forms of parameterizing collections.abc.Callable will become a TypeError in Python 3.10.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Code which accesses the arguments via typing.get_args() or __args__ need to account for this change. A DeprecationWarning may be emitted for invalid forms of parameterizing collections.abc.Callable which may have passed silently in Python 3.9.1. This DeprecationWarning will become a TypeError in Python 3.10."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": false,
+      "status": "rejected",
+      "reason": "number_mismatch: Not in the quote: 2",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s1"
+      ]
+    },
+    {
+      "id": "e68",
+      "type": "observation",
+      "content": "In Python 3.9.2, urllib.parse.parse_qs() and urllib.parse.parse_qsl() were changed to allow only a single separator key, with & as the default, removing support for using ; as a separator.",
+      "source": {
+        "document": "whatsnew-3.9.txt",
+        "section": null,
+        "evidence": "Earlier Python versions allowed using both ; and & as query parameter separators in urllib.parse.parse_qs() and urllib.parse.parse_qsl(). Due to security concerns, and to conform with newer W3C recommendations, this has been changed to allow only a single separator key, with & as the default."
+      },
+      "created_by": {
+        "worker_id": "reader:whatsnew-3.9.txt:6",
+        "description": "",
+        "iteration": 1
+      },
+      "verified": true,
+      "status": "active",
+      "reason": "",
+      "tags": [],
+      "contradicts": [],
+      "addresses_signals": [
+        "s3"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "type": "question",
+      "content": "What specific modules, functions, or methods were removed in Python 3.9 that could cause compatibility issues?",
+      "status": "addressed"
+    },
+    {
+      "id": "s2",
+      "type": "question",
+      "content": "What syntax changes or deprecated features were removed in Python 3.10 that might break existing code?",
+      "status": "addressed"
+    },
+    {
+      "id": "s3",
+      "type": "question",
+      "content": "Are there any behavioral changes in Python 3.9 or 3.10 regarding standard library functions that could lead to runtime errors?",
+      "status": "addressed"
+    }
+  ]
+}

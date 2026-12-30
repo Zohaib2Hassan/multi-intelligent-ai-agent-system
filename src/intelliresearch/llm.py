@@ -1,0 +1,106 @@
+"""One client for any OpenAI-compatible chat endpoint: Gemini (default), Ollama, Lemonade, others."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from typing import Protocol
+from urllib.parse import urlparse
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"   # same worker default as irys-stateful-swarms
+LIST_KEYS = {"planner": "questions", "reader": "claims", "repairer": "repairs", "skeptic": "reviews", "writer": "sections"}
+RETRY_CODES = {429, 500, 502, 503, 504}
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class LLM(Protocol):
+    def ask(self, role: str, prompt: str) -> dict: ...
+
+
+def parse_json(text: str, list_key: str | None = None) -> dict:
+    """Read a JSON object from a model reply, tolerating a ```json fence.
+
+    Models sometimes return the bare list, or wrap the object in a list; list_key names that list.
+    """
+    body = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text or "")
+    try:
+        value = json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise LLMError(f"The model did not return valid JSON: {exc}") from exc
+    if isinstance(value, list) and list_key:
+        if len(value) == 1 and isinstance(value[0], dict) and list_key in value[0]:
+            return value[0]
+        return {list_key: value}
+    if not isinstance(value, dict):
+        raise LLMError("The model returned JSON that is not an object.")
+    return value
+
+
+class ChatLLM:
+    def __init__(self, base_url: str, model: str, api_key: str = "", timeout: int = 60):
+        url = urlparse(base_url)
+        local = url.hostname in {"localhost", "127.0.0.1", "::1"}
+        if url.scheme != "https" and not (url.scheme == "http" and local):
+            raise LLMError("The model URL must use https (http is allowed only for localhost).")
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.model, self.api_key, self.timeout = model, api_key, timeout
+        self.tokens = 0
+        self._lock = threading.Lock()
+
+    @classmethod
+    def from_env(cls) -> "ChatLLM":
+        base = os.environ.get("IR_BASE_URL")
+        model = os.environ.get("IR_MODEL", DEFAULT_MODEL)
+        if base:   # never send the Gemini key to a custom endpoint
+            return cls(base, model, os.environ.get("IR_API_KEY", ""))
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise LLMError("No model is configured. Set GEMINI_API_KEY, or IR_BASE_URL and IR_MODEL.")
+        return cls(GEMINI_URL, model, key)
+
+    def ask(self, role: str, prompt: str) -> dict:
+        try:
+            return parse_json(self._complete(prompt), LIST_KEYS.get(role))
+        except LLMError as exc:
+            if "JSON" not in str(exc):
+                raise
+            return parse_json(self._complete(prompt + "\n\nReturn ONLY one valid JSON object."), LIST_KEYS.get(role))
+
+    def _complete(self, prompt: str) -> str:
+        body = json.dumps({"model": self.model, "temperature": 0,
+                           "response_format": {"type": "json_object"},
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        for attempt in range(5):
+            problem = ""
+            try:
+                request = urllib.request.Request(self.url, body, headers)
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    data = json.load(response)
+                with self._lock:
+                    self.tokens += (data.get("usage") or {}).get("total_tokens", 0)
+                return data["choices"][0]["message"]["content"] or ""
+            except urllib.error.HTTPError as exc:
+                if exc.code not in RETRY_CODES or attempt == 4:
+                    raise LLMError(f"Model request failed: HTTP {exc.code} {exc.read(300)!r}") from exc
+                problem = f"HTTP {exc.code}"
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if attempt == 4:
+                    raise LLMError(f"Could not reach the model: {exc}") from exc
+                problem = str(exc)
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
+                raise LLMError(f"Unexpected reply from the model endpoint: {exc!r}") from exc
+            print(f"Model request failed ({problem}), retrying in {2 ** attempt}s", file=sys.stderr)
+            time.sleep(2 ** attempt)
+        raise LLMError("Model request failed.")

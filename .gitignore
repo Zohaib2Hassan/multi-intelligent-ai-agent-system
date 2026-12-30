@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.env
+.env.*
+results/
+irys-stateful-swarms/
+
+# Private working notes
+PLAN.md
+submission/

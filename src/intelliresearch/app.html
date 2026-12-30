@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Intelligent AI Agent System</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--card:#fff;--fg:#1d2433;--mut:#5d6675;--line:#d9d6cd;--ok:#1b6b4a;--on:#fff;--bad:#a63a2b}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--card:#1c232e;--fg:#e8e6e0;--mut:#a0a8b5;--line:#333b48;--ok:#6cc79f;--on:#10151c;--bad:#ee9384}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:36px 20px 60px}
+h1{font:600 30px/1.2 Georgia,serif;margin:0 0 6px}h2{font:600 20px/1.3 Georgia,serif;margin:0}
+.mut{color:var(--mut)}.small{font-size:14px}.bad{color:var(--bad)}
+form{margin-top:26px}label,legend{display:block;font-weight:600;margin:0 0 6px}
+textarea{width:100%;min-height:84px;padding:10px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;resize:vertical}
+#drop{margin-top:20px;padding:18px;border:1px dashed var(--mut);border-radius:6px;background:var(--card)}
+#drop.over{border:1px solid var(--ok)}
+#pick{color:transparent;max-width:100%;margin-bottom:6px}#pick::file-selector-button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.next{margin-top:16px}.tight{margin-top:0}#url{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#saved{margin-top:36px}#saved ul{list-style:none;padding:0;margin:8px 0 0}#saved li{padding:9px 0;border-top:1px solid var(--line)}#saved button{text-align:left;color:var(--fg);overflow-wrap:anywhere}
+#files{list-style:none;margin:0;padding:0}#files li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#files:not(:empty){margin-top:12px}
+button{font:inherit;padding:9px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;cursor:pointer}
+button.main{background:var(--ok);border-color:var(--ok);color:var(--on);font-weight:600}
+button.link{padding:0;border:0;background:none;text-decoration:underline;color:var(--mut)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+#steps{list-style:none;padding:0;margin:28px 0 0}#steps li{padding:9px 0 9px 28px;border-top:1px solid var(--line);color:var(--mut);position:relative}
+#steps li::before{content:"";position:absolute;left:4px;top:16px;width:10px;height:10px;border:2px solid var(--line);border-radius:50%}
+#steps li.now{color:var(--fg);font-weight:600}#steps li.now::before{border-color:var(--ok)}
+#steps li.did::before{background:var(--ok);border-color:var(--ok)}
+#result{margin-top:32px}iframe{width:100%;height:75vh;margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+</style>
+<main>
+  <h1>Multi-Intelligent AI Agent System</h1>
+  <p class="mut">Ask a question about your documents. You get an answer with proof, and a list of what was rejected.</p>
+  <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
+
+  <form id="form">
+    <label for="question">Your question</label>
+    <textarea id="question" maxlength="1000" placeholder="What was removed in the new version that can break my code?"></textarea>
+    <div id="drop">
+      <label for="pick">Your documents</label>
+      <input id="pick" type="file" multiple accept=".txt,.md,.html,.htm,.pdf">
+      <div class="mut small">Choose files or drop them here: .txt, .md, .html or .pdf, up to 20.</div>
+      <label for="url" class="next">Or add a web page</label>
+      <div class="row tight"><input id="url" type="url" placeholder="https://"><button type="button" id="addurl">Add page</button></div>
+      <ul id="files"></ul>
+    </div>
+    <p class="mut small">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
+    <div class="row">
+      <button class="main" id="go">Make my report</button>
+      <button type="button" id="demo">Run the offline demo</button>
+      <button type="button" id="example" hidden>See the Python example</button>
+    </div>
+  </form>
+  <p id="message" class="bad" role="alert"></p>
+
+  <ol id="steps" hidden>
+    <li data-step="plan">Planner splits your question</li>
+    <li data-step="read">Readers find claims and copy the proof</li>
+    <li data-step="verify">Code checks the quotes and numbers</li>
+    <li data-step="repair">Rejected claims get one second try</li>
+    <li data-step="challenge">Skeptic looks for weak claims</li>
+    <li data-step="write">Writer writes, then code checks each sentence</li>
+  </ol>
+  <p id="status" class="mut small" role="status"></p>
+
+  <section id="result" hidden>
+    <h2 id="title" tabindex="-1">Your report</h2>
+    <p id="numbers"></p>
+    <a id="open" target="_blank" rel="noopener">Open the report in a new tab</a>
+    <iframe id="frame" title="Report"></iframe>
+  </section>
+
+  <section id="saved" hidden>
+    <h2>Saved reports</h2>
+    <ul id="savedlist"></ul>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id), chosen = new Map();
+const STEPS = [...document.querySelectorAll("#steps li")];
+let ready = false, busy = false, began = 0;
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function buttons() { $("go").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function say(text) { $("message").textContent = text || ""; }
+
+function list() {
+  $("files").replaceChildren(...[...chosen].map(([name, {size}]) => {
+    const li = document.createElement("li"), label = document.createElement("span"), remove = document.createElement("button");
+    label.textContent = `${name} (${Math.max(1, Math.round(size / 1000))} KB)`;
+    remove.type = "button"; remove.className = "link"; remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${name}`);
+    remove.onclick = () => { chosen.delete(name); list(); };
+    li.append(label, remove);
+    return li;
+  }));
+}
+
+function base64(bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+}
+
+async function post(path, body) {
+  const reply = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.error);
+  return data;
+}
+const explain = error => say(error instanceof TypeError ? "The app is not running. Start it again." : error.message);
+
+$("addurl").onclick = async () => {
+  if (!$("url").value.trim()) { say("Please type a web link."); return $("url").focus(); }
+  say(); $("addurl").disabled = true; $("addurl").textContent = "Adding";
+  try {
+    const page = await post("/fetch", {url: $("url").value});
+    chosen.set(page.name, {text: page.text, size: page.text.length, web: true});
+    $("url").value = ""; list();
+  } catch (error) { explain(error); }
+  $("addurl").disabled = false; $("addurl").textContent = "Add page";
+};
+$("url").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("addurl").click(); } };
+
+async function showSaved() {
+  const {reports} = await (await fetch("/saved")).json();
+  $("saved").hidden = !reports.length;
+  $("savedlist").replaceChildren(...reports.map(r => {
+    const li = document.createElement("li"), open = document.createElement("button"), when = document.createElement("div");
+    open.type = "button"; open.className = "link"; open.textContent = r.question;
+    open.onclick = () => { say(); show(r.id, r.question, `Saved ${r.time}`); };
+    when.className = "mut small"; when.textContent = r.time;
+    li.append(open, when);
+    return li;
+  }));
+}
+
+async function add(files) {
+  const problems = [];
+  for (const file of files) {
+    if (!/\.(txt|md|html?|pdf)$/i.test(file.name)) { problems.push(`${file.name}: only .txt, .md, .html and .pdf files work.`); continue; }
+    try {
+      const data = await file.arrayBuffer();
+      chosen.set(file.name, /\.pdf$/i.test(file.name) ? {text: base64(new Uint8Array(data)), size: data.byteLength}
+        : {text: new TextDecoder("utf-8", {fatal: true}).decode(data), size: data.byteLength});
+    }
+    catch { problems.push(`${file.name} could not be read. Save it as UTF-8 text.`); }
+  }
+  say(problems.join(" "));
+  list();
+}
+$("pick").onchange = async e => { await add([...e.target.files]); e.target.value = ""; };
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); add([...e.dataTransfer.files]); };
+
+function show(id, title, numbers) {
+  $("title").textContent = title; $("numbers").textContent = numbers;
+  $("open").href = $("frame").src = `/report/${id}`;
+  $("result").hidden = false;
+  $("title").focus();
+}
+
+async function start(path, body) {
+  say(); $("result").hidden = true; busy = true; buttons();
+  try {
+    await post(path, body);
+    began = Date.now();
+    await watch();
+    if (busy) $("steps").scrollIntoView({block: "center"});
+  } catch (error) {
+    busy = false; buttons();
+    explain(error);
+  }
+}
+
+async function watch() {
+  let job;
+  try { job = await (await fetch("/status")).json(); }
+  catch { busy = false; buttons(); $("steps").hidden = true; $("status").textContent = ""; return say("The app has stopped. Start it again."); }
+  if (job.state === "running") {
+    const now = STEPS.findIndex(li => li.dataset.step === job.step);
+    STEPS.forEach((li, i) => { li.className = i < now ? "did" : i === now ? "now" : ""; });
+    $("steps").hidden = false;
+    $("status").textContent = `Working for ${Math.round((Date.now() - began) / 1000)} seconds. Large documents can take a few minutes.`;
+    return setTimeout(watch, 700);
+  }
+  busy = false; buttons(); $("steps").hidden = true; $("status").textContent = "";
+  if (job.state === "failed") return say(`The report could not be made. ${job.error}`);
+  show(job.report, "Your report", `${count(job.passed, "claim", "claims")} passed, ${job.rejected} rejected${job.second ? ` (${job.second} of them passed on a second try)` : ""}, ${count(job.removed, "sentence", "sentences")} removed.`
+    + (job.unread ? ` ${count(job.unread, "part", "parts")} of your documents could not be read.` : "") + ` Saved in ${job.folder}`);
+  showSaved();
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
+  if (!chosen.size) { say("Please add at least one document."); return $("pick").focus(); }
+  start("/research", {question: $("question").value, files: [...chosen].map(([name, {text, web}]) => ({name, text, web}))});
+};
+$("demo").onclick = () => start("/demo", {});
+$("example").onclick = () => { say(); show("example", "Example: Python 3.9 and 3.10", "A saved report made with a real AI model and two official Python documents."); };
+
+fetch("/status").then(r => r.json()).then(job => {
+  ready = job.ready; $("nokey").hidden = ready; $("example").hidden = !job.example;
+  if (job.state === "running") { busy = true; began = Date.now(); watch(); }
+  buttons();
+});
+showSaved();
+buttons();
+</script>
+</html>

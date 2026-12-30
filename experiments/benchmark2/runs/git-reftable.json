@@ -1,0 +1,356 @@
+{
+ "question": "What did Git 2.45, 2.46, 2.47 and 2.48 each change about the reftable backend?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "In Git 2.45, the reftable backend received optimizations for ref iteration, improved tempfile handling to avoid cruft, fixed a binary search bug, optimized reflog iteration, improved table compaction, and optimized block iteration.",
+   "source": {
+    "document": "RelNotes/2.45.0.adoc",
+    "section": null,
+    "evidence": "The code to iterate over refs with the reftable backend has seen some optimization. ... The code in reftable backend that creates new table files works better with the tempfile framework to avoid leaving cruft after a failure. ... The reftable code has its own custom binary search function whose comparison callback has an unusual interface, which caused the binary search to degenerate into a linear search, which has been corrected. ... The code to iterate over reflogs in the reftable has been optimized to reduce memory allocation and deallocation. ... The strategy to compact multiple tables of reftables after many operations accumulate many entries has been improved to avoid accumulating too many tables uncollected. ... The code to iterate over reftable blocks has seen some optimization to reduce memory allocation and deallocation."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.45.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.45",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "A unit test for reftable code was corrected to handle .nfs* cruft files left in a directory.",
+   "source": {
+    "document": "RelNotes/2.45.0.adoc",
+    "section": null,
+    "evidence": "A unit test for reftable code tried to enumerate all files in a directory after reftable operations and expected to see nothing but the files it wanted to leave there, but was fooled by .nfs* cruft files left, which has been corrected."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.45.0.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "In Git 2.46, the knobs to tweak how reftable files are written have been made available as configuration variables.",
+   "source": {
+    "document": "RelNotes/2.46.0.adoc",
+    "section": null,
+    "evidence": "The knobs to tweak how reftable files are written have been made available as configuration variables."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.46.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.46",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "In Git 2.46, a new command has been added to migrate a repository that uses the files backend for its ref storage to use the reftable backend, with limitations.",
+   "source": {
+    "document": "RelNotes/2.46.0.adoc",
+    "section": null,
+    "evidence": "A new command has been added to migrate a repository that uses the files backend for its ref storage to use the reftable backend, with limitations."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.46.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.46",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "In Git 2.46, code to write out reftable has seen some optimization and simplification.",
+   "source": {
+    "document": "RelNotes/2.46.0.adoc",
+    "section": null,
+    "evidence": "Code to write out reftable has seen some optimization and simplification."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.46.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.46",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "In Git 2.46, tests to ensure interoperability between reftable written by jgit and our code have been added and enabled in CI.",
+   "source": {
+    "document": "RelNotes/2.46.0.adoc",
+    "section": null,
+    "evidence": "Tests to ensure interoperability between reftable written by jgit and our code have been added and enabled in CI."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.46.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.46",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "In Git 2.46, a few tests in reftable library have been rewritten using the unit test framework.",
+   "source": {
+    "document": "RelNotes/2.46.0.adoc",
+    "section": null,
+    "evidence": "A few tests in reftable library have been rewritten using the unit test framework."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.46.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.46",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The reftable backend learned to more efficiently handle exclude patterns while enumerating the refs.",
+   "source": {
+    "document": "RelNotes/2.47.0.adoc",
+    "section": null,
+    "evidence": "The reftable backend learned to more efficiently handle exclude patterns while enumerating the refs."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.47.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "The reftable backend was updated to give a timeout to the locking code instead of failing on the first failure without retrying.",
+   "source": {
+    "document": "RelNotes/2.47.0.adoc",
+    "section": null,
+    "evidence": "Give timeout to the locking code to write to reftable, instead of failing on the first failure without retrying."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.47.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "Various tests in the reftable library have been rewritten using the unit test framework.",
+   "source": {
+    "document": "RelNotes/2.47.0.adoc",
+    "section": null,
+    "evidence": "Various tests in reftable library have been rewritten using the unit test framework."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.47.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "The code in the reftable library has been cleaned up by discarding the unused generic interface.",
+   "source": {
+    "document": "RelNotes/2.47.0.adoc",
+    "section": null,
+    "evidence": "The code in the reftable library has been cleaned up by discarding unused \"generic\" interface."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.47.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "In Git 2.48, the reftable library was updated to handle memory allocation failures, a new strbuf replacement was introduced to reduce dependencies, and a bug where NULL returns were incorrectly treated as OOM was corrected.",
+   "source": {
+    "document": "RelNotes/2.48.0.adoc",
+    "section": null,
+    "evidence": "The reftable library is now prepared to expect that the memory allocation function given to it may fail to allocate and to deal with such an error. ... The reftable sub-system grew a new reftable-specific strbuf replacement to reduce its dependency on Git-specific data structures. ... Recent reftable updates mistook a NULL return from a request for 0-byte allocation as OOM and died unnecessarily, which has been corrected."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.48.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.48",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "In Git 2.48, the reftable backend added a check for the upper limit of the log's update_index and optimized reading random references by allowing iterator object reuse.",
+   "source": {
+    "document": "RelNotes/2.48.0.adoc",
+    "section": null,
+    "evidence": "Reftable backend adds check for upper limit of log's update_index. ... Optimize reading random references out of the reftable backend by allowing reuse of iterator objects."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.48.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 2.48",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Reftable Backend Changes",
+   "sentences": [
+    {
+     "text": "Git 2.45 optimized ref iteration, reflog iteration, table compaction, and block iteration, while also improving tempfile handling and fixing a binary search bug.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Git 2.46 introduced configuration variables for writing reftable files, added a migration command from the files backend, optimized and simplified reftable writing code, added interoperability tests with jgit, and migrated reftable library tests to the unit test framework.",
+     "cites": [
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7"
+     ]
+    },
+    {
+     "text": "Git 2.48 updated the reftable library to handle memory allocation failures, introduced a strbuf replacement, corrected a bug regarding NULL returns, added a check for the log's update_index upper limit, and optimized random reference reading via iterator object reuse.",
+     "cites": [
+      "e12",
+      "e13"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [],
+ "on_dropped": [
+  {
+   "text": "In Git 2.45, the reftable backend improved efficiency when handling exclude patterns during ref enumeration.",
+   "reason": "numbers not in its evidence: 2.45"
+  },
+  {
+   "text": "Git 2.46 introduced a timeout mechanism for the reftable locking code to allow retries instead of failing immediately.",
+   "reason": "numbers not in its evidence: 2.46"
+  },
+  {
+   "text": "Git 2.47 saw the reftable library cleaned up by removing the unused generic interface.",
+   "reason": "numbers not in its evidence: 2.47"
+  },
+  {
+   "text": "In Git 2.48, reftable unit tests were rewritten using the unit test framework, and a test was corrected to handle .nfs* cruft files.",
+   "reason": "numbers not in its evidence: 2.48"
+  }
+ ],
+ "tokens": {
+  "shared": 22812,
+  "off": 1034,
+  "on": 2816,
+  "old": 678
+ },
+ "old_rejected": {
+  "e1": "quote_not_found: The quote does not appear in the source.",
+  "e3": "number_mismatch: Not in the quote: 2.46",
+  "e4": "number_mismatch: Not in the quote: 2.46",
+  "e5": "number_mismatch: Not in the quote: 2.46",
+  "e6": "number_mismatch: Not in the quote: 2.46",
+  "e7": "number_mismatch: Not in the quote: 2.46",
+  "e12": "quote_not_found: The quote does not appear in the source.",
+  "e13": "quote_not_found: The quote does not appear in the source."
+ }
+}

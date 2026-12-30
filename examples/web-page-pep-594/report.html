@@ -1,0 +1,463 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which modules were deprecated or removed, in which Python version, and why?</title><style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1d2433;--mut:#5d6675;--line:#d9d6cd;--ok:#1b6b4a;--bad:#a63a2b}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--fg:#e8e6e0;--mut:#a0a8b5;--line:#333b48;--ok:#6cc79f;--bad:#ee9384}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif}
+main{max-width:760px;margin:auto;padding:48px 20px}h1{font-size:30px;line-height:1.25;margin:0 0 12px}
+h2{font-size:21px;margin:40px 0 8px}.mut,.src{color:var(--mut);font:14px/1.5 system-ui,sans-serif}
+.note{border:1px solid var(--line);padding:10px 14px;font:14px/1.5 system-ui,sans-serif}
+.cite{font:12px system-ui,sans-serif;color:var(--ok);margin-left:3px}
+.item{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.item:target{outline:2px solid var(--ok);outline-offset:4px}
+blockquote{margin:6px 0;padding-left:14px;border-left:2px solid var(--line);color:var(--mut)}
+.why{color:var(--bad);font:14px/1.5 system-ui,sans-serif}
+</style><main><h1>Which modules were deprecated or removed, in which Python version, and why?</h1><p class="mut">13 claims passed checking, 5 were rejected (3 of them passed on a second try), 0 drafted sentences were removed. 1 sources.</p><h2>Deprecated and Removed Modules</h2><p>The modules identified for removal or deprecation include aifc, asynchat, asyncore, audioop, cgi, cgitb, chunk, crypt, imghdr, mailcap, msilib, nntplib, nis, ossaudiodev, pipes, smtpd, sndhdr, spwd, sunau, telnetlib, uu, and xdrlib.<a class="cite" href="#e15">[e15]</a><a class="cite" href="#e17">[e17]</a> The asynchat and asyncore modules are scheduled for removal in Python 3.12, while the majority of other identified modules are scheduled for removal in Python 3.13.<a class="cite" href="#e16">[e16]</a> The asynchat and asyncore modules have been deprecated since Python 3.6, and the smtpd module deprecation message was added in releases 3.4.7, 3.5.4, and 3.6.1.<a class="cite" href="#e4">[e4]</a><a class="cite" href="#e5">[e5]</a><a class="cite" href="#e6">[e6]</a> Primary justifications for these removals include reducing maintenance costs, addressing security implications, and removing obsolete or rarely used functionality.<a class="cite" href="#e3">[e3]</a> Specific reasons include the cgi module being inefficient, the nntplib module suffering from declining interest and flaky tests, the crypt module using poor quality algorithms, the spwd module bypassing PAM access control, and the mailcap module having an unmaintained CVE.<a class="cite" href="#e7">[e7]</a><a class="cite" href="#e8">[e8]</a><a class="cite" href="#e9">[e9]</a><a class="cite" href="#e10">[e10]</a><a class="cite" href="#e11">[e11]</a> </p><h2>Evidence</h2><div class="item" id="e3"><strong>e3</strong> The primary justifications for removing these modules include reducing maintenance costs for the Python core development team, addressing security implications, and removing obsolete or rarely used functionality.<blockquote>Any additional module increases the maintenance cost for the Python core development team. The team has limited resources, reduced maintenance cost frees development time for other improvements. ... The modules in this PEP have been selected for deprecation because their removal is either least controversial or most beneficial. ... The crypt module has fundamental flaws that are better solved outside the standard library.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e4"><strong>e4</strong> The asynchat module has been deprecated since Python 3.6.<blockquote>The asynchat module is built on top of asyncore and has been deprecated since Python 3.6.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e5"><strong>e5</strong> The asyncore module is deprecated since Python 3.6.<blockquote>It has been replaced by asyncio and is deprecated since Python 3.6.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e6"><strong>e6</strong> The smtpd module deprecation message was added in releases 3.4.7, 3.5.4, and 3.6.1.<blockquote>The deprecation message was added in releases 3.4.7, 3.5.4, and 3.6.1.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e7"><strong>e7</strong> The cgi module is considered inefficient because every incoming request is handled in a new process.<blockquote>CGI is deemed as inefficient because every incoming request is handled in a new process.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e8"><strong>e8</strong> The nntplib module is being deprecated because public interest in NNTP support is declining and tests cause flaky test runs on buildbots.<blockquote>This is a good indicator that the public interest in NNTP support is declining. The nntplib tests have been the cause of additional work in the recent past. ... The situation causes flaky test runs on buildbots.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e9"><strong>e9</strong> The crypt module is deprecated because its algorithms are mostly old, of poor quality and insecure.<blockquote>The algorithms are mostly old, of poor quality and insecure. Users are discouraged from using them.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e10"><strong>e10</strong> The spwd module is considered a security bug because it bypasses PAM’s access control.<blockquote>The use of the spwd module for access control must be considered a security bug, as it bypasses PAM’s access control.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e11"><strong>e11</strong> The mailcap module has CVE-2015-20107 filed against it while having no maintainer to help fix it.<blockquote>Finally, the module has CVE-2015-20107 filed against it while having no maintainer to help fix it.</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e14"><strong>e14</strong> The crypt and spwd modules are identified as dangerous and bad.<blockquote>Elaborate why crypt and spwd are dangerous and bad</blockquote><div class="src">peps.python.org/pep-0594</div></div><div class="item" id="e15"><strong>e15</strong> The modules identified for removal or deprecation include aifc, asynchat, asyncore, audioop, cgi, cgitb, chunk, crypt, imghdr, mailcap, msilib, nntplib, nis, ossaudiodev, pipes, smtpd, sndhdr, spwd, sunau, telnetlib, uu, and xdrlib.<blockquote>Deprecated modules
+
+Data encoding modules
+
+uu and the uu encoding
+
+xdrlib
+
+
+
+Multimedia modules
+
+aifc
+
+audioop
+
+chunk
+
+imghdr
+
+ossaudiodev
+
+sndhdr
+
+sunau
+
+
+
+Networking modules
+
+asynchat
+
+asyncore
+
+cgi
+
+cgitb
+
+smtpd
+
+nntplib
+
+telnetlib
+
+
+
+Operating system interface
+
+crypt
+
+nis
+
+spwd
+
+
+
+Misc modules
+
+mailcap
+
+msilib
+
+pipes</blockquote><div class="src">peps.python.org/pep-0594</div><div class="src">Second try for <a href="#e1">e1</a></div></div><div class="item" id="e16"><strong>e16</strong> Modules such as asynchat and asyncore are scheduled for removal in Python 3.12, while the majority of the other identified modules are scheduled for removal in Python 3.13.<blockquote>asyncore
+
+3.6 (3.0*)
+
+3.12
+
+1999
+
+yes
+
+asyncio
+
+
+
+audioop
+
+3.11 (3.0*)
+
+3.13
+
+1992
+
+yes
+
+-
+
+
+
+cgi
+
+3.11 (2.0**)
+
+3.13
+
+1995
+
+no
+
+-
+
+
+
+cgitb
+
+3.11 (2.0**)
+
+3.13
+
+1995
+
+no
+
+-
+
+
+
+chunk
+
+3.11
+
+3.13
+
+1999
+
+no
+
+-
+
+
+
+crypt
+
+3.11
+
+3.13
+
+1994
+
+yes (inactive)
+
+legacycrypt, bcrypt, argon2-cffi, hashlib, passlib
+
+
+
+imghdr
+
+3.11
+
+3.13
+
+1992
+
+no
+
+filetype, puremagic, python-magic
+
+
+
+mailcap
+
+3.11
+
+3.13
+
+1995
+
+no
+
+-
+
+
+
+msilib
+
+3.11
+
+3.13
+
+2006
+
+no
+
+-
+
+
+
+nntplib
+
+3.11
+
+3.13
+
+1992
+
+no
+
+-
+
+
+
+nis
+
+3.11 (3.0*)
+
+3.13
+
+1992
+
+no
+
+-
+
+
+
+ossaudiodev
+
+3.11
+
+3.13
+
+2002
+
+no
+
+-
+
+
+
+pipes
+
+3.11
+
+3.13
+
+1992
+
+no
+
+subprocess
+
+
+
+smtpd
+
+3.4.7, 3.5.4
+
+3.12
+
+2001
+
+yes
+
+aiosmtpd</blockquote><div class="src">peps.python.org/pep-0594</div><div class="src">Second try for <a href="#e2">e2</a></div></div><div class="item" id="e17"><strong>e17</strong> This PEP identifies several modules for removal or deprecation, including uu, xdrlib, aifc, audioop, chunk, imghdr, ossaudiodev, sndhdr, sunau, asynchat, asyncore, cgi, cgitb, smtpd, nntplib, telnetlib, crypt, nis, spwd, mailcap, msilib, and pipes.<blockquote>Deprecated modules
+
+Data encoding modules
+
+uu and the uu encoding
+
+xdrlib
+
+
+
+Multimedia modules
+
+aifc
+
+audioop
+
+chunk
+
+imghdr
+
+ossaudiodev
+
+sndhdr
+
+sunau
+
+
+
+Networking modules
+
+asynchat
+
+asyncore
+
+cgi
+
+cgitb
+
+smtpd
+
+nntplib
+
+telnetlib
+
+
+
+Operating system interface
+
+crypt
+
+nis
+
+spwd
+
+
+
+Misc modules
+
+mailcap
+
+msilib
+
+pipes</blockquote><div class="src">peps.python.org/pep-0594</div><div class="src">Second try for <a href="#e12">e12</a></div></div><h2>Rejected before publication</h2><div class="item" id="e1"><strong>e1</strong> The modules identified for removal or deprecation in PEP 594 include aifc, asynchat, asyncore, audioop, cgi, cgitb, chunk, crypt, imghdr, mailcap, msilib, nntplib, nis, ossaudiodev, pipes, smtpd, sndhdr, spwd, sunau, telnetlib, uu, and xdrlib.<blockquote>aifc
+asynchat
+asyncore
+audioop
+cgi
+cgitb
+chunk
+crypt
+imghdr
+mailcap
+msilib
+nntplib
+nis
+ossaudiodev
+pipes
+smtpd
+sndhdr
+spwd
+sunau
+telnetlib
+uu
+xdrlib</blockquote><div class="src">peps.python.org/pep-0594</div><div class="why">quote_not_found: The quote does not appear in the source.</div><div class="src">Passed on a second try: <a href="#e15">e15</a></div></div><div class="item" id="e2"><strong>e2</strong> Modules such as asynchat and asyncore are scheduled for removal in Python 3.12, while the majority of the other identified modules are scheduled for removal in Python 3.13.<blockquote>asynchat
+3.6 (3.0*)
+3.12
+asyncore
+3.6 (3.0*)
+3.12
+aifc
+3.11 (3.0*)
+3.13
+audioop
+3.11 (3.0*)
+3.13
+cgi
+3.11 (2.0**)
+3.13
+cgitb
+3.11 (2.0**)
+3.13
+chunk
+3.11
+3.13
+crypt
+3.11
+3.13
+imghdr
+3.11
+3.13
+mailcap
+3.11
+3.13
+msilib
+3.11
+3.13
+nntplib
+3.11
+3.13
+nis
+3.11 (3.0*)
+3.13
+ossaudiodev
+3.11
+3.13
+pipes
+3.11
+3.13
+smtpd
+3.4.7, 3.5.4
+3.12
+sndhdr
+3.11
+3.13
+spwd
+3.11
+3.13
+sunau
+3.11 (3.0*)
+3.13
+telnetlib
+3.11 (3.0*)
+3.13
+uu
+3.11
+3.13
+xdrlib
+3.11
+3.13</blockquote><div class="src">peps.python.org/pep-0594</div><div class="why">quote_not_found: The quote does not appear in the source.</div><div class="src">Passed on a second try: <a href="#e16">e16</a></div></div><div class="item" id="e12"><strong>e12</strong> PEP 594 identifies several modules for removal or deprecation, including uu, xdrlib, aifc, audioop, chunk, imghdr, ossaudiodev, sndhdr, sunau, asynchat, asyncore, cgi, cgitb, smtpd, nntplib, telnetlib, crypt, nis, spwd, mailcap, msilib, and pipes.<blockquote>Deprecated modules
+
+Data encoding modules
+
+uu and the uu encoding
+xdrlib
+
+Multimedia modules
+
+aifc
+audioop
+chunk
+imghdr
+ossaudiodev
+sndhdr
+sunau
+
+Networking modules
+
+asynchat
+asyncore
+cgi
+cgitb
+smtpd
+nntplib
+telnetlib
+
+Operating system interface
+
+crypt
+nis
+spwd
+
+Misc modules
+
+mailcap
+msilib
+pipes</blockquote><div class="src">peps.python.org/pep-0594</div><div class="why">number_mismatch: Not in the quote: 594</div><div class="src">Passed on a second try: <a href="#e17">e17</a></div></div><div class="item" id="e13"><strong>e13</strong> The modules identified in PEP 594 are scheduled for removal in Python 3.11, 3.12, and 3.13.<blockquote>Deprecation schedule
+
+3.11
+
+3.12
+
+3.13</blockquote><div class="src">peps.python.org/pep-0594</div><div class="why">number_mismatch: Not in the quote: 594</div></div><div class="item" id="e18"><strong>e18</strong> The modules identified in this PEP are scheduled for removal in Python 3.11, 3.12, and 3.13.<blockquote>Deprecation schedule
+
+3.11
+
+3.12
+
+3.13</blockquote><div class="src">peps.python.org/pep-0594</div><div class="why">not_supported: The PEP identifies modules for removal in 3.12 and 3.13, but does not state that any modules are scheduled for removal in 3.11; 3.11 is listed as the version in which many are deprecated.</div><div class="src">Second try for <a href="#e13">e13</a></div></div></main></html>

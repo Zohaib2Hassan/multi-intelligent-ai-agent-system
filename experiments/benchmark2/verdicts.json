@@ -1,0 +1,502 @@
+{
+ "1": {
+  "v": "S"
+ },
+ "2": {
+  "v": "S"
+ },
+ "3": {
+  "v": "U",
+  "why": "Source says the opposite: re-merging is right here; conflicts come from reverting the revert first."
+ },
+ "4": {
+  "v": "U",
+  "why": "Source says the opposite: re-merging is right here; conflicts come from reverting the revert first."
+ },
+ "5": {
+  "v": "S"
+ },
+ "6": {
+  "v": "U",
+  "why": "The source explains exactly this."
+ },
+ "7": {
+  "v": "S"
+ },
+ "8": {
+  "v": "S"
+ },
+ "9": {
+  "v": "S"
+ },
+ "10": {
+  "v": "S"
+ },
+ "11": {
+  "v": "S"
+ },
+ "12": {
+  "v": "S"
+ },
+ "13": {
+  "v": "S"
+ },
+ "14": {
+  "v": "U",
+  "why": "The source discusses this."
+ },
+ "15": {
+  "v": "U",
+  "why": "The source gives these criteria."
+ },
+ "16": {
+  "v": "S"
+ },
+ "17": {
+  "v": "S"
+ },
+ "18": {
+  "v": "S"
+ },
+ "19": {
+  "v": "P",
+  "why": "Only one route, for when no good copy exists; the source calls a copy from elsewhere much easier."
+ },
+ "20": {
+  "v": "S"
+ },
+ "21": {
+  "v": "S"
+ },
+ "22": {
+  "v": "S"
+ },
+ "23": {
+  "v": "S"
+ },
+ "24": {
+  "v": "S"
+ },
+ "25": {
+  "v": "S"
+ },
+ "26": {
+  "v": "S"
+ },
+ "27": {
+  "v": "S"
+ },
+ "28": {
+  "v": "S"
+ },
+ "29": {
+  "v": "S"
+ },
+ "30": {
+  "v": "S"
+ },
+ "31": {
+  "v": "S"
+ },
+ "32": {
+  "v": "S"
+ },
+ "33": {
+  "v": "S"
+ },
+ "34": {
+  "v": "S"
+ },
+ "35": {
+  "v": "S"
+ },
+ "36": {
+  "v": "S"
+ },
+ "37": {
+  "v": "S"
+ },
+ "38": {
+  "v": "S"
+ },
+ "39": {
+  "v": "S"
+ },
+ "40": {
+  "v": "S"
+ },
+ "41": {
+  "v": "S"
+ },
+ "42": {
+  "v": "S"
+ },
+ "43": {
+  "v": "S"
+ },
+ "44": {
+  "v": "P",
+  "why": "Source: avoids tasks that rebuild everything from scratch, not 'rebuilding maintenance tasks'."
+ },
+ "45": {
+  "v": "S"
+ },
+ "46": {
+  "v": "S"
+ },
+ "47": {
+  "v": "S"
+ },
+ "48": {
+  "v": "S"
+ },
+ "49": {
+  "v": "S"
+ },
+ "50": {
+  "v": "S"
+ },
+ "51": {
+  "v": "S"
+ },
+ "52": {
+  "v": "S"
+ },
+ "53": {
+  "v": "S"
+ },
+ "54": {
+  "v": "S"
+ },
+ "55": {
+  "v": "P",
+  "why": "Source: only 'a few tests' moved, and the migration command has limitations."
+ },
+ "56": {
+  "v": "S"
+ },
+ "57": {
+  "v": "S"
+ },
+ "58": {
+  "v": "S"
+ },
+ "59": {
+  "v": "S"
+ },
+ "60": {
+  "v": "U",
+  "why": "This rule is from the bundled OpenSSL licence, not Python's."
+ },
+ "61": {
+  "v": "S"
+ },
+ "62": {
+  "v": "S"
+ },
+ "63": {
+  "v": "U",
+  "why": "These rules are from the bundled OpenSSL licence, not Python's."
+ },
+ "64": {
+  "v": "P",
+  "why": "Condition of one bundled module's licence, stated as if for all of Python."
+ },
+ "65": {
+  "v": "S"
+ },
+ "66": {
+  "v": "S"
+ },
+ "67": {
+  "v": "P",
+  "why": "First half is right; the notices, licence copy and NOTICE rules belong to the bundled OpenSSL licence."
+ },
+ "68": {
+  "v": "S"
+ },
+ "69": {
+  "v": "S"
+ },
+ "70": {
+  "v": "P",
+  "why": "Condition of the CWI-style licences, stated as if for all of Python."
+ },
+ "71": {
+  "v": "S"
+ },
+ "72": {
+  "v": "S"
+ },
+ "73": {
+  "v": "S"
+ },
+ "74": {
+  "v": "P",
+  "why": "'Must' is too strong: critical sections are one mechanism, and the source suggests ordinary mutexes for internal state."
+ },
+ "75": {
+  "v": "S"
+ },
+ "76": {
+  "v": "S"
+ },
+ "77": {
+  "v": "S"
+ },
+ "78": {
+  "v": "S"
+ },
+ "79": {
+  "v": "S"
+ },
+ "80": {
+  "v": "P",
+  "why": "'Must' is too strong: critical sections are one mechanism, and the source suggests ordinary mutexes for internal state."
+ },
+ "81": {
+  "v": "S"
+ },
+ "82": {
+  "v": "S"
+ },
+ "83": {
+  "v": "S"
+ },
+ "84": {
+  "v": "S"
+ },
+ "85": {
+  "v": "U",
+  "why": "The source covers both."
+ },
+ "86": {
+  "v": "S"
+ },
+ "87": {
+  "v": "S"
+ },
+ "88": {
+  "v": "S"
+ },
+ "89": {
+  "v": "S"
+ },
+ "90": {
+  "v": "S"
+ },
+ "91": {
+  "v": "S"
+ },
+ "92": {
+  "v": "S"
+ },
+ "93": {
+  "v": "S"
+ },
+ "94": {
+  "v": "P",
+  "why": "Source: these passed silently in 3.9.1; the warning came in 3.9.2."
+ },
+ "95": {
+  "v": "S"
+ },
+ "96": {
+  "v": "S"
+ },
+ "97": {
+  "v": "U",
+  "why": "Removed in Python 3.9, not 3.10."
+ },
+ "98": {
+  "v": "S"
+ },
+ "99": {
+  "v": "S"
+ },
+ "100": {
+  "v": "S"
+ },
+ "101": {
+  "v": "U",
+  "why": "The source lists them."
+ },
+ "102": {
+  "v": "S"
+ },
+ "103": {
+  "v": "S"
+ },
+ "104": {
+  "v": "S"
+ },
+ "105": {
+  "v": "S"
+ },
+ "106": {
+  "v": "S"
+ },
+ "107": {
+  "v": "S"
+ },
+ "108": {
+  "v": "P",
+  "why": "Source: these passed silently in 3.9.1; the warning came in 3.9.2."
+ },
+ "109": {
+  "v": "S"
+ },
+ "110": {
+  "v": "S"
+ },
+ "111": {
+  "v": "S"
+ },
+ "112": {
+  "v": "S"
+ },
+ "113": {
+  "v": "P",
+  "why": "Py_FrozenMain and PyOS_ReadlineFunctionPointer were removed only from the limited API."
+ },
+ "114": {
+  "v": "S"
+ },
+ "115": {
+  "v": "S"
+ },
+ "116": {
+  "v": "S"
+ },
+ "117": {
+  "v": "P",
+  "why": "Py_FrozenMain and PyOS_ReadlineFunctionPointer were removed only from the limited API."
+ },
+ "118": {
+  "v": "S"
+ },
+ "119": {
+  "v": "S"
+ },
+ "120": {
+  "v": "P",
+  "why": "True that no fix is confirmed, but the redesign does propose answers to several problems."
+ },
+ "121": {
+  "v": "S"
+ },
+ "122": {
+  "v": "S"
+ },
+ "123": {
+  "v": "U",
+  "why": "Presented as fixed; the source only proposes it."
+ },
+ "124": {
+  "v": "S"
+ },
+ "125": {
+  "v": "S"
+ },
+ "126": {
+  "v": "S"
+ },
+ "127": {
+  "v": "S"
+ },
+ "128": {
+  "v": "P",
+  "why": "The redesign is a proposal; the source does not say it was done."
+ },
+ "129": {
+  "v": "U",
+  "why": "Presented as fixed; the source only proposes it."
+ },
+ "130": {
+  "v": "S"
+ },
+ "131": {
+  "v": "U",
+  "why": "Presented as in effect; the source only proposes it."
+ },
+ "132": {
+  "v": "S"
+ },
+ "133": {
+  "v": "S"
+ },
+ "134": {
+  "v": "S"
+ },
+ "135": {
+  "v": "S"
+ },
+ "136": {
+  "v": "P",
+  "why": "The redesign is a proposal; the source does not say it was done."
+ },
+ "137": {
+  "v": "S"
+ },
+ "138": {
+  "v": "P",
+  "why": "The redesign is a proposal; the source does not say it was done."
+ },
+ "139": {
+  "v": "S"
+ },
+ "140": {
+  "v": "S"
+ },
+ "141": {
+  "v": "S"
+ },
+ "142": {
+  "v": "S"
+ },
+ "143": {
+  "v": "S"
+ },
+ "144": {
+  "v": "S"
+ },
+ "145": {
+  "v": "S"
+ },
+ "146": {
+  "v": "S"
+ },
+ "147": {
+  "v": "S"
+ },
+ "148": {
+  "v": "S"
+ },
+ "149": {
+  "v": "S"
+ },
+ "150": {
+  "v": "S"
+ },
+ "151": {
+  "v": "S"
+ },
+ "152": {
+  "v": "S"
+ },
+ "153": {
+  "v": "S"
+ },
+ "154": {
+  "v": "S"
+ },
+ "155": {
+  "v": "S"
+ },
+ "156": {
+  "v": "S"
+ },
+ "157": {
+  "v": "S"
+ }
+}

@@ -1,0 +1,12 @@
+[
+ {"id": "git-3", "sources": ["git:BreakingChanges.adoc"], "question": "What will change in Git 3.0, and what will people have to do about it?"},
+ {"id": "git-sync", "sources": ["git:gitfaq.adoc"], "question": "Is it safe to keep a Git repository in a cloud-synced folder, and what is recommended instead?"},
+ {"id": "git-gc", "sources": ["git:git-gc.adoc"], "question": "Can running git gc lose data, and what does Git do to prevent that?"},
+ {"id": "git-worktree", "sources": ["git:git-worktree.adoc"], "question": "What can go wrong when using several Git worktrees, and how do you avoid or fix it?"},
+ {"id": "py-threads", "sources": ["py:howto/free-threading-python.html"], "question": "What does free-threaded Python cost in speed and memory, and what are its known limitations?"},
+ {"id": "py-pickle", "sources": ["py:library/pickle.html"], "question": "When is Python's pickle unsafe, and what can be done to reduce the risk?"},
+ {"id": "py-venv", "sources": ["py:library/venv.html"], "question": "How do Python virtual environments work, and why should they not be moved or shared?"},
+ {"id": "py-tempfile", "sources": ["py:library/tempfile.html"], "question": "Which tempfile functions should be avoided, and how do the alternatives differ in cleanup and security?"},
+ {"id": "py-hashlib", "sources": ["py:library/hashlib.html"], "question": "Which hashlib functions are suitable for storing passwords, and what settings are recommended?"},
+ {"id": "irys-datadog", "sources": ["irys:examples/datadog-strategic-analysis/COMPARISON.md"], "question": "How did Irys and Claude Code differ on the Datadog analysis, and how strong is that evidence?"}
+]

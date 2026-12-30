@@ -1,0 +1,432 @@
+{
+ "question": "What will change in Git 3.0, and what will people have to do about it?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "In Git 3.0, the default hash function for new repositories will change from sha1 to sha256.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "The default hash function for new repositories will be changed from \"sha1\" to \"sha256\"."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "In Git 3.0, the default storage format for references in newly created repositories will change from files to reftable.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "The default storage format for references in newly created repositories will be changed from \"files\" to \"reftable\"."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "In Git 3.0, the default branch name for new repositories will be main.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "In new repositories, the default branch name will be `main`."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "In Git 3.0, Rust will become a mandatory part of the build process and build options to disable it will be removed.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "In Git 3.0, the build options will be removed and support for Rust is mandatory."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "In Git 3.0, the default value of safe.bareRepository will change from all to explicit to prevent security vulnerabilities involving malicious hooks.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "The default value of `safe.bareRepository` will change from `all` to `explicit`. It is all too easy for an attacker to trick a user into cloning a repository that contains an embedded bare repository with malicious hooks configured."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The change to sha256 is driven by practical attacks on SHA-1 and its deprecation by NIST in 2011.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "SHA-1 has been deprecated by NIST in 2011 and is nowadays recommended against in FIPS 140-2 and similar certifications. Furthermore, there are practical attacks on SHA-1 that weaken its cryptographic properties"
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 256",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The reftable format is being adopted because it solves issues with case-insensitive filesystems, unicode normalization, and performance limitations of the files format.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "The \"reftable\" format provides multiple advantages over the \"files\" format: ... It is impossible to store two references that only differ in casing on case-insensitive filesystems with the \"files\" format. ... Similarly, macOS normalizes path names that contain unicode characters ... Deleting references with the \"files\" backend requires Git to rewrite the complete \"packed-refs\" file. ... Writing many references at once is slow with the \"files\" backend"
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The change to safe.bareRepository is to prevent attackers from tricking users into running malicious hooks in embedded bare repositories.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "It is all too easy for an attacker to trick a user into cloning a repository that contains an embedded bare repository with malicious hooks configured."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "Users can opt-in to the reftable format manually before Git 3.0 by setting the init.defaultRefFormat config.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "Users that get immediate benefit from the \"reftable\" backend could continue to opt-in to the \"reftable\" format manually by setting the \"init.defaultRefFormat\" config."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "Users can explicitly enable Rust during the transition period using build flags like meson configure -Drust=enabled or make WITH_RUST=YesPlease.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "You can explicitly ask both Meson and our Makefile-based system to enable Rust by saying `meson configure -Drust=enabled` and `make WITH_RUST=YesPlease`, respectively."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "Git 3.0 will remove support for the --stdin option in the name-rev command.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "Git 3.0 removes the support for \"--stdin\" altogether."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote states that --stdin is removed, but does not specify that this applies to the 'name-rev' command.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "Support for core.commentString=auto will be removed in Git 3.0.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "Support for `core.commentString=auto` has been deprecated and will\n  be removed in Git 3.0."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "Support for core.preferSymlinkRefs=true will be removed in Git 3.0.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "Support for `core.preferSymlinkRefs=true` has been deprecated and will be\n  removed in Git 3.0."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "The removal of core.preferSymlinkRefs=true is motivated by the fact that symbolic links are not supported on some platforms.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "symbolic links are not supported on some platforms."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote mentions that symbolic links are not supported on some platforms, but does not link this fact to the removal of core.preferSymlinkRefs=true.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "Users who rely on implicit discovery of bare repositories can restore the previous behavior by setting safe.bareRepository=all in their configuration.",
+   "source": {
+    "document": "BreakingChanges.adoc",
+    "section": null,
+    "evidence": "Users who rely on implicit discovery of bare repositories can restore the\nprevious behavior by setting `safe.bareRepository=all` in their global or\nsystem configuration."
+   },
+   "created_by": {
+    "worker_id": "reader:BreakingChanges.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Changes in Git 3.0",
+   "sentences": [
+    {
+     "text": "Git 3.0 will transition the default hash function for new repositories to sha256 and the default reference storage format to reftable.",
+     "cites": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "text": "The default branch name for new repositories will become main, and the default value for safe.bareRepository will shift to explicit.",
+     "cites": [
+      "e3",
+      "e5"
+     ]
+    },
+    {
+     "text": "Rust will become a mandatory build dependency, and support for --stdin in name-rev, core.commentString=auto, and core.preferSymlinkRefs=true will be removed.",
+     "cites": [
+      "e4",
+      "e11",
+      "e12",
+      "e13"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Required User Actions",
+   "sentences": [
+    {
+     "text": "Users who rely on implicit discovery of bare repositories can restore the previous behavior by setting safe.bareRepository=all.",
+     "cites": [
+      "e15"
+     ]
+    },
+    {
+     "text": "While the reftable format becomes default in 3.0, users can opt-in manually before the release using init.defaultRefFormat.",
+     "cites": [
+      "e9"
+     ]
+    },
+    {
+     "text": "During the transition, users can explicitly enable Rust using build flags such as meson configure -Drust=enabled or make WITH_RUST=YesPlease.",
+     "cites": [
+      "e10"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Changes in Git 3.0",
+   "sentences": [
+    {
+     "text": "Git 3.0 will make Rust a mandatory component of the build process, removing options to disable it.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Support for core.commentString=auto and core.preferSymlinkRefs=true will be removed.",
+     "cites": [
+      "e12",
+      "e13"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Required User Actions",
+   "sentences": [
+    {
+     "text": "During the transition period, users can enable Rust using build flags such as meson configure -Drust=enabled or make WITH_RUST=YesPlease.",
+     "cites": [
+      "e10"
+     ]
+    },
+    {
+     "text": "Users relying on implicit discovery of bare repositories must set safe.bareRepository=all to restore previous behavior, a change intended to prevent the execution of malicious hooks.",
+     "cites": [
+      "e8",
+      "e15"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 6776,
+  "off": 1150,
+  "on": 1749
+ }
+}

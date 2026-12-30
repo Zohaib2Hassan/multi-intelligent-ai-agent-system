@@ -1,0 +1,446 @@
+{
+ "question": "When is Python's pickle unsafe, and what can be done to reduce the risk?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "It is possible to construct malicious pickle data which will execute arbitrary code during unpickling.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "It is possible to construct malicious pickle data which will execute arbitrary code during unpickling."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "The pickle module is not secure and should not be used for untrusted data.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "The pickle module is not secure. Only unpickle data you trust."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Safer serialization formats such as json may be more appropriate if you are processing untrusted data.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "Safer serialization formats such as json may be more appropriate if you are processing untrusted data."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "You can sign data with hmac to ensure it has not been tampered with.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "Consider signing data with hmac if you need to ensure that it has not been tampered with."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The Unpickler class can be subclassed and the find_class method overridden to control what objects are loaded, which can reduce security risks.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "Subclasses may override this to gain control over what type of objects and how they can be loaded, potentially reducing security risks."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The pickle module is not secure against erroneous or maliciously constructed data.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "the pickle module is not secure against erroneous or maliciously constructed data."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "Never unpickle data received from an untrusted or unauthenticated source.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "Never unpickle data received from an untrusted or unauthenticated source."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "If you need to pass untrusted data between different parties, consider using a secure serialization format like JSON.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "If you need to pass untrusted data between different parties, consider using a secure serialization format like JSON."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "Unpickling untrusted data can lead to the execution of arbitrary code because the unpickler can import and invoke any class or function found in the pickle data.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "By default, unpickling will import any class or function that it finds in the pickle data. For many applications, this behaviour is unacceptable as it permits the unpickler to import and invoke arbitrary code."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "The pickle module is considered insecure because it allows the unpickler to import and invoke arbitrary code, which can damage a system.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "For many applications, this behaviour is unacceptable as it permits the unpickler to import and invoke arbitrary code. Just consider what this hand-crafted pickle data stream does when loaded: ... Although this example is inoffensive, it is not difficult to imagine one that could damage your system."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "To mitigate risks when using pickle, one can customize Unpickler.find_class() to restrict globals to a safe subset or forbid them entirely.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "For this reason, you may want to control what gets unpickled by customizing Unpickler.find_class(). ... Thus it is possible to either completely forbid globals or restrict them to a safe subset."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "Unpickling untrusted data can lead to the execution of arbitrary code, such as os.system or builtins.eval.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "pickle.UnpicklingError: global 'os.system' is forbidden ... pickle.UnpicklingError: global 'builtins.eval' is forbidden"
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote shows error messages indicating these globals are forbidden, which contradicts the claim that unpickling leads to their execution.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "The pickle module is considered insecure because it executes pickle bytecode.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "when the pickle file that you want to examine comes from an untrusted source, -m pickletools is a safer option because it does not execute pickle bytecode"
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "If security is a concern, alternatives like the marshalling API in xmlrpc.client or third-party solutions should be considered.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "if security is a concern, you may want to consider alternatives such as the marshalling API in xmlrpc.client or third-party solutions."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "When using pickle, one must be careful with what is allowed to be unpickled to mitigate risks.",
+   "source": {
+    "document": "library/pickle.html",
+    "section": null,
+    "evidence": "As our examples shows, you have to be careful with what you allow to be unpickled."
+   },
+   "created_by": {
+    "worker_id": "reader:library/pickle.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Security Risks of Python Pickle",
+   "sentences": [
+    {
+     "text": "The pickle module is considered insecure because it executes pickle bytecode and allows the unpickler to import and invoke arbitrary code, which can damage a system.",
+     "cites": [
+      "e10",
+      "e13"
+     ]
+    },
+    {
+     "text": "Unpickling untrusted or maliciously constructed data can lead to the execution of arbitrary code, such as os.system or builtins.eval.",
+     "cites": [
+      "e1",
+      "e6",
+      "e9",
+      "e12"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Risk Mitigation Strategies",
+   "sentences": [
+    {
+     "text": "You should never unpickle data received from an untrusted or unauthenticated source.",
+     "cites": [
+      "e2",
+      "e7"
+     ]
+    },
+    {
+     "text": "If you must process untrusted data, consider using safer serialization formats like JSON, the marshalling API in xmlrpc.client, or other third-party solutions.",
+     "cites": [
+      "e3",
+      "e8",
+      "e14"
+     ]
+    },
+    {
+     "text": "To reduce risks, you can sign data with HMAC to ensure it has not been tampered with.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "You can also subclass the Unpickler class and override the find_class method to restrict globals to a safe subset or forbid them entirely, thereby controlling what objects are loaded.",
+     "cites": [
+      "e5",
+      "e11",
+      "e15"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Security Risks of Python's Pickle",
+   "sentences": [
+    {
+     "text": "The pickle module is considered insecure because it executes pickle bytecode, allows the unpickler to import and invoke arbitrary code, and can be used to construct malicious data that executes arbitrary code during unpickling.",
+     "cites": [
+      "e1",
+      "e9",
+      "e10",
+      "e13"
+     ]
+    },
+    {
+     "text": "Consequently, the module should not be used for untrusted data.",
+     "cites": [
+      "e2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Risk Mitigation and Alternatives",
+   "sentences": [
+    {
+     "text": "To reduce risks, one can sign data with hmac to prevent tampering, or carefully control what is allowed to be unpickled.",
+     "cites": [
+      "e4",
+      "e15"
+     ]
+    },
+    {
+     "text": "Specifically, the Unpickler class can be subclassed and the find_class method overridden to restrict globals to a safe subset or forbid them entirely.",
+     "cites": [
+      "e5",
+      "e11"
+     ]
+    },
+    {
+     "text": "If security is a concern, safer serialization formats like json or alternatives such as the marshalling API in xmlrpc.client and third-party solutions should be considered.",
+     "cites": [
+      "e3",
+      "e14"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 15321,
+  "off": 1148,
+  "on": 2487
+ }
+}

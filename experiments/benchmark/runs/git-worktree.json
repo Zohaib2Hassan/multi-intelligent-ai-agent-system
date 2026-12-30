@@ -1,0 +1,347 @@
+{
+ "question": "What can go wrong when using several Git worktrees, and how do you avoid or fix it?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "Git refuses to create a new worktree if the branch is already checked out by another worktree.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "By default, `add` refuses to create a new worktree when _<commit-ish>_ is a branch name and is already checked out by another worktree"
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Git refuses to create a new worktree if the path is already assigned to another worktree.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "or if _<path>_ is already assigned to some worktree but is missing (for instance, if _<path>_ was deleted manually)."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote describes a condition where a path is missing, not a general rule that Git refuses to create a worktree if the path is already assigned.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "You can use git worktree remove to clean up worktrees, but only if they are clean.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "Only clean worktrees (no untracked files and no modification in tracked files) can be removed."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "If a worktree is moved manually, you can use git worktree repair to reestablish the connection.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "if you _moved_ a working tree elsewhere causing the worktree information to become dangling, see \"git worktree repair\" to reconnect the worktree to the new working tree location."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "Locking a worktree prevents it from being moved or deleted.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "This also prevents it from being moved or deleted."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The --force option can be used to override safeguards when adding, moving, or removing worktrees.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "This option overrides these safeguards. To add a missing but locked worktree path, specify `--force` twice."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "Multiple checkout is experimental and support for submodules is incomplete, so it is not recommended to make multiple checkouts of a superproject.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "Multiple checkout in general is still experimental, and the support\nfor submodules is incomplete. It is NOT recommended to make multiple\ncheckouts of a superproject."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "Some refs are shared between all worktrees, while others like HEAD are specific to an individual worktree.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "When using multiple worktrees, some refs are shared between all worktrees,\nbut others are specific to an individual worktree. One example is HEAD,\nwhich is different for each worktree."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "You can use git worktree lock to prevent a worktree from being pruned, which adds a file named locked to the entry's directory.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "To prevent a $GIT_DIR/worktrees entry from being pruned (which\ncan be useful in some situations, such as when the\nentry's worktree is stored on a portable device),\nuse the\ngit worktree lock command, which adds a file named\nlocked to the entry's directory."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "If you manually move a linked worktree, you should run git worktree repair to reestablish the connection automatically.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "If you manually move a linked worktree, you need to update the gitdir file\nin the entry's directory. ... Better yet, run git worktree repair to reestablish the connection\nautomatically."
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "By default, the repository config file is shared across all worktrees, but you can enable worktreeConfig to have worktree-specific configuration.",
+   "source": {
+    "document": "git-worktree.adoc",
+    "section": null,
+    "evidence": "By default, the repository config file is shared across all worktrees.\n... In order to have worktree-specific configuration, you can turn on the\nworktreeConfig extension"
+   },
+   "created_by": {
+    "worker_id": "reader:git-worktree.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Potential Issues and Safeguards",
+   "sentences": [
+    {
+     "text": "Git prevents creating new worktrees if the branch or path is already in use by another worktree.",
+     "cites": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "text": "Using multiple checkouts for superprojects is not recommended due to incomplete submodule support.",
+     "cites": [
+      "e7"
+     ]
+    },
+    {
+     "text": "While some refs are shared, others like HEAD are specific to individual worktrees, and repository configuration is shared by default unless worktreeConfig is enabled.",
+     "cites": [
+      "e8",
+      "e11"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Maintenance and Fixes",
+   "sentences": [
+    {
+     "text": "You can clean up clean worktrees using remove, or use repair to reestablish connections if a worktree was moved manually.",
+     "cites": [
+      "e3",
+      "e4",
+      "e10"
+     ]
+    },
+    {
+     "text": "Locking a worktree prevents it from being pruned, moved, or deleted, though the --force option can override these safeguards.",
+     "cites": [
+      "e5",
+      "e6",
+      "e9"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Potential Issues and Limitations",
+   "sentences": [
+    {
+     "text": "Git prevents creating a new worktree if the branch is already checked out elsewhere.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Multiple checkouts are experimental, and using them with submodules is not recommended due to incomplete support.",
+     "cites": [
+      "e7"
+     ]
+    },
+    {
+     "text": "While some refs are shared, others like HEAD are specific to individual worktrees, and repository configuration is shared by default unless worktreeConfig is enabled.",
+     "cites": [
+      "e8",
+      "e11"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Maintenance and Safeguards",
+   "sentences": [
+    {
+     "text": "You can use git worktree lock to prevent a worktree from being pruned or deleted, and git worktree repair to fix connections if a worktree is moved manually.",
+     "cites": [
+      "e4",
+      "e9",
+      "e10"
+     ]
+    },
+    {
+     "text": "Worktrees can be removed if they are clean, though the --force option can override safeguards for adding, moving, or removing them.",
+     "cites": [
+      "e3",
+      "e6"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 7964,
+  "off": 904,
+  "on": 2311
+ }
+}

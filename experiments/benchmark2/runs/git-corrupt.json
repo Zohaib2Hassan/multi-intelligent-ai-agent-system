@@ -1,0 +1,358 @@
+{
+ "question": "What does it take to recover a corrupted Git object, and when does recovery not work?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "To recover a corrupted blob, first move the corrupt object away and save it.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "First off, move the corrupt object away, and *save* it."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Run git-fsck --full to identify the tree that points to the missing blob.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "git-fsck --full\n> broken link from    tree 2d9263c6d23595e7cb2a21e5ebbb53655278dff8\n>              to    blob 4b9458b3786228369c63936db65827de3cc06200"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Use git ls-tree to identify the filename associated with the missing blob.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "git ls-tree 2d9263c6d23595e7cb2a21e5ebbb53655278dff8\n\nwhich will show something like\n\n\t100644 blob 8d14531846b95bfa3564b58ccfb7913a034323b8    .gitignore"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "If the corrupted blob matches the version in the working tree, use git hash-object -w to fix it.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "if it is the version that you already have checked out in your working tree, in which case fixing this problem is really simple, just do\n\n\tgit hash-object -w my-magic-file"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "If the corrupted blob is an older version, use git log --raw --all --full-history to find previous and subsequent versions to recreate the file.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "The easiest way to do it is to do\n\n\tgit log --raw --all --full-history -- subdirectory/my-magic-file\n\nand this actually tells you what the *previous* and *subsequent* versions\nof that file were! So now you can look at those (\"oldsha\" and \"newsha\"\nrespectively), and hopefully you have done commits often, and can\nre-create the missing my-magic-file version"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "Recreating trees and commits is much harder than recreating a blob.",
+   "source": {
+    "document": "howto/recover-corrupted-blob-object.adoc",
+    "section": null,
+    "evidence": "Trying to recreate trees and especially commits is *much* harder. So you\nwere lucky that it's a blob."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-blob-object.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "To recover a corrupted Git object, one must identify the object's offset, extract the data using dd, strip the variable-length Git header, and attempt to fix the corrupted byte.",
+   "source": {
+    "document": "howto/recover-corrupted-object-harder.adoc",
+    "section": null,
+    "evidence": "The first thing I did was pull the broken data out of the packfile. I needed to know how big the object was... dd if=$pack of=object bs=1 skip=51653873 count=10863... Note that the \"object\" file isn't fit for feeding straight to zlib; it has the git packed object header, which is variable-length. We want to strip that off... I found that there were 3 bytes of header... So I stripped those off with: dd if=object of=zlib bs=1 skip=3"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-object-harder.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "For large blobs where brute-force is impractical, one can use an inflate program to extract the data, identify the approximate area of corruption, and then use a sha1-munge program to brute-force the correct byte.",
+   "source": {
+    "document": "howto/recover-corrupted-object-harder.adoc",
+    "section": null,
+    "evidence": "This time, the affected blob was over 20 megabytes, which was far too large to do a brute-force on. I followed the instructions above to create the `zlib` file. I then used the `inflate` program below to pull the corrupted data from that. Examining that output gave me a hint about where in the file the corruption was. But now I was working with the file itself, not the zlib contents. So knowing the sha1 of the object and the approximate area of the corruption, I used the `sha1-munge` program below to brute-force the correct byte."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-object-harder.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "To recover a corrupted blob, one can attempt to identify a single-byte replacement by iterating through all 256 possible byte values at each position in the buffer.",
+   "source": {
+    "document": "howto/recover-corrupted-object-harder.adoc",
+    "section": null,
+    "evidence": "replacement -- note that this tries each of the 256 possible bytes. ... buf[i] = j; ... SHA1_Update(&x, buf + i, len - i); SHA1_Final(have, &x); if (!memcmp(have, want, 20)) printf(\"i=%d, j=%02x\\n\", i, j);"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-object-harder.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "If a single-bit flip is suspected, one can try the 8 bit-flipped variants to recover the object.",
+   "source": {
+    "document": "howto/recover-corrupted-object-harder.adoc",
+    "section": null,
+    "evidence": "If you suspect a single-bit flip, it would be much shorter to just try the 8 bit-flipped variants."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-object-harder.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "Deletion or addition of bytes is difficult because the header commits to a particular size, requiring the SHA1 to be recalculated from scratch.",
+   "source": {
+    "document": "howto/recover-corrupted-object-harder.adoc",
+    "section": null,
+    "evidence": "deletion -- this would not actually work in practice, I think, because we've already committed to a particular size in the header. Ditto for addition below. In those cases, you'd have to do the whole sha1 from scratch"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/recover-corrupted-object-harder.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Recovery Methods",
+   "sentences": [
+    {
+     "text": "To recover a corrupted blob, first move the corrupt object away and save it.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "One approach involves identifying the tree and filename associated with the missing blob using git-fsck --full and git ls-tree, then recreating the file using the working tree version or previous versions found via git log.",
+     "cites": [
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+     ]
+    },
+    {
+     "text": "Alternatively, one can identify the object's offset, extract the data, and attempt to fix corrupted bytes by iterating through possible byte values, testing bit-flipped variants, or using brute-force tools for large blobs.",
+     "cites": [
+      "e7",
+      "e8",
+      "e9",
+      "e10"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Limitations",
+   "sentences": [
+    {
+     "text": "Recreating trees and commits is significantly more difficult than recreating a blob.",
+     "cites": [
+      "e6"
+     ]
+    },
+    {
+     "text": "The deletion or addition of bytes is difficult because the Git header specifies a fixed size, necessitating a complete recalculation of the SHA1.",
+     "cites": [
+      "e11"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Recovery Methods",
+   "sentences": [
+    {
+     "text": "To recover a corrupted blob, first move the corrupt object away and save it.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "One can identify the tree pointing to the missing blob using git-fsck --full and determine the associated filename with git ls-tree.",
+     "cites": [
+      "e2",
+      "e3"
+     ]
+    },
+    {
+     "text": "Recovery may involve identifying the object's offset, extracting data with dd, stripping the Git header, and attempting to fix the corrupted byte.",
+     "cites": [
+      "e7"
+     ]
+    },
+    {
+     "text": "Specific techniques include iterating through 256 possible byte values, testing 8 bit-flipped variants, or using an inflate program combined with a sha1-munge program for large blobs.",
+     "cites": [
+      "e8",
+      "e9",
+      "e10"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Limitations",
+   "sentences": [
+    {
+     "text": "Recreating trees and commits is significantly more difficult than recreating a blob.",
+     "cites": [
+      "e6"
+     ]
+    },
+    {
+     "text": "The deletion or addition of bytes is difficult because the header specifies a size, necessitating a full recalculation of the SHA1.",
+     "cites": [
+      "e11"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 9910,
+  "off": 923,
+  "on": 8608,
+  "old": 1358
+ },
+ "old_rejected": {
+  "e4": "quote_not_found: The quote does not appear in the source.",
+  "e5": "quote_not_found: The quote does not appear in the source.",
+  "e7": "quote_not_found: The quote does not appear in the source."
+ }
+}

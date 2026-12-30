@@ -1,0 +1,312 @@
+{
+ "question": "How did repository maintenance and repacking change in Git 2.50, 2.52, 2.54 and 2.55, and which release brought each change?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "In Git 2.50.0, 'git repack' added the '--combine-cruft-below-size' option to control how cruft-packs are combined.",
+   "source": {
+    "document": "RelNotes/2.50.0.adoc",
+    "section": null,
+    "evidence": "\"git repack\" learned \"--combine-cruft-below-size\" option that\n   controls how cruft-packs are combined."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.50.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.5",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "In Git 2.50.0, the job to coalesce loose objects into packfiles in 'git maintenance' now has a configurable batch size.",
+   "source": {
+    "document": "RelNotes/2.50.0.adoc",
+    "section": null,
+    "evidence": "The job to coalesce loose objects into packfiles in \"git\n   maintenance\" now has configurable batch size."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.50.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.5",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "In Git 2.50.0, 'git maintenance' learned a new task to expire reflog entries.",
+   "source": {
+    "document": "RelNotes/2.50.0.adoc",
+    "section": null,
+    "evidence": "\"git maintenance\" learns a new task to expire reflog entries."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.50.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.5",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "In Git 2.50.0, repository clean-up tasks that 'gc' can do were made available to the 'git maintenance' front-end.",
+   "source": {
+    "document": "RelNotes/2.50.0.adoc",
+    "section": null,
+    "evidence": "Make repository clean-up tasks that \"gc\" can do available to \"git\n   maintenance\" front-end."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.50.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.5",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "Git 2.50.0 included a fix for scheduled maintenance tasks on platforms using launchctl.",
+   "source": {
+    "document": "RelNotes/2.50.0.adoc",
+    "section": null,
+    "evidence": "Fix for scheduled maintenance tasks on platforms using launchctl."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.50.0.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.5",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "In Git 2.52.0, the 'git maintenance' command introduced a 'geometric' strategy to avoid rebuilding maintenance tasks from scratch.",
+   "source": {
+    "document": "RelNotes/2.52.0.adoc",
+    "section": null,
+    "evidence": "\"git maintenance\" command learns the \"geometric\" strategy where it\n   avoids doing maintenance tasks that rebuilds everything from\n   scratch."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.52.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.52",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "In Git 2.52.0, the 'git repack' machinery was cleaned up to prepare for incremental updates of midx files.",
+   "source": {
+    "document": "RelNotes/2.52.0.adoc",
+    "section": null,
+    "evidence": "The code in \"git repack\" machinery has been cleaned up to prepare\n   for incremental update of midx files."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.52.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.52",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "In Git 2.54.0, the 'git maintenance' command began using the 'geometric' strategy by default.",
+   "source": {
+    "document": "RelNotes/2.54.0.adoc",
+    "section": null,
+    "evidence": "\"git maintenance\" starts using the \"geometric\" strategy by default."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.54.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.54",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "In Git 2.55.0, the repacking code was refactored, compaction of MIDX layers was implemented, and an incremental strategy that does not require all-into-one repacking was introduced.",
+   "source": {
+    "document": "RelNotes/2.55.0.adoc",
+    "section": null,
+    "evidence": "The repacking code has been refactored and compaction of MIDX layers have been implemented, and incremental strategy that does not require all-into-one repacking has been introduced."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.55.0.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.55",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "In Git 2.55.0, 'git maintenance' that goes background was updated to use the lockfile to prevent multiple maintenance processes from running at the same time.",
+   "source": {
+    "document": "RelNotes/2.55.0.adoc",
+    "section": null,
+    "evidence": "\"git maintenance\" that goes background did not use the lockfile to prevent multiple maintenance processes from running at the same time, which has been corrected."
+   },
+   "created_by": {
+    "worker_id": "reader:RelNotes/2.55.0.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 2.55",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Git 2.50",
+   "sentences": [
+    {
+     "text": "Git 2.50 introduced the '--combine-cruft-below-size' option for 'git repack' to manage cruft-pack combination.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "The 'git maintenance' command gained a configurable batch size for coalescing loose objects, a new task for expiring reflog entries, and access to repository clean-up tasks previously limited to 'gc'.",
+     "cites": [
+      "e2",
+      "e3",
+      "e4"
+     ]
+    },
+    {
+     "text": "Scheduled maintenance tasks on platforms using launchctl were fixed.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Git 2.52",
+   "sentences": [
+    {
+     "text": "The 'git maintenance' command introduced a 'geometric' strategy to avoid full rebuilds, and 'git repack' was cleaned up to support future incremental midx updates.",
+     "cites": [
+      "e6",
+      "e7"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Git 2.54",
+   "sentences": [
+    {
+     "text": "The 'geometric' strategy became the default for 'git maintenance'.",
+     "cites": [
+      "e8"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Git 2.55",
+   "sentences": [
+    {
+     "text": "Repacking code was refactored to implement MIDX layer compaction and an incremental strategy that avoids all-into-one repacking.",
+     "cites": [
+      "e9"
+     ]
+    },
+    {
+     "text": "Background 'git maintenance' processes were updated to use lockfiles to prevent concurrent execution.",
+     "cites": [
+      "e10"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 28277,
+  "off": 1085,
+  "on": 0,
+  "old": 0
+ },
+ "old_rejected": {
+  "e1": "number_mismatch: Not in the quote: 0, 2.5",
+  "e2": "number_mismatch: Not in the quote: 0, 2.5",
+  "e3": "number_mismatch: Not in the quote: 0, 2.5",
+  "e4": "number_mismatch: Not in the quote: 0, 2.5",
+  "e5": "number_mismatch: Not in the quote: 0, 2.5",
+  "e6": "number_mismatch: Not in the quote: 0, 2.52",
+  "e7": "number_mismatch: Not in the quote: 0, 2.52",
+  "e8": "number_mismatch: Not in the quote: 0, 2.54",
+  "e9": "number_mismatch: Not in the quote: 0, 2.55",
+  "e10": "number_mismatch: Not in the quote: 0, 2.55"
+ }
+}

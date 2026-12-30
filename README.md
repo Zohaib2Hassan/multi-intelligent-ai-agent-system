@@ -1,0 +1,119 @@
+# Multi-Intelligent AI Agent System
+
+IntelliResearch is a research swarm in which a claim must pass an evidence check before it can reach the report.
+
+## The problem
+
+AI research tools cite sources, but the citations often do not hold up. A 2026 study of deep-research
+agents, [Cited but Not Verified](https://arxiv.org/html/2605.06635), measured 39–77% factual accuracy
+for the strongest frontier models. Someone still has to open every link and check.
+
+## How it works
+
+| Step | Done by | What it does |
+|---|---|---|
+| Planner | model | Splits the question into sub-questions |
+| Readers | model, in parallel | Extract claims, each with an exact quote |
+| Verifier | plain code | Rejects a claim if its quote is not in the source, its numbers are not in the quote, or it says something is missing and the quote does not |
+| Repairer | model, then the same code | Gives each claim rejected by the code one second try with a better quote. The first version stays in the report as rejected |
+| Skeptic | model | Sees each quote in its context, rejects claims it does not support, and flags contradictions |
+| Writer | model | Writes using only the claims that passed |
+| Output gate | plain code | Removes sentences with no citation, an unknown citation or an unsupported number, sentences that present a proposal as done, and sentences that credit a change to the wrong version |
+
+All steps share one saved blackboard, using the entry format of
+[Irys Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms) (MIT). Rejected claims stay in the
+report with the reason.
+
+## Open the app
+
+Needs Python 3.12 or newer. On Windows, double-click **`Start App.bat`**. Your browser opens a page where you type a
+question, add your documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
+
+- **Run the offline demo** and **See the Python example** need no API key.
+- Add `.txt`, `.md`, `.html` or `.pdf` files, or paste the link of a public web page. PDF needs one optional package:
+  `py -3 -m pip install pypdf`.
+- **Saved reports** lists your earlier reports.
+- **Make my report** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
+  [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.
+
+The app runs only on your computer: it accepts connections from this computer alone and refuses other websites.
+
+## Try it from the command line (no API key, nothing to install)
+
+Needs Python 3.12 or newer. In PowerShell, from this folder:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m intelliresearch demo
+```
+
+The demo uses fictional sources and scripted model replies with planted mistakes. The checks are real.
+
+## A real example
+
+[`examples/python-upgrade/report.html`](examples/python-upgrade/report.html) (download it and open it in a browser) answers what was removed in Python 3.9 and 3.10. It stopped two wrong-version errors, and
+also rejected correct claims. [`examples/web-page-pep-594/report.html`](examples/web-page-pep-594/report.html) shows the second try working on a web page.
+Read the [notes on the examples](examples/NOTES.md) before relying on them.
+
+## Research your own sources
+
+Put `.txt`, `.md` or `.html` files in a folder and set `GEMINI_API_KEY`. The text of those files is sent
+to the model provider.
+
+```powershell
+python -m intelliresearch research "Your question" --sources datasets\my-topic
+```
+
+For any other OpenAI-compatible server, including a local one, set `IR_BASE_URL`, `IR_MODEL` and, if
+needed, `IR_API_KEY`.
+
+## Audit an Irys blackboard
+
+```powershell
+python -m intelliresearch audit path\to\blackboard.json --out results\audit.json
+```
+
+On the final boards of the six example runs published in the Irys repository (commit `df49048`):
+
+- 6,395 findings: none has its `verified` field set, and none records a contradiction.
+- The audit flagged two company-name inconsistencies. Both match items Irys's own scorer marked as missed:
+  "Zenith Petrochem" / "Zenith Petrochemical", and "Pinnacle Industrial Solutions" with and without "Inc."
+
+Read this with care. The name check was written after reading about those two misses, so it is not evidence
+of performance on unseen data. An empty `verified` field does not mean a finding is wrong. Irys's newer
+`src/loop` code already checks quotes and digits when it admits a claim.
+
+## Benchmarks
+
+Two pre-registered tests, 10 questions each, same model and same claims with the checks on and off:
+
+| Published sentences not fully supported | Checks off | Checks on |
+|---|---|---|
+| [First test](experiments/benchmark/RESULTS.md), easy documentation | 4 of 51 (7.8%) | 3 of 40 (7.5%) |
+| [Second test](experiments/benchmark2/RESULTS.md), harder sources, after fixes | 9 of 57 (15.8%) | 6 of 36 (16.7%) |
+
+**Neither test shows that the checks make reports more accurate.** They do catch real errors, such as changes credited
+to the wrong software version, but they also reject many good claims. In the second test they left 2 of 10 reports empty.
+That bug has since been fixed, but the fix has not been benchmarked.
+
+## Limits
+
+- The code checks prove a quote exists, not that it means what the claim says. The Skeptic judges that, and
+  it is a model that can be wrong.
+- A source can itself be wrong. This system checks faithfulness to sources, not truth.
+- It reads web pages you give it, but does not search the web. It cannot read scanned PDFs.
+- The second try was added after both benchmarks and has only been checked on development data, not benchmarked.
+- It does not notice when two sources describe different versions of the same thing. On the Irys documents it
+  reports both $4.64 and $1.30 per task without explaining that they come from different benchmark runs.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests
+```
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Documents from other projects keep their own licences, see [THIRD-PARTY.md](THIRD-PARTY.md).
+
+Built with help from an AI coding assistant.

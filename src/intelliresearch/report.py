@@ -1,0 +1,76 @@
+"""Render a research result as one self-contained HTML file."""
+from __future__ import annotations
+
+from html import escape
+
+from .swarm import Result
+
+CSS = """
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1d2433;--mut:#5d6675;--line:#d9d6cd;--ok:#1b6b4a;--bad:#a63a2b}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--fg:#e8e6e0;--mut:#a0a8b5;--line:#333b48;--ok:#6cc79f;--bad:#ee9384}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif}
+main{max-width:760px;margin:auto;padding:48px 20px}h1{font-size:30px;line-height:1.25;margin:0 0 12px}
+h2{font-size:21px;margin:40px 0 8px}.mut,.src{color:var(--mut);font:14px/1.5 system-ui,sans-serif}
+.note{border:1px solid var(--line);padding:10px 14px;font:14px/1.5 system-ui,sans-serif}
+.cite{font:12px system-ui,sans-serif;color:var(--ok);margin-left:3px}
+.item{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.item:target{outline:2px solid var(--ok);outline-offset:4px}
+blockquote{margin:6px 0;padding-left:14px;border-left:2px solid var(--line);color:var(--mut)}
+.why{color:var(--bad);font:14px/1.5 system-ui,sans-serif}
+"""
+
+
+def _entry(entry, why: str = "", second: str = "") -> str:
+    note = f'<div class="why">{escape(why)}</div>' if why else ""
+    if second:
+        note += f'<div class="src">Passed on a second try: <a href="#{escape(second)}">{escape(second)}</a></div>'
+    if entry.repairs:
+        note += f'<div class="src">Second try for <a href="#{escape(entry.repairs)}">{escape(entry.repairs)}</a></div>'
+    return (f'<div class="item" id="{escape(entry.id)}"><strong>{escape(entry.id)}</strong> {escape(entry.content)}'
+            f'<blockquote>{escape(entry.evidence) or "(no quote)"}</blockquote>'
+            f'<div class="src">{escape(entry.document or "")}</div>{note}</div>')
+
+
+def render(result: Result, notice: str = "") -> str:
+    board = result.board
+    admitted, rejected = board.admitted(), board.rejected()
+    second = {e.repairs: e.id for e in admitted if e.repairs}
+    out = [f'<!doctype html><html lang="en"><meta charset="utf-8">'
+           f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+           f'<title>{escape(board.question)}</title><style>{CSS}</style><main>'
+           f'<h1>{escape(board.question)}</h1>'
+           f'<p class="mut">{len(admitted)} claims passed checking, {len(rejected)} were rejected'
+           f'{f" ({len(second)} of them passed on a second try)" if second else ""}, '
+           f'{len(result.dropped)} drafted sentences were removed. {len(board.documents)} sources.</p>']
+    if notice:
+        out.append(f'<p class="note">{escape(notice)}</p>')
+    if not result.sections:
+        out.append(f"<p>No answer: {len(admitted)} claims passed checking, but no drafted sentence did.</p>" if admitted
+                   else "<p>No answer: no claim passed checking. See the reasons under Rejected.</p>" if rejected
+                   else "<p>No answer: the sources gave no relevant claims.</p>")
+    for section in result.sections:
+        out.append(f"<h2>{escape(section['heading'])}</h2><p>")
+        for s in section["sentences"]:
+            links = "".join(f'<a class="cite" href="#{escape(c)}">[{escape(c)}]</a>' for c in s["cites"])
+            out.append(f"{escape(s['text'])}{links} ")
+        out.append("</p>")
+    disputed = [e for e in admitted if e.contradicts]
+    if disputed:
+        out.append("<h2>Sources disagree</h2>")
+        for e in disputed:
+            for other in (o for o in admitted if o.id in e.contradicts and e.id < o.id):
+                out.append(f'<div class="item">{escape(e.content)} <span class="src">({escape(e.document)})</span><br>'
+                           f'{escape(other.content)} <span class="src">({escape(other.document)})</span></div>')
+    unanswered = [s["content"] for s in board.signals if s["status"] == "open"]
+    if unanswered or board.gaps():
+        out.append("<h2>Still unanswered</h2><ul>")
+        out += [f"<li>{escape(t)}</li>" for t in unanswered + [g.content for g in board.gaps()]]
+        out.append("</ul>")
+    out.append("<h2>Evidence</h2>")
+    out += [_entry(e) for e in admitted]
+    if rejected or result.dropped:
+        out.append("<h2>Rejected before publication</h2>")
+        out += [_entry(e, e.reason, second.get(e.id, "")) for e in rejected]
+        out += [f'<div class="item">{escape(d["text"])}<div class="why">Removed: {escape(d["reason"])}</div></div>'
+                for d in result.dropped]
+    out.append("</main></html>")
+    return "".join(out)

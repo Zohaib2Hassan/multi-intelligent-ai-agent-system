@@ -1,0 +1,991 @@
+{
+ "1": {
+  "question": "git-revert",
+  "from": [
+   "accepted"
+  ]
+ },
+ "2": {
+  "question": "git-revert",
+  "from": [
+   "on"
+  ]
+ },
+ "3": {
+  "question": "git-revert",
+  "from": [
+   "off"
+  ]
+ },
+ "4": {
+  "question": "git-revert",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "5": {
+  "question": "git-revert",
+  "from": [
+   "off"
+  ]
+ },
+ "6": {
+  "question": "git-revert",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "7": {
+  "question": "git-revert",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "8": {
+  "question": "git-revert",
+  "from": [
+   "off"
+  ]
+ },
+ "9": {
+  "question": "git-revert",
+  "from": [
+   "on"
+  ]
+ },
+ "10": {
+  "question": "git-revert",
+  "from": [
+   "off"
+  ]
+ },
+ "11": {
+  "question": "git-revert",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "12": {
+  "question": "git-revert",
+  "from": [
+   "accepted"
+  ]
+ },
+ "13": {
+  "question": "git-revert",
+  "from": [
+   "accepted"
+  ]
+ },
+ "14": {
+  "question": "git-revert",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "15": {
+  "question": "git-revert",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "16": {
+  "question": "git-corrupt",
+  "from": [
+   "off"
+  ]
+ },
+ "17": {
+  "question": "git-corrupt",
+  "from": [
+   "off"
+  ]
+ },
+ "18": {
+  "question": "git-corrupt",
+  "from": [
+   "on"
+  ]
+ },
+ "19": {
+  "question": "git-corrupt",
+  "from": [
+   "old_rejected",
+   "accepted"
+  ]
+ },
+ "20": {
+  "question": "git-corrupt",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "21": {
+  "question": "git-corrupt",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "22": {
+  "question": "git-corrupt",
+  "from": [
+   "on"
+  ]
+ },
+ "23": {
+  "question": "git-corrupt",
+  "from": [
+   "on"
+  ]
+ },
+ "24": {
+  "question": "git-corrupt",
+  "from": [
+   "accepted"
+  ]
+ },
+ "25": {
+  "question": "git-corrupt",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "26": {
+  "question": "git-corrupt",
+  "from": [
+   "off"
+  ]
+ },
+ "27": {
+  "question": "git-corrupt",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "28": {
+  "question": "git-corrupt",
+  "from": [
+   "accepted"
+  ]
+ },
+ "29": {
+  "question": "git-corrupt",
+  "from": [
+   "on"
+  ]
+ },
+ "30": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "31": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "32": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "33": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "34": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "35": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "36": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "37": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "38": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "39": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "40": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "41": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "42": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "43": {
+  "question": "git-maint",
+  "from": [
+   "off"
+  ]
+ },
+ "44": {
+  "question": "git-maint",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "45": {
+  "question": "git-reftable",
+  "from": [
+   "accepted"
+  ]
+ },
+ "46": {
+  "question": "git-reftable",
+  "from": [
+   "accepted"
+  ]
+ },
+ "47": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "48": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "49": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "50": {
+  "question": "git-reftable",
+  "from": [
+   "accepted"
+  ]
+ },
+ "51": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "52": {
+  "question": "git-reftable",
+  "from": [
+   "off"
+  ]
+ },
+ "53": {
+  "question": "git-reftable",
+  "from": [
+   "off"
+  ]
+ },
+ "54": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "55": {
+  "question": "git-reftable",
+  "from": [
+   "off"
+  ]
+ },
+ "56": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "57": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "58": {
+  "question": "git-reftable",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "59": {
+  "question": "py-licence",
+  "from": [
+   "accepted"
+  ]
+ },
+ "60": {
+  "question": "py-licence",
+  "from": [
+   "rejected"
+  ]
+ },
+ "61": {
+  "question": "py-licence",
+  "from": [
+   "on"
+  ]
+ },
+ "62": {
+  "question": "py-licence",
+  "from": [
+   "off"
+  ]
+ },
+ "63": {
+  "question": "py-licence",
+  "from": [
+   "rejected"
+  ]
+ },
+ "64": {
+  "question": "py-licence",
+  "from": [
+   "accepted"
+  ]
+ },
+ "65": {
+  "question": "py-licence",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "66": {
+  "question": "py-licence",
+  "from": [
+   "accepted"
+  ]
+ },
+ "67": {
+  "question": "py-licence",
+  "from": [
+   "off"
+  ]
+ },
+ "68": {
+  "question": "py-licence",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "69": {
+  "question": "py-licence",
+  "from": [
+   "on"
+  ]
+ },
+ "70": {
+  "question": "py-licence",
+  "from": [
+   "on"
+  ]
+ },
+ "71": {
+  "question": "py-licence",
+  "from": [
+   "on"
+  ]
+ },
+ "72": {
+  "question": "py-licence",
+  "from": [
+   "off"
+  ]
+ },
+ "73": {
+  "question": "py-licence",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "74": {
+  "question": "py-gil",
+  "from": [
+   "off"
+  ]
+ },
+ "75": {
+  "question": "py-gil",
+  "from": [
+   "on"
+  ]
+ },
+ "76": {
+  "question": "py-gil",
+  "from": [
+   "off"
+  ]
+ },
+ "77": {
+  "question": "py-gil",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "78": {
+  "question": "py-gil",
+  "from": [
+   "on"
+  ]
+ },
+ "79": {
+  "question": "py-gil",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "80": {
+  "question": "py-gil",
+  "from": [
+   "on"
+  ]
+ },
+ "81": {
+  "question": "py-gil",
+  "from": [
+   "off"
+  ]
+ },
+ "82": {
+  "question": "py-gil",
+  "from": [
+   "off"
+  ]
+ },
+ "83": {
+  "question": "py-gil",
+  "from": [
+   "on"
+  ]
+ },
+ "84": {
+  "question": "py-gil",
+  "from": [
+   "accepted"
+  ]
+ },
+ "85": {
+  "question": "py-gil",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "86": {
+  "question": "py-gil",
+  "from": [
+   "accepted"
+  ]
+ },
+ "87": {
+  "question": "py-gil",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "88": {
+  "question": "py-gil",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "89": {
+  "question": "py-gil",
+  "from": [
+   "accepted"
+  ]
+ },
+ "90": {
+  "question": "py-gil",
+  "from": [
+   "off"
+  ]
+ },
+ "91": {
+  "question": "py-removed",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "92": {
+  "question": "py-removed",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "93": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "94": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "95": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "96": {
+  "question": "py-removed",
+  "from": [
+   "on"
+  ]
+ },
+ "97": {
+  "question": "py-removed",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "98": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "99": {
+  "question": "py-removed",
+  "from": [
+   "on"
+  ]
+ },
+ "100": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "101": {
+  "question": "py-removed",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "102": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "103": {
+  "question": "py-removed",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "104": {
+  "question": "py-removed",
+  "from": [
+   "on"
+  ]
+ },
+ "105": {
+  "question": "py-removed",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "106": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "107": {
+  "question": "py-removed",
+  "from": [
+   "accepted"
+  ]
+ },
+ "108": {
+  "question": "py-removed",
+  "from": [
+   "on"
+  ]
+ },
+ "109": {
+  "question": "py-removed",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "110": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "111": {
+  "question": "py-removed",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "112": {
+  "question": "py-removed",
+  "from": [
+   "accepted"
+  ]
+ },
+ "113": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "114": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "115": {
+  "question": "py-removed",
+  "from": [
+   "off"
+  ]
+ },
+ "116": {
+  "question": "py-removed",
+  "from": [
+   "accepted"
+  ]
+ },
+ "117": {
+  "question": "py-removed",
+  "from": [
+   "on"
+  ]
+ },
+ "118": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "119": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "120": {
+  "question": "irys-mcp",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "121": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "122": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "123": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "124": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "125": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "126": {
+  "question": "irys-mcp",
+  "from": [
+   "accepted"
+  ]
+ },
+ "127": {
+  "question": "irys-mcp",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "128": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "129": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "130": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "131": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "132": {
+  "question": "irys-mcp",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "133": {
+  "question": "irys-mcp",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "134": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "135": {
+  "question": "irys-mcp",
+  "from": [
+   "old_rejected",
+   "accepted"
+  ]
+ },
+ "136": {
+  "question": "irys-mcp",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "137": {
+  "question": "irys-mcp",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "138": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "139": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "140": {
+  "question": "irys-mcp",
+  "from": [
+   "accepted"
+  ]
+ },
+ "141": {
+  "question": "irys-mcp",
+  "from": [
+   "rejected",
+   "old_rejected"
+  ]
+ },
+ "142": {
+  "question": "irys-mcp",
+  "from": [
+   "off"
+  ]
+ },
+ "143": {
+  "question": "irys-mcp",
+  "from": [
+   "on"
+  ]
+ },
+ "144": {
+  "question": "irys-swe",
+  "from": [
+   "accepted"
+  ]
+ },
+ "145": {
+  "question": "irys-swe",
+  "from": [
+   "accepted"
+  ]
+ },
+ "146": {
+  "question": "irys-swe",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "147": {
+  "question": "irys-swe",
+  "from": [
+   "accepted"
+  ]
+ },
+ "148": {
+  "question": "irys-swe",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "149": {
+  "question": "irys-design",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "150": {
+  "question": "irys-design",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "151": {
+  "question": "irys-design",
+  "from": [
+   "accepted"
+  ]
+ },
+ "152": {
+  "question": "irys-design",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "153": {
+  "question": "irys-design",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "154": {
+  "question": "irys-design",
+  "from": [
+   "accepted"
+  ]
+ },
+ "155": {
+  "question": "irys-design",
+  "from": [
+   "off",
+   "on"
+  ]
+ },
+ "156": {
+  "question": "irys-design",
+  "from": [
+   "old_rejected"
+  ]
+ },
+ "157": {
+  "question": "irys-design",
+  "from": [
+   "accepted"
+  ]
+ }
+}

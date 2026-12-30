@@ -1,0 +1,117 @@
+{
+ "question": "How much does the blackboard improve SWE-bench results, and how strong is that evidence?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "On SWE-bench Verified, Sonnet 4.6 + Blackboard MCP resolved 73% of evaluated instances.",
+   "source": {
+    "document": "packages/blackboard-mcp/README.md",
+    "section": null,
+    "evidence": "On [SWE-bench Verified](https://www.swebench.com/) (500 real GitHub issues), Sonnet 4.6 + Blackboard MCP resolved **73% of evaluated instances**"
+   },
+   "created_by": {
+    "worker_id": "reader:packages/blackboard-mcp/README.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Claude Code's agent scaffold achieves 79.6% on SWE-bench Verified, while Codex CLI achieves 69.2% with o4-mini.",
+   "source": {
+    "document": "packages/blackboard-mcp/README.md",
+    "section": null,
+    "evidence": "Claude Code's fully-engineered agent scaffold achieves 79.6% with the same model. Codex CLI achieves 69.2% with o4-mini."
+   },
+   "created_by": {
+    "worker_id": "reader:packages/blackboard-mcp/README.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "A bare-bones scaffold with Blackboard MCP achieved 92% of Claude Code's performance.",
+   "source": {
+    "document": "packages/blackboard-mcp/README.md",
+    "section": null,
+    "evidence": "A bare-bones scaffold with Blackboard MCP achieved 92% of Claude Code's performance"
+   },
+   "created_by": {
+    "worker_id": "reader:packages/blackboard-mcp/README.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Blackboard Performance Impact",
+   "sentences": [
+    {
+     "text": "On SWE-bench Verified, the combination of Sonnet 4.6 and Blackboard MCP resolved 73% of evaluated instances.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "A bare-bones scaffold utilizing Blackboard MCP achieved 92% of the performance level reached by Claude Code's agent scaffold.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Blackboard Performance Impact",
+   "sentences": [
+    {
+     "text": "On SWE-bench Verified, the combination of Sonnet 4.6 and Blackboard MCP resolved 73% of evaluated instances.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "A bare-bones scaffold utilizing Blackboard MCP achieved 92% of the performance level reached by Claude Code's agent scaffold.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 4229,
+  "off": 388,
+  "on": 1862,
+  "old": 492
+ },
+ "old_rejected": {}
+}

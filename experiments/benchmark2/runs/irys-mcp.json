@@ -1,0 +1,482 @@
+{
+ "question": "What problems were found in the Irys blackboard MCP, and which have actually been fixed?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "The MCP writes artifacts and internal state into the server process current working directory, causing potential pollution and concurrency collisions.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "MCP writes artifacts and internal state into the server process cwd. ... `output_format=\"docx\"` also always writes `Path.cwd()/irys-output/answer.docx` in `src/mcp_server.py:108-114`, causing overwrites and concurrency collisions."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Arbitrary local path access is not bounded, allowing clients to read any file or directory the server process can access.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "arbitrary local path access is not bounded. ... For MCP, this means a client can ask the server to read any file/directory the server process can access."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Ingestion and output errors are not caught, potentially allowing malformed files or permission errors to escape as MCP exceptions.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "ingestion and output errors are not caught. ... malformed PDFs/DOCX/XLSX or permission errors can escape as MCP exceptions instead of a clean tool result."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Tool parameters are under-specified, lacking necessary budget and execution controls like max_iterations and token_budget.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "tool parameters are under-specified for agent users. ... Claude Code / Codex users need budget and execution controls: `max_iterations`, `token_budget`, `max_docs`, `max_bytes`, `output_dir`"
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The output_format parameter is not validated, causing invalid values to silently default to text.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "`output_format` is not validated. Anything except \"json\" or \"docx\" silently becomes text in `src/mcp_server.py:99-117`."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The MCP implementation bypasses runner integration semantics, resulting in a loss of metrics, status, and survival-trace finalization.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "MCP bypasses runner integration semantics. ... That loses metrics, status, survival-trace finalization, deliverable naming, and cost reporting."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "There is no information provided regarding which of the identified problems have been addressed or resolved in the Irys blackboard MCP redesign.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "I did not run the test suite because the requested files are on a different local branch than the current checkout; this was a text-only review of the branch contents."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "There is no information provided regarding which of the identified problems remain unresolved in the current version.",
+   "source": {
+    "document": "mcp_review.md",
+    "section": null,
+    "evidence": "I did not run the test suite because the requested files are on a different local branch than the current checkout; this was a text-only review of the branch contents."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_review.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "The original Irys blackboard MCP server was a Gemini-gated wrapper that checked for API keys before performing analysis, which obscured the blackboard state machine.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "The current server in [src/mcp_server.py](/C:/Users/devan/OneDrive/Desktop/Projects/ant-irys/src/mcp_server.py:36) is a Gemini-gated wrapper around `run_swarm`, and it checks `GEMINI_API_KEY` / `GOOGLE_API_KEY` before any useful analysis can happen. That hides the real product: the blackboard state machine"
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "Existing snapshots in the original MCP were flawed because they omitted document text, some token fields, and the iteration_created field in signals.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "Current snapshots omit document text, omit some token fields, and serialize `Signal.to_dict()` without `iteration_created`."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "The redesign replaces the Gemini-gated wrapper with a new MCP server that exposes Irys as structured state and source custody tooling.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "The new MCP server should make Claude Code the reasoning engine and expose Irys as structured state, source custody, and convergence tooling."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "The redesign addresses snapshot issues by implementing a full-fidelity MCP store that includes document text and proper serialization.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "Use a full-fidelity MCP store under something like: /tmp/irys-state/{blackboard_id}/state.json /tmp/irys-state/{blackboard_id}/documents/{doc_id}.txt /tmp/irys-state/{blackboard_id}/snapshots/{timestamp}_{label}.json"
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "The redesign uses a per-state lock file to prevent concurrent write issues from multiple tool calls.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "Use a per-state lock file to avoid concurrent writes from multiple Claude Code tool calls."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "The original Irys blackboard MCP had issues with the external API emitting names that did not match the dataclass fields, specifically regarding supports, contradicts, and supersedes.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "Do not use the current Entry.to_dict() names as the external API unchanged, because it emits supports, contradicts, and supersedes while the dataclass fields are supports_entries, contradicts_entries, and supersedes_entries."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "The current Signal.to_dict() method was missing the iteration_created field, which has been addressed by including it in the redesign.",
+   "source": {
+    "document": "mcp_redesign.md",
+    "section": null,
+    "evidence": "Include iteration_created; current Signal.to_dict() does not."
+   },
+   "created_by": {
+    "worker_id": "reader:mcp_redesign.md:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Identified Problems",
+   "sentences": [
+    {
+     "text": "The Irys blackboard MCP suffered from directory pollution and concurrency collisions due to writing artifacts into the current working directory.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "The server lacked bounded local path access, allowing clients to read any accessible file.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Ingestion and output errors were not properly caught, and tool parameters lacked essential execution controls like token budgets.",
+     "cites": [
+      "e3",
+      "e4"
+     ]
+    },
+    {
+     "text": "The output_format parameter was not validated, and the implementation bypassed runner integration semantics, causing a loss of metrics and status tracking.",
+     "cites": [
+      "e5",
+      "e6"
+     ]
+    },
+    {
+     "text": "The original server used a Gemini-gated wrapper that obscured the state machine, and snapshots were flawed due to missing document text and specific signal fields.",
+     "cites": [
+      "e9",
+      "e10"
+     ]
+    },
+    {
+     "text": "External API names did not match internal dataclass fields for supports, contradicts, and supersedes relationships.",
+     "cites": [
+      "e14"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Resolved Issues",
+   "sentences": [
+    {
+     "text": "The redesign replaced the Gemini-gated wrapper with a server exposing Irys as structured state and source custody tooling.",
+     "cites": [
+      "e11"
+     ]
+    },
+    {
+     "text": "Snapshot issues were resolved by implementing a full-fidelity store with proper serialization, and the missing iteration_created field in Signal.to_dict() was added.",
+     "cites": [
+      "e12",
+      "e15"
+     ]
+    },
+    {
+     "text": "Concurrent write issues are now mitigated through the use of a per-state lock file.",
+     "cites": [
+      "e13"
+     ]
+    },
+    {
+     "text": "There is no comprehensive information confirming which of the remaining identified problems have been fully resolved or which still persist.",
+     "cites": [
+      "e7",
+      "e8"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Identified Problems",
+   "sentences": [
+    {
+     "text": "The Irys blackboard MCP suffered from directory pollution and concurrency collisions due to writing artifacts to the server's working directory.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "The server lacked bounds on local path access, allowed unhandled ingestion and output errors, and failed to validate the output_format parameter.",
+     "cites": [
+      "e2",
+      "e3",
+      "e5"
+     ]
+    },
+    {
+     "text": "Implementation issues included bypassing runner integration semantics, an obscuring Gemini-gated wrapper, and flawed snapshots that omitted document text and specific signal fields.",
+     "cites": [
+      "e6",
+      "e9",
+      "e10"
+     ]
+    },
+    {
+     "text": "The external API emitted names that mismatched dataclass fields for supports, contradicts, and supersedes.",
+     "cites": [
+      "e14"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Addressed Issues",
+   "sentences": [
+    {
+     "text": "The redesign replaced the Gemini-gated wrapper with a new server exposing structured state and implemented per-state lock files to resolve concurrent write issues.",
+     "cites": [
+      "e11",
+      "e13"
+     ]
+    },
+    {
+     "text": "The missing iteration_created field in the Signal.to_dict() method has been addressed.",
+     "cites": [
+      "e15"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 7936,
+  "off": 1266,
+  "on": 6734,
+  "old": 1426
+ },
+ "old_rejected": {
+  "e1": "quote_not_found: The quote does not appear in the source.",
+  "e4": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e7": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e8": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e11": "not_supported: The quote describes a proposed future state ('The new MCP server should...') rather than confirming that the redesign has already replaced the wrapper.",
+  "e12": "quote_not_found: The quote does not appear in the source.",
+  "e13": "not_supported: The quote is a recommendation ('Use a per-state lock file...') rather than a statement of fact that the redesign currently uses one.",
+  "e15": "not_supported: The quote confirms the current method is missing the field, but it is a recommendation ('Include iteration_created') rather than confirmation that the redesign has addressed it."
+ }
+}

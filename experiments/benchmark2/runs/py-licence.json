@@ -1,0 +1,413 @@
+{
+ "question": "What must someone do to distribute a modified version of Python, and how do the older licences differ?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "To distribute a modified version of Python under the current license, the licensee must retain the PSF License Agreement and the PSF copyright notice, and include a brief summary of the changes made to Python.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "PSF's License Agreement and PSF's notice of copyright, i.e., \"Copyright © 2001 Python Software Foundation; All Rights Reserved\" are retained in Python alone or in any derivative version prepared by Licensee. ... Licensee hereby agrees to include in any such work a brief summary of the changes made to Python."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "The current license requires a summary of changes for derivative works, whereas the BeOpen.com license for Python 2.0 does not explicitly mandate a summary of changes, only the retention of the license agreement.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "Licensee hereby agrees to include in any such work a brief summary of the changes made to Python. ... BeOpen hereby grants Licensee a non-exclusive, royalty-free, world-wide license to reproduce, analyze, test, perform and/or display publicly, prepare derivative works, distribute, and otherwise use the Software alone or in any derivative version, provided, however, that the BeOpen Python License is retained in the Software, alone or in any derivative version prepared by Licensee."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "When modifying Python source code, the distributor must include a brief summary of the changes made to Python in the derivative work.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "In the event Licensee prepares a derivative work that is based on or incorporates Python or any part thereof, and wants to make the derivative work available to others as provided herein, then Licensee hereby agrees to include in any such work a brief summary of the changes made to Python."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "When distributing a derivative work based on Python 1.6.1, the licensee must include a brief summary of the changes made to Python 1.6.1.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "In the event Licensee prepares a derivative work that is based on or incorporates Python 1.6.1 or any part thereof, and wants to make the derivative work available to others as provided herein, then Licensee hereby agrees to include in any such work a brief summary of the changes made to Python 1.6.1."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "Older Python licenses, such as the CWI license for versions 0.9.0 through 1.2, require that the copyright notice and permission notice appear in all copies and supporting documentation, rather than requiring a summary of changes.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation"
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 0, 0.9, 1.2",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "A distributor modifying Python 1.6.1 must include a summary of changes in the derivative work.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "Licensee hereby agrees to include in any such work a brief summary of the changes made to Python 1.6.1."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "To distribute modified Python software, the copyright notice must appear in all copies, and both the copyright notice and permission notice must appear in supporting documentation.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "provided that the above copyright notice appears in all copies, and that both that copyright notice and this permission notice appear in supporting documentation"
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "Distributors of modified Python software must not use the names of Automatrix, Bioreason, or Mojam Media in advertising or publicity without specific, written prior permission.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "that the name of neither Automatrix, Bioreason or Mojam Media be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "To distribute a modified version of Python, you must provide recipients with a copy of the license, mark modified files with prominent notices, retain all original copyright, patent, trademark, and attribution notices, and include any required NOTICE file content.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions: (a) You must give any other recipients of the Work or Derivative Works a copy of this License; and (b) You must cause any modified files to carry prominent notices stating that You changed the files; and (c) You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and (d) If the Work includes a \"NOTICE\" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file"
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The claim attributes these requirements to 'Python', but the passage is specifically from the 'OpenSSL' section of the document.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "When modifying Python source code, a distributor must ensure that modified files carry prominent notices stating that the files were changed.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "You must cause any modified files to carry prominent notices stating that You changed the files"
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The claim attributes this requirement to 'Python', but the passage is specifically from the 'OpenSSL' section of the document.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "Under the BSD license, redistributions of source code must retain the copyright notice, list of conditions, and disclaimer.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "Under the BSD license, redistributions in binary form must reproduce the copyright notice, list of conditions, and disclaimer in the documentation or other materials.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation or other materials provided with the distribution."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "Under the MIT license, the copyright notice and permission notice must be included in all copies or substantial portions of the software.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "Under the Unicode License, the copyright and permission notice must appear with all copies of the software or in associated documentation.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "provided that either (a) this copyright and permission notice appear with all copies of the Data Files or Software, or (b) this copyright and permission notice appear in associated Documentation."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "To distribute a modified version of the Data Files or Software, the copyright and permission notice must appear with all copies or in associated documentation.",
+   "source": {
+    "document": "license.html",
+    "section": null,
+    "evidence": "this copyright and permission notice appear with all copies of the Data Files or Software, or (b) this copyright and permission notice appear in associated Documentation."
+   },
+   "created_by": {
+    "worker_id": "reader:license.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Distributing Modified Python",
+   "sentences": [
+    {
+     "text": "To distribute a modified version of Python, you must retain the PSF License Agreement and copyright notice, include a brief summary of the changes, mark modified files with prominent notices, provide recipients with a copy of the license, and include any required NOTICE file content.",
+     "cites": [
+      "e1",
+      "e3",
+      "e9",
+      "e10"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Differences in Older Licenses",
+   "sentences": [
+    {
+     "text": "While the current license mandates a summary of changes, the BeOpen.com license for Python 2.0 does not explicitly require one, only the retention of the license agreement.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Older licenses like the CWI license require that copyright and permission notices appear in all copies and supporting documentation rather than mandating a summary of changes.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Distributing Modified Python",
+   "sentences": [
+    {
+     "text": "To distribute a modified version of Python under the current license, the licensee must retain the PSF License Agreement and the PSF copyright notice, and include a brief summary of the changes made to Python.",
+     "cites": [
+      "e1",
+      "e3"
+     ]
+    },
+    {
+     "text": "Distributors of modified Python software must also ensure the copyright notice appears in all copies, and both the copyright and permission notices appear in supporting documentation.",
+     "cites": [
+      "e7"
+     ]
+    },
+    {
+     "text": "When distributing derivative works based on Python 1.6.1, the licensee is required to include a brief summary of the changes made.",
+     "cites": [
+      "e4",
+      "e6"
+     ]
+    },
+    {
+     "text": "While the current license requires a summary of changes for derivative works, the BeOpen.com license for Python 2.0 does not explicitly mandate this summary, requiring only the retention of the license agreement.",
+     "cites": [
+      "e2"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 17806,
+  "off": 1124,
+  "on": 7530,
+  "old": 1865
+ },
+ "old_rejected": {
+  "e2": "quote_not_found: The quote does not appear in the source.",
+  "e5": "number_mismatch: Not in the quote: 0, 0.9, 1.2",
+  "e12": "quote_not_found: The quote does not appear in the source."
+ }
+}

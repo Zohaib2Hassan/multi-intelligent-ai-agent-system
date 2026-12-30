@@ -1,0 +1,335 @@
+{
+ "question": "Can Python run without the Global Interpreter Lock, and what must extension authors do about it?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "The provided source text does not contain information regarding running Python without the Global Interpreter Lock or requirements for extension authors in that context.",
+   "source": {
+    "document": "faq/library.html",
+    "section": null,
+    "evidence": "Can’t we get rid of the Global Interpreter Lock?"
+   },
+   "created_by": {
+    "worker_id": "reader:faq/library.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "It is possible to run Python in a mode that disables the Global Interpreter Lock, as work is underway to implement it as an optional compiler flag.",
+   "source": {
+    "document": "faq/library.html",
+    "section": null,
+    "evidence": "With the approval of PEP 703 work is now underway to remove the GIL from the CPython implementation of Python. Initially it will be implemented as an optional compiler flag when building the interpreter, and so separate builds will be available with and without the GIL."
+   },
+   "created_by": {
+    "worker_id": "reader:faq/library.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Starting with the 3.13 release, CPython has support for running with the global interpreter lock (GIL) disabled in a configuration called free threading.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "Starting with the 3.13 release, CPython has support for running with the global interpreter lock (GIL) disabled in a configuration called free threading."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Extension modules need to explicitly indicate that they support running with the GIL disabled; otherwise importing the extension will raise a warning and enable the GIL at runtime.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "Extension modules need to explicitly indicate that they support running with the GIL disabled; otherwise importing the extension will raise a warning and enable the GIL at runtime."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "For thread-safety, the free-threaded build requires that only Python objects are allocated using the object domain, and that all Python objects are allocated using that domain.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "For thread-safety, the free-threaded build requires that only Python objects are allocated using the object domain, and that all Python objects are allocated using that domain."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "In the free-threaded build, CPython provides a mechanism called “critical sections” to protect data that would otherwise be protected by the GIL.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "In the free-threaded build, CPython provides a mechanism called “critical sections” to protect data that would otherwise be protected by the GIL."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "You should use Py_BEGIN_CRITICAL_SECTION to protect the dictionary while iterating over it if the dictionary may be concurrently modified",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "You should use Py_BEGIN_CRITICAL_SECTION to protect the dictionary while iterating over it if the dictionary may be concurrently modified"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "It is possible to run Python in a free-threaded build, which is indicated by a t suffix.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "C API extensions need to be built specifically for the free-threaded build. The wheels, shared libraries, and binaries are indicated by a t suffix."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "C API extensions must be built specifically for the free-threaded build, and the free-threaded build does not currently support the Limited C API or the stable ABI.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "C API extensions need to be built specifically for the free-threaded build. The free-threaded build does not currently support the Limited C API or the stable ABI."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "Extension authors should use critical sections to protect access to Python objects, noting that critical sections may temporarily release their locks.",
+   "source": {
+    "document": "howto/free-threading-extensions.html",
+    "section": null,
+    "evidence": "Critical sections may temporarily release their locks, allowing other threads to modify the protected data. Be careful about making assumptions about the state of the data after operations that might block."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-extensions.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Running Python Without the Global Interpreter Lock",
+   "sentences": [
+    {
+     "text": "Starting with Python 3.13, CPython supports a free-threaded configuration that runs without the Global Interpreter Lock (GIL), which is indicated by a 't' suffix.",
+     "cites": [
+      "e3",
+      "e8"
+     ]
+    },
+    {
+     "text": "While work is underway to implement the removal of the GIL as an optional compiler flag, the current free-threaded build requires specific adjustments for extension authors.",
+     "cites": [
+      "e2",
+      "e3"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Requirements for Extension Authors",
+   "sentences": [
+    {
+     "text": "Extension modules must explicitly indicate support for running without the GIL; otherwise, the runtime will issue a warning and re-enable the GIL.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Extensions must be built specifically for the free-threaded build, as the Limited C API and stable ABI are not currently supported.",
+     "cites": [
+      "e9"
+     ]
+    },
+    {
+     "text": "To ensure thread safety, authors must use critical sections to protect data and Python objects, noting that these sections may temporarily release locks.",
+     "cites": [
+      "e6",
+      "e10"
+     ]
+    },
+    {
+     "text": "For example, Py_BEGIN_CRITICAL_SECTION should be used to protect dictionaries during concurrent iteration, and all Python objects must be allocated using the object domain.",
+     "cites": [
+      "e5",
+      "e7"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Running Python Without the Global Interpreter Lock",
+   "sentences": [
+    {
+     "text": "CPython supports running without the Global Interpreter Lock (GIL) starting with version 3.13 in a configuration known as free threading, which is indicated by a 't' suffix.",
+     "cites": [
+      "e3",
+      "e8"
+     ]
+    },
+    {
+     "text": "Work is also underway to implement the removal of the GIL as an optional compiler flag.",
+     "cites": [
+      "e2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Requirements for Extension Authors",
+   "sentences": [
+    {
+     "text": "Extension modules must explicitly indicate support for running without the GIL; otherwise, the runtime will issue a warning and re-enable the GIL.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "To ensure thread safety, authors must use critical sections to protect data and access to Python objects, noting that these sections may temporarily release locks.",
+     "cites": [
+      "e6",
+      "e10"
+     ]
+    },
+    {
+     "text": "Specifically, Py_BEGIN_CRITICAL_SECTION should be used to protect dictionaries during concurrent modification, and all Python objects must be allocated using the object domain.",
+     "cites": [
+      "e5",
+      "e7"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 14131,
+  "off": 1002,
+  "on": 4570,
+  "old": 1139
+ },
+ "old_rejected": {
+  "e1": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e8": "not_supported: The quote states that wheels, shared libraries, and binaries are indicated by a t suffix, but it does not explicitly state that the free-threaded build itself is indicated by a t suffix.",
+  "e9": "quote_not_found: The quote does not appear in the source.",
+  "e10": "not_supported: The quote warns about the behavior of critical sections but does not explicitly state that extension authors should use them to protect access to Python objects."
+ }
+}

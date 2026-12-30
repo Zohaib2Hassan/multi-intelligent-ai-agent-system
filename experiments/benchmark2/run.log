@@ -1,0 +1,137 @@
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 4s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+git-revert: done in 82s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (The read operation timed out), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+git-corrupt: done in 141s
+git-maint: done in 60s
+git-reftable: done in 74s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 8s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 8s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 8s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (The read operation timed out), retrying in 2s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+py-licence: FAILED, unread parts: ['Part 1 of license.html could not be read: Could not reach the model: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>', 'Part 3 of license.html could not be read: Could not reach the model: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>']
+py-gil: FAILED, unread parts: ['Part 1 of faq/library.html could not be read: Model request failed: HTTP 429 b\'[{\\n  "error": {\\n    "code": 429,\\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*\'']
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 503), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (HTTP 429), retrying in 2s
+Model request failed (HTTP 429), retrying in 4s
+Model request failed (HTTP 429), retrying in 8s
+Model request failed (HTTP 503), retrying in 1s
+Model request failed (The read operation timed out), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (The read operation timed out), retrying in 2s
+py-removed: FAILED, unread parts: ['Part 1 of whatsnew/3.9.html could not be read: Model request failed: HTTP 429 b\'[{\\n  "error": {\\n    "code": 429,\\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*\'', 'Part 3 of whatsnew/3.9.html could not be read: Model request failed: HTTP 429 b\'[{\\n  "error": {\\n    "code": 429,\\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*\'', 'Part 5 of whatsnew/3.9.html could not be read: Model request failed: HTTP 429 b\'[{\\n  "error": {\\n    "code": 429,\\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*\'', 'Part 2 of whatsnew/3.10.html could not be read: Could not reach the model: The read operation timed out']
+irys-mcp: done in 67s
+irys-swe: done in 24s
+irys-design: done in 123s
+--- rerun of failed questions
+git-revert: already done
+git-corrupt: already done
+git-maint: already done
+git-reftable: already done
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 503), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 429), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+Model request failed (The read operation timed out), retrying in 1s
+py-licence: done in 128s
+py-gil: done in 139s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (HTTP 503), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 1s
+Model request failed (The read operation timed out), retrying in 2s
+Model request failed (<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>), retrying in 4s
+py-removed: done in 315s
+irys-mcp: already done
+irys-swe: already done
+irys-design: already done

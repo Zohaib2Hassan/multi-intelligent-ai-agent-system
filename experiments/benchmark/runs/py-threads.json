@@ -1,0 +1,294 @@
+{
+ "question": "What does free-threaded Python cost in speed and memory, and what are its known limitations?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "The free-threaded build has an average overhead ranging from about 1% on macOS aarch64 to 8% on x86-64 Linux systems compared to the default GIL-enabled build.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "The free-threaded build has additional overhead when executing Python code compared to the default GIL-enabled build. The amount of overhead depends on the workload and hardware. On the pyperformance benchmark suite, the average overhead ranges from about 1% on macOS aarch64 to 8% on x86-64 Linux systems."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "The free-threaded build typically uses more memory, for example, on the AMD64 platform, None uses 32 bytes on the free-threaded build vs 16 bytes for the default build.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "The free-threaded build will typically use more memory compared to the default build. ... For example, on the AMD64 platform, None uses 32 bytes on the free-threaded build vs 16 bytes for the default build."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Known limitations include that it is not safe to access frame.f_locals from a frame object if that frame is currently executing in another thread, and it is generally not thread-safe to access the same iterator object from multiple threads concurrently.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "It is not safe to access frame.f_locals from a frame object if that frame is currently executing in another thread, and doing so may crash the interpreter. ... It is generally not thread-safe to access the same iterator object from multiple threads concurrently, and threads may see duplicate or missing elements."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Some third-party packages with an extension module may not be ready for free-threaded builds and will re-enable the GIL.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "Some third-party packages, in particular ones with an extension module, may not be ready for use in a free-threaded build, and will re-enable the GIL."
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The free-threaded build results in increased memory usage.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "Increased memory usage"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_too_short: The quote has only 3 words.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "Non-GC objects in the free-threaded build have a larger object header.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "Non-GC objects have a larger object header"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "Free-threaded reference counting can cause objects to live longer.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "Free-threaded reference counting can cause objects to live longer"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "Per-thread reference counting can delay freeing objects.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "Per-thread reference counting can delay freeing objects"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "QSBR can delay the freeing of memory.",
+   "source": {
+    "document": "howto/free-threading-python.html",
+    "section": null,
+    "evidence": "QSBR can delay freeing of memory"
+   },
+   "created_by": {
+    "worker_id": "reader:howto/free-threading-python.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Performance and Memory Impact",
+   "sentences": [
+    {
+     "text": "The free-threaded build incurs an average speed overhead ranging from approximately 1% on macOS aarch64 to 8% on x86-64 Linux systems.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Memory usage is increased in the free-threaded build, partly due to larger object headers for non-GC objects and specific examples like None occupying 32 bytes compared to 16 bytes in the default build.",
+     "cites": [
+      "e2",
+      "e5",
+      "e6"
+     ]
+    },
+    {
+     "text": "Memory reclamation can be delayed by per-thread reference counting, free-threaded reference counting, and QSBR.",
+     "cites": [
+      "e7",
+      "e8",
+      "e9"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Limitations",
+   "sentences": [
+    {
+     "text": "Known limitations include the lack of thread safety when accessing the same iterator object concurrently or accessing frame.f_locals from a frame object currently executing in another thread.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "Some third-party extension modules may not be compatible with free-threaded builds and will re-enable the GIL.",
+     "cites": [
+      "e4"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Performance and Memory Impact",
+   "sentences": [
+    {
+     "text": "The free-threaded build incurs an average speed overhead ranging from approximately 1% on macOS aarch64 to 8% on x86-64 Linux systems.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Memory usage is affected by larger object headers for non-GC objects, while reference counting mechanisms and QSBR can delay the freeing of objects and memory.",
+     "cites": [
+      "e6",
+      "e7",
+      "e8",
+      "e9"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Limitations",
+   "sentences": [
+    {
+     "text": "Known limitations include thread-safety issues when accessing frame.f_locals from an executing frame or using the same iterator object across multiple threads.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "Additionally, some third-party extension modules may not be compatible and will force the re-enabling of the GIL.",
+     "cites": [
+      "e4"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 5149,
+  "off": 825,
+  "on": 1578
+ }
+}

@@ -1,0 +1,261 @@
+{
+ "question": "Is it safe to keep a Git repository in a cloud-synced folder, and what is recommended instead?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "Storing a Git repository in a cloud-synced folder can lead to corruption, including missing objects, changed or added files, and broken refs.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "It is important not to use a cloud syncing service to sync any portion of a Git repository, since this can cause corruption, such as missing objects, changed or added files, broken refs, and a wide variety of other problems."
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Cloud-sync services can cause data loss because they sync file by file and do not understand the structure of a Git repository, especially if they sync while the repository is being updated.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "These services tend to sync file by file on a continuous basis and don't understand the structure of a Git repository. This is especially bad if they sync the repository in the middle of it being updated, since that is very likely to cause incomplete or partial updates and therefore data loss."
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "The Git documentation explicitly advises against using cloud syncing services for any portion of a Git repository.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "It is important not to use a cloud syncing service to sync any portion of a Git repository"
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote provides advice, but does not state that this advice comes from the official Git documentation.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "The recommended way to sync work across systems is to use the normal push and pull mechanism to a central server or the other system.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "Therefore, it's better to push your work to either the other system or a central server using the normal push and pull mechanism."
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "Git 2.51 introduced a method to synchronize the state of a working tree by stashing changes and exporting them to a branch.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "In Git 2.51, Git learned to import and export stashes, so it's possible to synchronize the state of the working tree by stashing it with `git stash`, then exporting either all stashes"
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The quote mentions Git 2.51 and exporting stashes, but does not confirm that this specific method was introduced in that version.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "Syncing working trees in a cloud-synced folder has risk because it bypasses Git's normal integrity checking for repositories.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "syncing working trees in this way has some risk since it bypasses Git's normal integrity checking for repositories"
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The recommended approach for sharing a working tree across systems is to use rsync.",
+   "source": {
+    "document": "gitfaq.adoc",
+    "section": null,
+    "evidence": "the recommended approach is to use `rsync -a --delete-after` (ideally with an encrypted connection such as with `ssh`) on the root of repository."
+   },
+   "created_by": {
+    "worker_id": "reader:gitfaq.adoc:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Safety of Cloud-Synced Git Repositories",
+   "sentences": [
+    {
+     "text": "Storing a Git repository in a cloud-synced folder is not safe, as it can lead to corruption, including missing objects, changed or added files, and broken refs.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Cloud-sync services can cause data loss because they sync file by file without understanding the structure of a Git repository, particularly if syncing occurs while the repository is being updated.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Syncing working trees in a cloud-synced folder is risky because it bypasses Git's normal integrity checking.",
+     "cites": [
+      "e6"
+     ]
+    },
+    {
+     "text": "The Git documentation explicitly advises against using cloud syncing services for any portion of a Git repository.",
+     "cites": [
+      "e3"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Recommended Alternatives",
+   "sentences": [
+    {
+     "text": "The recommended way to sync work across systems is to use the normal push and pull mechanism to a central server or the other system.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "For sharing a working tree across systems, the recommended approach is to use rsync.",
+     "cites": [
+      "e7"
+     ]
+    },
+    {
+     "text": "Git 2.51 introduced a method to synchronize the state of a working tree by stashing changes and exporting them to a branch.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Safety of Cloud-Synced Git Repositories",
+   "sentences": [
+    {
+     "text": "Storing a Git repository in a cloud-synced folder is unsafe because it can lead to corruption, including missing objects, changed or added files, and broken refs.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "Cloud-sync services risk data loss because they sync file by file without understanding the repository structure, particularly if syncing occurs during updates.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Syncing working trees in this manner is risky as it bypasses Git's internal integrity checks.",
+     "cites": [
+      "e6"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Recommended Alternatives",
+   "sentences": [
+    {
+     "text": "The recommended method for syncing work across systems is to use Git's native push and pull mechanism to a central server or the other system.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Alternatively, using rsync is recommended for sharing a working tree across systems.",
+     "cites": [
+      "e7"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 9053,
+  "off": 816,
+  "on": 1684
+ }
+}

@@ -1,0 +1,301 @@
+{
+ "question": "How do Python virtual environments work, and why should they not be moved or shared?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "A virtual environment is created on top of an existing Python installation and is isolated from the packages in the base environment.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "A virtual environment is created on top of an existing Python installation, known as the virtual environment’s “base” Python, and by default is isolated from the packages in the base environment"
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Virtual environments create a bin or Scripts subdirectory containing a copy or symlink of the Python executable.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "It also creates a bin (or Scripts on Windows) subdirectory containing a copy or symlink of the Python executable"
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "Scripts installed in virtual environments contain shebang lines with absolute paths to the environment's interpreter, making them non-portable.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "Because scripts installed in environments should not expect the environment to be activated, their shebang lines contain the absolute paths to their environment’s interpreters. Because of this, environments are inherently non-portable, in the general case."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Virtual environments are considered disposable and should be recreated from a requirements file rather than moved or shared.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "Considered as disposable – it should be simple to delete and recreate it from scratch. You don’t place any project code in the environment. Not considered as movable or copyable – you just recreate the same environment in the target location."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The underlying mechanism of virtual environments is platform-specific and involves internal implementation details like scripts or shell functions.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "The exact mechanism is platform-specific and is an internal implementation detail (typically, a script or shell function will be used)."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "Virtual environments use a copy or symlink to the Python executable.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "Creates a copy or symlink to the Python executable in the environment."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "Activation scripts use absolute paths for the environment directory and the environment's executable, which prevents moving the environment.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "__VENV_DIR__ is replaced with the absolute path of the environment directory. ... __VENV_PYTHON__ is replaced with the absolute path of the environment’s executable."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "Moving a virtual environment can cause installed software to stop working as expected, so it should be recreated instead.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "If you move an environment because you moved a parent directory of it, you should recreate the environment in its new location. Otherwise, software installed into the environment may not work as expected."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s4"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "The virtual environment creation process allows for the use of symlinks rather than copies of the Python interpreter and standard library.",
+   "source": {
+    "document": "library/venv.html",
+    "section": null,
+    "evidence": "Try to use symlinks rather than copies, when symlinks are not the default for the platform."
+   },
+   "created_by": {
+    "worker_id": "reader:library/venv.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "How Python Virtual Environments Work",
+   "sentences": [
+    {
+     "text": "A virtual environment is built upon an existing Python installation, providing isolation from the base environment's packages.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "The environment utilizes a copy or symlink of the Python executable, often located within a bin or Scripts subdirectory.",
+     "cites": [
+      "e2",
+      "e6",
+      "e9"
+     ]
+    },
+    {
+     "text": "The underlying mechanism relies on platform-specific implementation details, such as shell functions or scripts.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Why Environments Should Not Be Moved or Shared",
+   "sentences": [
+    {
+     "text": "Virtual environments are considered disposable and should be recreated from a requirements file rather than moved or shared.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Moving an environment can cause installed software to fail because activation scripts and installed package shebang lines contain absolute paths to the interpreter and directory.",
+     "cites": [
+      "e3",
+      "e7",
+      "e8"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "How Python Virtual Environments Work",
+   "sentences": [
+    {
+     "text": "A virtual environment is built upon an existing Python installation, providing isolation from the base environment's packages.",
+     "cites": [
+      "e1"
+     ]
+    },
+    {
+     "text": "The environment utilizes a copy or symlink of the Python executable, often located within a bin or Scripts subdirectory.",
+     "cites": [
+      "e2",
+      "e6",
+      "e9"
+     ]
+    },
+    {
+     "text": "The underlying mechanism relies on platform-specific implementation details, such as shell functions or scripts.",
+     "cites": [
+      "e5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Why Environments Should Not Be Moved or Shared",
+   "sentences": [
+    {
+     "text": "Virtual environments are considered disposable and should be recreated from a requirements file rather than moved or shared.",
+     "cites": [
+      "e4"
+     ]
+    },
+    {
+     "text": "Moving an environment can cause installed software to fail because activation scripts and installed package shebang lines contain absolute paths to the interpreter and directory.",
+     "cites": [
+      "e3",
+      "e7",
+      "e8"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 9016,
+  "off": 751,
+  "on": 1940
+ }
+}

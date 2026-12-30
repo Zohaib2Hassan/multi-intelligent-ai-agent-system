@@ -1,0 +1,185 @@
+{
+ "question": "Can running git gc lose data, and what does Git do to prevent that?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "git gc performs tasks such as removing unreachable objects which may have been created from prior invocations of git add.",
+   "source": {
+    "document": "git-gc.adoc",
+    "section": null,
+    "evidence": "removing unreachable objects which may have been created from prior invocations of 'git add'"
+   },
+   "created_by": {
+    "worker_id": "reader:git-gc.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Running git gc with --prune=now increases the risk of corruption if another process is writing to the repository concurrently.",
+   "source": {
+    "document": "git-gc.adoc",
+    "section": null,
+    "evidence": "--prune=now prunes loose objects regardless of their age and increases the risk of corruption if another process is writing to the repository concurrently"
+   },
+   "created_by": {
+    "worker_id": "reader:git-gc.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "git gc tries to avoid deleting objects referenced by branches, tags, the index, remote-tracking branches, reflogs, and anything in the refs/* namespace.",
+   "source": {
+    "document": "git-gc.adoc",
+    "section": null,
+    "evidence": "it will keep not only objects referenced by your current set of branches and tags, but also objects referenced by the index, remote-tracking branches, reflogs (which may reference commits in branches that were later amended or rewound), and anything else in the refs/* namespace."
+   },
+   "created_by": {
+    "worker_id": "reader:git-gc.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "Git keeps objects with a modification time newer than the --prune date.",
+   "source": {
+    "document": "git-gc.adoc",
+    "section": null,
+    "evidence": "Any object with modification time newer than the --prune date is kept, along with everything reachable from it."
+   },
+   "created_by": {
+    "worker_id": "reader:git-gc.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "Git updates the modification time of existing objects when adding them to the database to prevent premature deletion.",
+   "source": {
+    "document": "git-gc.adoc",
+    "section": null,
+    "evidence": "Most operations that add an object to the database update the modification time of the object if it is already present so that #1 applies."
+   },
+   "created_by": {
+    "worker_id": "reader:git-gc.adoc:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Data Loss Risks and Prevention in git gc",
+   "sentences": [
+    {
+     "text": "Running git gc can lead to data loss if the --prune=now option is used while another process is concurrently writing to the repository.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "To prevent premature deletion, Git avoids removing objects referenced by branches, tags, the index, remote-tracking branches, reflogs, and the refs/* namespace.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "Git also protects objects by keeping those with a modification time newer than the prune date and by updating the modification time of existing objects when they are added to the database.",
+     "cites": [
+      "e4",
+      "e5"
+     ]
+    },
+    {
+     "text": "However, git gc will remove unreachable objects, such as those created by prior git add invocations.",
+     "cites": [
+      "e1"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Data Loss Risks and Prevention in git gc",
+   "sentences": [
+    {
+     "text": "Running git gc can lead to data loss if the --prune=now option is used while another process is concurrently writing to the repository.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "To prevent premature deletion, Git avoids removing objects referenced by branches, tags, the index, remote-tracking branches, reflogs, and the refs/* namespace.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "Git also protects objects by keeping those with a modification time newer than the prune date and by updating the modification time of existing objects when they are added to the database.",
+     "cites": [
+      "e4",
+      "e5"
+     ]
+    },
+    {
+     "text": "However, git gc will remove unreachable objects, such as those created by prior git add invocations.",
+     "cites": [
+      "e1"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 2521,
+  "off": 579,
+  "on": 1300
+ }
+}

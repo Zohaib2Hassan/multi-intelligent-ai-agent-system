@@ -1,0 +1,1624 @@
+{
+ "question": "What was removed or deprecated in Python 3.9 and in Python 3.10 that can break existing code?",
+ "entries": [
+  {
+   "id": "e1",
+   "type": "observation",
+   "content": "In Python 3.10, the parser module will be deleted.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "In Python 3.10, the old parser will be deleted and so will all functionality that depends on it (primarily the parser module, which has long been deprecated)."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "observation",
+   "content": "Aliases to Abstract Base Classes in the collections module will be removed from Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "Aliases to Abstract Base Classes in the collections module, like collections.Mapping alias to collections.abc.Mapping, are kept for one last release for backward compatibility. They will be removed from Python 3.10."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e3",
+   "type": "observation",
+   "content": "In Python 3.9, daemon threads were removed from ThreadPoolExecutor and ProcessPoolExecutor.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "Removed daemon threads from ThreadPoolExecutor\nand ProcessPoolExecutor."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:2",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The claim states these were removed in Python 3.9, but the context is from the Python 3.9 'whatsnew' document, which describes changes *in* 3.9, not removals *from* 3.9.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "observation",
+   "content": "The provided source text does not contain information about modules, functions, or methods removed in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information about modules, functions, or methods removed in Python 3.9."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "observation",
+   "content": "The provided source text does not contain information about modules, functions, or methods removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information about modules, functions, or methods removed in Python 3.10."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "observation",
+   "content": "The provided source text does not contain information about features or behaviors officially removed in Python 3.9 and 3.10 that would cause an AttributeError or other runtime errors.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information about features or behaviors officially removed in Python 3.9 and 3.10 that would cause an AttributeError or other runtime errors."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "observation",
+   "content": "The nntplib.NNTP methods xpath() and xgtitle() were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "nntplib.NNTP: xpath() and xgtitle() methods have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e8",
+   "type": "observation",
+   "content": "The array.array methods tostring() and fromstring() were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "array.array: tostring() and fromstring() methods have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e9",
+   "type": "observation",
+   "content": "The sys.callstats() function was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The undocumented sys.callstats() function has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e10",
+   "type": "observation",
+   "content": "The sys.getcheckinterval() and sys.setcheckinterval() functions were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The sys.getcheckinterval() and sys.setcheckinterval() functions have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e11",
+   "type": "observation",
+   "content": "The C function PyImport_Cleanup() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The C function PyImport_Cleanup() has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e12",
+   "type": "observation",
+   "content": "The _dummy_thread and dummy_threading modules were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "_dummy_thread and dummy_threading modules have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e13",
+   "type": "observation",
+   "content": "The aifc.openfp(), sunau.openfp(), and wave.openfp() aliases were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "aifc.openfp() alias to aifc.open(), sunau.openfp() alias to\nsunau.open(), and wave.openfp() alias to wave.open() have been\nremoved."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e14",
+   "type": "observation",
+   "content": "The threading.Thread method isAlive() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The isAlive() method of threading.Thread\nhas been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e15",
+   "type": "observation",
+   "content": "The ElementTree and Element methods getchildren() and getiterator() were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "Methods getchildren() and getiterator() of classes\nElementTree and\nElement in the ElementTree\nmodule have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e16",
+   "type": "observation",
+   "content": "The old plistlib API was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The old plistlib API has been removed, it was deprecated since Python\n3.4."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e17",
+   "type": "observation",
+   "content": "The C function PyGen_NeedsFinalizing was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The C function PyGen_NeedsFinalizing has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e18",
+   "type": "observation",
+   "content": "The base64.encodestring() and base64.decodestring() functions were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "base64.encodestring() and base64.decodestring(), aliases deprecated\nsince Python 3.1, have been removed"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e19",
+   "type": "observation",
+   "content": "The fractions.gcd() function was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "fractions.gcd() function has been removed, it was deprecated since Python\n3.5"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e20",
+   "type": "observation",
+   "content": "The buffering parameter of bz2.BZ2File was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The buffering parameter of bz2.BZ2File has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e21",
+   "type": "observation",
+   "content": "The encoding parameter of json.loads() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The encoding parameter of json.loads() has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e22",
+   "type": "observation",
+   "content": "The sys.getcounts() function and -X showalloccount option were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The sys.getcounts() function, the -X showalloccount command line\noption and the show_alloc_count field of the C structure\nPyConfig have been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e23",
+   "type": "observation",
+   "content": "The _field_types attribute of typing.NamedTuple was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The _field_types attribute of the typing.NamedTuple class\nhas been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e24",
+   "type": "observation",
+   "content": "The symtable.SymbolTable.has_exec() method was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The symtable.SymbolTable.has_exec() method has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e25",
+   "type": "observation",
+   "content": "The asyncio.Task.current_task() and asyncio.Task.all_tasks() were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The asyncio.Task.current_task() and asyncio.Task.all_tasks()\nhave been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e26",
+   "type": "observation",
+   "content": "The html.parser.HTMLParser.unescape() method was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The unescape() method in the html.parser.HTMLParser class\nhas been removed"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:4",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The passage is from the Python 3.9 'whatsnew' document, which lists removals occurring in 3.9, not 3.10.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e27",
+   "type": "observation",
+   "content": "The COUNT_ALLOCS special build macro has been removed in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The COUNT_ALLOCS special build macro has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e28",
+   "type": "observation",
+   "content": "The tp_print slot of PyTypeObject has been removed in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The tp_print slot of PyTypeObject has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e29",
+   "type": "observation",
+   "content": "Several free list clearing functions were removed from the C API in Python 3.9, including PyAsyncGen_ClearFreeLists, PyContext_ClearFreeList, PyDict_ClearFreeList, PyFloat_ClearFreeList, PyFrame_ClearFreeList, PyList_ClearFreeList, PyMethod_ClearFreeList, PyCFunction_ClearFreeList, PySet_ClearFreeList, PyTuple_ClearFreeList, and PyUnicode_ClearFreeList.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "Removed the following functions from the C API. Call PyGC_Collect() explicitly to clear all free lists.\n\nPyAsyncGen_ClearFreeLists()\nPyContext_ClearFreeList()\nPyDict_ClearFreeList()\nPyFloat_ClearFreeList()\nPyFrame_ClearFreeList()\nPyList_ClearFreeList()\nPyMethod_ClearFreeList() and PyCFunction_ClearFreeList():\nthe free lists of bound method objects have been removed.\n\nPySet_ClearFreeList(): the set free list has been removed\nin Python 3.4.\n\nPyTuple_ClearFreeList()\nPyUnicode_ClearFreeList(): the Unicode free list has been removed in\nPython 3.3."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e30",
+   "type": "observation",
+   "content": "Py_UNICODE_MATCH was removed in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "Removed Py_UNICODE_MATCH. It has been deprecated by PEP 393, and\nbroken since Python 3.3."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3.9",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e31",
+   "type": "observation",
+   "content": "The Py_UNICODE_COPY, Py_UNICODE_FILL, PyUnicode_WSTR_LENGTH, PyUnicode_FromUnicode(), PyUnicode_AsUnicode(), _PyUnicode_AsUnicode, and PyUnicode_AsUnicodeAndSize() functions are marked as deprecated in C in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "The Py_UNICODE_COPY, Py_UNICODE_FILL, PyUnicode_WSTR_LENGTH,\nPyUnicode_FromUnicode(), PyUnicode_AsUnicode(),\n_PyUnicode_AsUnicode, and PyUnicode_AsUnicodeAndSize() are\nmarked as deprecated in C."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e32",
+   "type": "observation",
+   "content": "A DeprecationWarning for invalid forms of parameterizing collections.abc.Callable in Python 3.9.1 will become a TypeError in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.9.html",
+    "section": null,
+    "evidence": "A DeprecationWarning may be emitted for invalid forms of parameterizing collections.abc.Callable which may have passed silently in Python 3.9.1. This DeprecationWarning will become a TypeError in Python 3.10."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.9.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e33",
+   "type": "observation",
+   "content": "The provided source text does not contain information regarding modules, functions, or methods removed in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "This article explains the new features in Python 3.10, compared to 3.9."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "absence_claim: It says something is missing, but the quote does not say so.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e34",
+   "type": "observation",
+   "content": "The provided source text does not list specific modules, functions, or methods removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Important deprecations, removals or restrictions: PEP 644, Require OpenSSL 1.1.1 or newer PEP 632, Deprecate distutils module. PEP 623, Deprecate and prepare for the removal of the wstr member in PyUnicodeObject. PEP 624, Remove Py_UNICODE encoder APIs"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "not_supported: The source text for 3.10 does list specific removals (e.g., PEP 624, parser module, etc.).",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e35",
+   "type": "observation",
+   "content": "PEP 624 removed Py_UNICODE encoder APIs in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "PEP 624, Remove Py_UNICODE encoder APIs"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:1",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e36",
+   "type": "observation",
+   "content": "The bdist_wininst command was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The bdist_wininst command deprecated in Python 3.8 has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:3",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3.1",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e37",
+   "type": "observation",
+   "content": "The provided source text does not contain information regarding modules, functions, or methods removed specifically in Python 3.9.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information regarding modules, functions, or methods removed specifically in Python 3.9."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s1"
+   ]
+  },
+  {
+   "id": "e38",
+   "type": "observation",
+   "content": "The provided source text does not contain information regarding modules, functions, or methods removed specifically in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information regarding modules, functions, or methods removed specifically in Python 3.10."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e39",
+   "type": "observation",
+   "content": "The provided source text does not contain information regarding features or behaviors officially removed in Python 3.9 and 3.10 that would cause an AttributeError or other runtime errors.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The provided source text does not contain information regarding features or behaviors officially removed in Python 3.9 and 3.10 that would cause an AttributeError or other runtime errors."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:5",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "quote_not_found: The quote does not appear in the source.",
+   "contradicts": [],
+   "addresses_signals": [
+    "s3"
+   ]
+  },
+  {
+   "id": "e40",
+   "type": "observation",
+   "content": "The parser module was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed the parser module, which was deprecated in 3.9 due to the switch to the new PEG parser"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e41",
+   "type": "observation",
+   "content": "The formatter module was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed the formatter module, which was deprecated in Python 3.4."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3.1",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e42",
+   "type": "observation",
+   "content": "The PyModule_GetWarningsModule() function was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed the PyModule_GetWarningsModule() function that was useless now due to the _warnings module was converted to a builtin module in 2.6."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e43",
+   "type": "observation",
+   "content": "The loop parameter was removed from most of asyncio's high-level API in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The loop parameter has been removed from most of asyncio‘s high-level API following deprecation in Python 3.8."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": false,
+   "status": "rejected",
+   "reason": "number_mismatch: Not in the quote: 3.1",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e44",
+   "type": "observation",
+   "content": "The ParserBase.error() method from the _markupbase module was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The ParserBase.error() method from the private and undocumented _markupbase module has been removed."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e45",
+   "type": "observation",
+   "content": "The unicodedata.ucnhash_CAPI attribute was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed the unicodedata.ucnhash_CAPI attribute which was an internal PyCapsule object."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e46",
+   "type": "observation",
+   "content": "The complex class special methods __int__, __float__, __floordiv__, __mod__, __divmod__, __rfloordiv__, __rmod__ and __rdivmod__ were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed special methods __int__, __float__, __floordiv__, __mod__, __divmod__, __rfloordiv__, __rmod__ and __rdivmod__ of the complex class."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:6",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e47",
+   "type": "observation",
+   "content": "The undocumented function Py_FrozenMain was removed from the limited API in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The undocumented function Py_FrozenMain has been removed from the limited API."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e48",
+   "type": "observation",
+   "content": "Py_UNICODE_str* functions were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed Py_UNICODE_str* functions manipulating Py_UNICODE* strings."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e49",
+   "type": "observation",
+   "content": "PyUnicode_GetMax() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed PyUnicode_GetMax(). Please migrate to new (PEP 393) APIs."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e50",
+   "type": "observation",
+   "content": "PyLong_FromUnicode() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed PyLong_FromUnicode(). Please migrate to PyLong_FromUnicodeObject()."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e51",
+   "type": "observation",
+   "content": "PyUnicode_AsUnicodeCopy() was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed PyUnicode_AsUnicodeCopy(). Please use PyUnicode_AsUCS4Copy() or\nPyUnicode_AsWideCharString()"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e52",
+   "type": "observation",
+   "content": "_Py_CheckRecursionLimit variable was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed _Py_CheckRecursionLimit variable: it has been replaced by\nceval.recursion_limit of the PyInterpreterState structure."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e53",
+   "type": "observation",
+   "content": "Py_ALLOW_RECURSION and Py_END_ALLOW_RECURSION macros were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed undocumented macros Py_ALLOW_RECURSION and\nPy_END_ALLOW_RECURSION and the recursion_critical field of the\nPyInterpreterState structure."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e54",
+   "type": "observation",
+   "content": "PyOS_InitInterrupts() function was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Removed the undocumented PyOS_InitInterrupts() function."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e55",
+   "type": "observation",
+   "content": "PyAST_Validate() function was removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove the PyAST_Validate() function."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e56",
+   "type": "observation",
+   "content": "The symtable.h header file and associated functions were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove the symtable.h header file and the undocumented functions"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e57",
+   "type": "observation",
+   "content": "PyOS_ReadlineFunctionPointer() was removed from the limited API in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove PyOS_ReadlineFunctionPointer() from the limited C API headers"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e58",
+   "type": "observation",
+   "content": "ast.h, asdl.h, and Python-ast.h header files were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove ast.h, asdl.h, and Python-ast.h header files."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e59",
+   "type": "observation",
+   "content": "Compiler and parser functions using struct _mod type were removed in Python 3.10.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove the compiler and parser functions using struct _mod type, because\nthe public AST C API was removed"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:7",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e60",
+   "type": "observation",
+   "content": "In Python 3.10, the ast.h, asdl.h, and Python-ast.h header files were removed.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove ast.h, asdl.h, and Python-ast.h header files."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:8",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e61",
+   "type": "observation",
+   "content": "In Python 3.10, the compiler and parser functions using struct _mod type were removed.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove the compiler and parser functions using struct _mod type, because the public AST C API was removed"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:8",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e62",
+   "type": "observation",
+   "content": "In Python 3.10, the pyarena.h header file and its associated functions were removed.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "Remove the pyarena.h header file with functions"
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:8",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  },
+  {
+   "id": "e63",
+   "type": "observation",
+   "content": "In Python 3.10, the PyThreadState.use_tracing member was removed.",
+   "source": {
+    "document": "whatsnew/3.10.html",
+    "section": null,
+    "evidence": "The PyThreadState.use_tracing member has been removed to optimize Python."
+   },
+   "created_by": {
+    "worker_id": "reader:whatsnew/3.10.html:8",
+    "description": "",
+    "iteration": 1
+   },
+   "verified": true,
+   "status": "active",
+   "reason": "",
+   "contradicts": [],
+   "addresses_signals": [
+    "s2"
+   ]
+  }
+ ],
+ "off": [
+  {
+   "heading": "Removals in Python 3.9",
+   "sentences": [
+    {
+     "text": "Python 3.9 removed daemon threads from ThreadPoolExecutor and ProcessPoolExecutor.",
+     "cites": [
+      "e3"
+     ]
+    },
+    {
+     "text": "The COUNT_ALLOCS special build macro and the tp_print slot of PyTypeObject were removed.",
+     "cites": [
+      "e27",
+      "e28"
+     ]
+    },
+    {
+     "text": "Several free list clearing functions were removed from the C API, including PyAsyncGen_ClearFreeLists, PyContext_ClearFreeList, PyDict_ClearFreeList, PyFloat_ClearFreeList, PyFrame_ClearFreeList, PyList_ClearFreeList, PyMethod_ClearFreeList, PyCFunction_ClearFreeList, PySet_ClearFreeList, PyTuple_ClearFreeList, and PyUnicode_ClearFreeList.",
+     "cites": [
+      "e29"
+     ]
+    },
+    {
+     "text": "Py_UNICODE_MATCH was removed, and several other Py_UNICODE functions were marked as deprecated.",
+     "cites": [
+      "e30",
+      "e31"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Removals in Python 3.10",
+   "sentences": [
+    {
+     "text": "Python 3.10 removed the parser and formatter modules.",
+     "cites": [
+      "e1",
+      "e40",
+      "e41"
+     ]
+    },
+    {
+     "text": "Aliases to Abstract Base Classes in the collections module were removed.",
+     "cites": [
+      "e2"
+     ]
+    },
+    {
+     "text": "Various methods and functions were removed, including nntplib.NNTP methods (xpath, xgtitle), array.array methods (tostring, fromstring), sys.callstats, sys.getcheckinterval, sys.setcheckinterval, aifc.openfp, sunau.openfp, wave.openfp, threading.Thread.isAlive, ElementTree/Element methods (getchildren, getiterator), the old plistlib API, base64.encodestring, base64.decodestring, fractions.gcd, and html.parser.HTMLParser.unescape.",
+     "cites": [
+      "e7",
+      "e8",
+      "e9",
+      "e10",
+      "e13",
+      "e14",
+      "e15",
+      "e16",
+      "e18",
+      "e19",
+      "e26"
+     ]
+    },
+    {
+     "text": "The _dummy_thread and dummy_threading modules, bdist_wininst command, and ParserBase.error method were removed.",
+     "cites": [
+      "e12",
+      "e36",
+      "e44"
+     ]
+    },
+    {
+     "text": "Several C API functions and headers were removed, including PyImport_Cleanup, PyGen_NeedsFinalizing, PyModule_GetWarningsModule, Py_FrozenMain, PyOS_InitInterrupts, PyAST_Validate, PyOS_ReadlineFunctionPointer, PyUnicode_GetMax, PyLong_FromUnicode, PyUnicode_AsUnicodeCopy, and various Py_UNICODE_str functions.",
+     "cites": [
+      "e11",
+      "e17",
+      "e42",
+      "e47",
+      "e48",
+      "e49",
+      "e50",
+      "e51",
+      "e54",
+      "e55",
+      "e57"
+     ]
+    },
+    {
+     "text": "The complex class special methods __int__, __float__, __floordiv__, __mod__, __divmod__, __rfloordiv__, __rmod__, and __rdivmod__ were removed.",
+     "cites": [
+      "e46"
+     ]
+    },
+    {
+     "text": "Parameterizing collections.abc.Callable in invalid forms, which triggered a DeprecationWarning in Python 3.9.1, now raises a TypeError.",
+     "cites": [
+      "e32"
+     ]
+    }
+   ]
+  }
+ ],
+ "on": [
+  {
+   "heading": "Removals and Deprecations in Python 3.9 and 3.10",
+   "sentences": [
+    {
+     "text": "Python 3.9 removed the COUNT_ALLOCS special build macro and the tp_print slot of PyTypeObject, while marking several Py_UNICODE C functions as deprecated.",
+     "cites": [
+      "e27",
+      "e28",
+      "e31"
+     ]
+    },
+    {
+     "text": "Python 3.10 removed the parser module, the _markupbase module's ParserBase.error() method, the unicodedata.ucnhash_CAPI attribute, and various complex class special methods.",
+     "cites": [
+      "e1",
+      "e40",
+      "e44",
+      "e45",
+      "e46"
+     ]
+    },
+    {
+     "text": "Numerous C API elements were removed in Python 3.10, including Py_UNICODE encoder APIs, Py_UNICODE_str* functions, PyUnicode_GetMax(), PyLong_FromUnicode(), PyUnicode_AsUnicodeCopy(), PyModule_GetWarningsModule(), Py_FrozenMain, PyOS_InitInterrupts(), PyAST_Validate(), PyOS_ReadlineFunctionPointer(), _Py_CheckRecursionLimit, Py_ALLOW_RECURSION, Py_END_ALLOW_RECURSION, and PyThreadState.use_tracing.",
+     "cites": [
+      "e35",
+      "e42",
+      "e47",
+      "e48",
+      "e49",
+      "e50",
+      "e51",
+      "e52",
+      "e53",
+      "e54",
+      "e55",
+      "e57",
+      "e63"
+     ]
+    },
+    {
+     "text": "Python 3.10 also removed the symtable.h, pyarena.h, ast.h, asdl.h, and Python-ast.h header files, along with compiler and parser functions using the struct _mod type.",
+     "cites": [
+      "e56",
+      "e58",
+      "e59",
+      "e60",
+      "e61",
+      "e62"
+     ]
+    },
+    {
+     "text": "Aliases to Abstract Base Classes in the collections module were removed in Python 3.10, and invalid forms of parameterizing collections.abc.Callable that triggered a DeprecationWarning in Python 3.9.1 now raise a TypeError.",
+     "cites": [
+      "e2",
+      "e32"
+     ]
+    }
+   ]
+  }
+ ],
+ "on_dropped": [],
+ "tokens": {
+  "shared": 52539,
+  "off": 3683,
+  "on": 25428,
+  "old": 658
+ },
+ "old_rejected": {
+  "e3": "number_mismatch: Not in the quote: 3.9",
+  "e4": "quote_not_found: The quote does not appear in the source.",
+  "e5": "quote_not_found: The quote does not appear in the source.",
+  "e6": "quote_not_found: The quote does not appear in the source.",
+  "e7": "number_mismatch: Not in the quote: 3.1",
+  "e8": "number_mismatch: Not in the quote: 3.1",
+  "e9": "number_mismatch: Not in the quote: 3.1",
+  "e10": "number_mismatch: Not in the quote: 3.1",
+  "e11": "number_mismatch: Not in the quote: 3.1",
+  "e12": "number_mismatch: Not in the quote: 3.1",
+  "e13": "number_mismatch: Not in the quote: 3.1",
+  "e14": "number_mismatch: Not in the quote: 3.1",
+  "e15": "number_mismatch: Not in the quote: 3.1",
+  "e16": "number_mismatch: Not in the quote: 3.1",
+  "e17": "number_mismatch: Not in the quote: 3.1",
+  "e19": "number_mismatch: Not in the quote: 3.1",
+  "e20": "number_mismatch: Not in the quote: 3.1",
+  "e21": "number_mismatch: Not in the quote: 3.1",
+  "e22": "number_mismatch: Not in the quote: 3.1",
+  "e23": "number_mismatch: Not in the quote: 3.1",
+  "e24": "number_mismatch: Not in the quote: 3.1",
+  "e25": "number_mismatch: Not in the quote: 3.1",
+  "e26": "number_mismatch: Not in the quote: 3.1",
+  "e27": "number_mismatch: Not in the quote: 3.9",
+  "e28": "number_mismatch: Not in the quote: 3.9",
+  "e29": "quote_not_found: The quote does not appear in the source.",
+  "e30": "number_mismatch: Not in the quote: 3.9",
+  "e31": "number_mismatch: Not in the quote: 3.9",
+  "e33": "absence_claim: It says something is missing, but the quote does not say so.",
+  "e34": "number_mismatch: Not in the quote: 3.1",
+  "e35": "number_mismatch: Not in the quote: 3.1",
+  "e36": "number_mismatch: Not in the quote: 3.1",
+  "e37": "quote_not_found: The quote does not appear in the source.",
+  "e38": "quote_not_found: The quote does not appear in the source.",
+  "e39": "quote_not_found: The quote does not appear in the source.",
+  "e40": "number_mismatch: Not in the quote: 3.1",
+  "e41": "number_mismatch: Not in the quote: 3.1",
+  "e42": "number_mismatch: Not in the quote: 3.1",
+  "e43": "number_mismatch: Not in the quote: 3.1",
+  "e44": "number_mismatch: Not in the quote: 3.1",
+  "e45": "number_mismatch: Not in the quote: 3.1",
+  "e46": "number_mismatch: Not in the quote: 3.1",
+  "e47": "number_mismatch: Not in the quote: 3.1",
+  "e48": "number_mismatch: Not in the quote: 3.1",
+  "e49": "number_mismatch: Not in the quote: 3.1",
+  "e50": "number_mismatch: Not in the quote: 3.1",
+  "e51": "number_mismatch: Not in the quote: 3.1",
+  "e52": "number_mismatch: Not in the quote: 3.1",
+  "e53": "number_mismatch: Not in the quote: 3.1",
+  "e54": "number_mismatch: Not in the quote: 3.1",
+  "e55": "number_mismatch: Not in the quote: 3.1",
+  "e56": "number_mismatch: Not in the quote: 3.1",
+  "e57": "number_mismatch: Not in the quote: 3.1",
+  "e58": "number_mismatch: Not in the quote: 3.1",
+  "e59": "number_mismatch: Not in the quote: 3.1",
+  "e60": "number_mismatch: Not in the quote: 3.1",
+  "e61": "number_mismatch: Not in the quote: 3.1",
+  "e62": "number_mismatch: Not in the quote: 3.1",
+  "e63": "number_mismatch: Not in the quote: 3.1"
+ }
+}
