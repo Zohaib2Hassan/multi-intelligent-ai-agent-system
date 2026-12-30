@@ -13,10 +13,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import demo
+from .board import Board
 from .llm import ChatLLM, LLMError
 from .report import render
 from .sources import fetch, html_text, pdf_text
-from .swarm import research
+from .swarm import quick_answer, research, write
 
 PAGE = Path(__file__).with_name("app.html")
 EXAMPLE = Path(__file__).parents[2] / "examples/python-upgrade/report.html"
@@ -38,15 +39,18 @@ def load_key() -> None:
         pass
 
 
-def read_request(data) -> tuple[str, dict[str, str]]:
-    """Check what the page sent. Raises ValueError with a message for the user."""
-    if not isinstance(data, dict):
-        raise ValueError("The request was not understood.")
-    question = data.get("question")
+def read_question(data) -> str:
+    question = data.get("question") if isinstance(data, dict) else None
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Please type a question.")
     if len(question) > MAX_QUESTION:
         raise ValueError(f"The question is too long. Use at most {MAX_QUESTION} characters.")
+    return question.strip()
+
+
+def read_request(data) -> tuple[str, dict[str, str]]:
+    """Check what the page sent. Raises ValueError with a message for the user."""
+    question = read_question(data)
     files = data.get("files")
     if not isinstance(files, list) or not files:
         raise ValueError("Please add at least one document.")
@@ -73,7 +77,7 @@ def read_request(data) -> tuple[str, dict[str, str]]:
         if name in documents:
             raise ValueError(f"Two documents are called {name}. Please rename one.")
         documents[name] = text
-    return question.strip(), documents
+    return question, documents
 
 
 class App:
@@ -102,6 +106,22 @@ class App:
     def report(self, name: str) -> str | None:
         file = self.out / name / "report.html"
         return self.reports.get(name) or (file.read_text(encoding="utf-8") if file.is_file() else None)
+
+    def quick_llm(self):
+        """Short questions normally take a second or two, so retry a request that hangs instead of waiting a minute."""
+        llm = self.make_llm()
+        llm.timeout = 15
+        return llm
+
+    def follow_up(self, name: str, question: str) -> dict:
+        """Answer from the checked claims of one report. The output gate checks each sentence again."""
+        folder = EXAMPLE.parent if name == "example" else self.out / name
+        file = folder / "blackboard.json"
+        if not re.fullmatch(r"[\w-]+", name) or not file.is_file():
+            raise ValueError("That report was not found.")
+        result = write(Board.load_checked(file, question), self.quick_llm())
+        return {"sentences": [s for section in result.sections for s in section["sentences"]],
+                "removed": len(result.dropped)}
 
     def ready(self) -> bool:
         try:
@@ -196,6 +216,12 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         raise ValueError("Please type a web link.")
                     name, text = fetch(data["url"])
                     return self.reply({"name": name, "text": text})
+                elif self.path == "/quick":
+                    return self.reply({"answer": quick_answer(read_question(json.loads(body)), app.quick_llm())})
+                elif self.path == "/followup":
+                    data = json.loads(body)
+                    question = read_question(data)
+                    return self.reply(app.follow_up(str(data.get("report")), question))
                 elif self.path == "/research":
                     question, documents = read_request(json.loads(body))
                     started = app.start(question, documents, app.make_llm())

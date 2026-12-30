@@ -1,9 +1,11 @@
 """One client for any OpenAI-compatible chat endpoint: Gemini (default), Ollama, Lemonade, others."""
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -43,6 +45,37 @@ def parse_json(text: str, list_key: str | None = None) -> dict:
     if not isinstance(value, dict):
         raise LLMError("The model returned JSON that is not an object.")
     return value
+
+
+def _connect_ipv4_first(address, timeout, source_address=None):
+    """Like socket.create_connection, but IPv4 first: on some networks IPv6 connects and then hangs."""
+    host, port = address
+    found = sorted(socket.getaddrinfo(host, port, type=socket.SOCK_STREAM), key=lambda a: a[0] != socket.AF_INET)
+    problem: OSError | None = None
+    for family, kind, protocol, _, target in found:
+        sock = socket.socket(family, kind, protocol)
+        try:
+            sock.settimeout(timeout)
+            sock.connect(target)
+            return sock
+        except OSError as exc:
+            sock.close()
+            problem = exc
+    raise problem or OSError(f"No address found for {host}")
+
+
+class _Https(http.client.HTTPSConnection):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect_ipv4_first
+
+
+class _HttpsHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_Https, req)
+
+
+_OPENER = urllib.request.build_opener(_HttpsHandler)
 
 
 class ChatLLM:
@@ -86,7 +119,7 @@ class ChatLLM:
             problem = ""
             try:
                 request = urllib.request.Request(self.url, body, headers)
-                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                with _OPENER.open(request, timeout=self.timeout) as response:
                     data = json.load(response)
                 with self._lock:
                     self.tokens += (data.get("usage") or {}).get("total_tokens", 0)

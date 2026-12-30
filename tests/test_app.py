@@ -116,6 +116,30 @@ class LocalApp(unittest.TestCase):
         with mock.patch.dict("sys.modules", pypdf=None), self.assertRaisesRegex(ValueError, "pip install pypdf"):
             read_request(item)
 
+    def test_quick_answer(self):
+        self.app.make_llm = lambda: mock.Mock(ask=lambda role, prompt: {"answer": " Yes. "})
+        self.assertEqual(self.call("POST", "/quick", {"question": "Q?"}), (200, {"answer": "Yes."}))
+        self.assertEqual(self.call("POST", "/quick", {"question": " "})[0], 400)
+        self.app.make_llm = lambda: mock.Mock(ask=lambda role, prompt: {})
+        self.assertEqual(self.call("POST", "/quick", {"question": "Q?"})[0], 400)
+
+    def test_follow_up_uses_only_checked_claims(self):
+        self.call("POST", "/demo", {})
+        report = self.finish()["report"]
+        prompts = []
+        def ask(role, prompt):
+            prompts.append(prompt)
+            return {"sections": [{"heading": "H", "sentences": [
+                {"text": "Revenue was $48.2 million.", "cites": ["e1"]}, {"text": "It employed 330 people.", "cites": ["e3"]},
+                {"text": "Revenue was $99 million.", "cites": ["e1"]}]}]}
+        self.app.make_llm = lambda: mock.Mock(ask=ask)
+        code, reply = self.call("POST", "/followup", {"report": report, "question": "How much revenue?"})
+        self.assertEqual((code, reply), (200, {"sentences": [{"text": "Revenue was $48.2 million.", "cites": ["e1"]}], "removed": 2}))
+        self.assertIn("How much revenue?", prompts[0])
+        self.assertNotIn("330", prompts[0])   # a rejected claim never reaches the writer
+        for bad in ("missing", "../x", None):
+            self.assertEqual(self.call("POST", "/followup", {"report": bad, "question": "Q?"})[0], 400)
+
     def test_failures_are_explained(self):
         self.app.make_llm = Broken
         self.call("POST", "/research", {"question": "Q?", "files": FILES})

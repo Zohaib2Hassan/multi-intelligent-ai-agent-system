@@ -278,6 +278,20 @@ def write(board: Board, llm: LLM, gate: bool = True) -> Result:
     return result
 
 
+QUICK = """Answer the question in plain text, in at most 150 words, in the language of the question. If you are not sure, or the
+answer may have changed recently, say so. Do not invent sources, links or quotes.
+Question: {question}
+Return JSON: {{"answer": "..."}}"""
+
+
+def quick_answer(question: str, llm: LLM) -> str:
+    """The model's own answer. Nothing here is checked, so callers must say so."""
+    answer = llm.ask("quick", QUICK.format(question=question)).get("answer")
+    if not isinstance(answer, str) or not answer.strip():
+        raise LLMError("The model gave no answer. Please try again.")
+    return answer.strip()
+
+
 def research(question: str, documents: dict[str, str], llm: LLM, workers: int = 4,
              on_step=lambda name: None) -> Result:
     """on_step is called with the name of each step as it starts."""

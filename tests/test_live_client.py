@@ -1,9 +1,10 @@
-import json, os, tempfile, threading, unittest
+import json, os, socket, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest import mock
 from intelliresearch import demo
 from intelliresearch.__main__ import main
+from intelliresearch.llm import _connect_ipv4_first
 
 ROLES = {"You plan": "planner", "You extract": "reader", "You correct": "repairer", "You are a skeptical": "skeptic", "Write a concise": "writer"}
 
@@ -24,6 +25,17 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class LiveClient(unittest.TestCase):
+    def test_ipv4_is_tried_first_and_ipv6_is_the_backup(self):
+        v6, v4 = (socket.AF_INET6, 1, 6, "", ("::1", 1)), (socket.AF_INET, 1, 6, "", ("127.0.0.1", 1))
+        for fail, tried in ((False, [v4[0]]), (True, [v4[0], v6[0]])):
+            made = []
+            def new(family, *_):
+                made.append(family)
+                return mock.Mock(connect=mock.Mock(side_effect=OSError("no") if fail and family == v4[0] else None))
+            with mock.patch("socket.getaddrinfo", return_value=[v6, v4]), mock.patch("socket.socket", side_effect=new):
+                _connect_ipv4_first(("x", 1), 5)
+            self.assertEqual(made, tried)
+
     def test_research_command_over_http(self):
         server = HTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()

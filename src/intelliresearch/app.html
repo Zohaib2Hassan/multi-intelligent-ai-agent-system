@@ -16,6 +16,8 @@ textarea{width:100%;min-height:84px;padding:10px 12px;font:inherit;color:inherit
 #drop{margin-top:20px;padding:18px;border:1px dashed var(--mut);border-radius:6px;background:var(--card)}
 #drop.over{border:1px solid var(--ok)}
 #pick{color:transparent;max-width:100%;margin-bottom:6px}#pick::file-selector-button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.answer{margin-top:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}.answer button{margin-left:4px;font-size:14px}
+#follow{margin-top:26px}#more{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px}
 .next{margin-top:16px}.tight{margin-top:0}#url{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
 #saved{margin-top:36px}#saved ul{list-style:none;padding:0;margin:8px 0 0}#saved li{padding:9px 0;border-top:1px solid var(--line)}#saved button{text-align:left;color:var(--fg);overflow-wrap:anywhere}
 #files{list-style:none;margin:0;padding:0}#files li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
@@ -51,11 +53,18 @@ button:disabled{opacity:.5;cursor:default}
     <p class="mut small">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
     <div class="row">
       <button class="main" id="go">Make my report</button>
+      <button type="button" id="quick">Quick answer from AI</button>
       <button type="button" id="demo">Run the offline demo</button>
       <button type="button" id="example" hidden>See the Python example</button>
     </div>
   </form>
   <p id="message" class="bad" role="alert"></p>
+
+  <section id="quickbox" hidden>
+    <h2 id="quicktitle" tabindex="-1">Quick answer</h2>
+    <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, add documents and click Make my report.</p>
+    <div id="quicktext" class="answer"></div>
+  </section>
 
   <ol id="steps" hidden>
     <li data-step="plan">Planner splits your question</li>
@@ -72,6 +81,12 @@ button:disabled{opacity:.5;cursor:default}
     <p id="numbers"></p>
     <a id="open" target="_blank" rel="noopener">Open the report in a new tab</a>
     <iframe id="frame" title="Report"></iframe>
+    <form id="follow">
+      <label for="more">Ask another question about this report</label>
+      <div class="row tight"><input id="more" maxlength="1000"><button id="ask">Ask</button></div>
+      <p class="mut small">The answer uses only claims that passed the checks. Click a number to see the proof.</p>
+      <div id="reply" class="answer" role="status" hidden></div>
+    </form>
   </section>
 
   <section id="saved" hidden>
@@ -82,10 +97,10 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 const $ = id => document.getElementById(id), chosen = new Map();
 const STEPS = [...document.querySelectorAll("#steps li")];
-let ready = false, busy = false, began = 0;
+let ready = false, busy = false, began = 0, current = "";
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function buttons() { $("go").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
 function say(text) { $("message").textContent = text || ""; }
 
 function list() {
@@ -159,6 +174,7 @@ $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); add([...e.dataTransfer.files]); };
 
 function show(id, title, numbers) {
+  current = id; $("reply").hidden = true; $("more").value = ""; $("quickbox").hidden = true;
   $("title").textContent = title; $("numbers").textContent = numbers;
   $("open").href = $("frame").src = `/report/${id}`;
   $("result").hidden = false;
@@ -166,7 +182,7 @@ function show(id, title, numbers) {
 }
 
 async function start(path, body) {
-  say(); $("result").hidden = true; busy = true; buttons();
+  say(); $("result").hidden = $("quickbox").hidden = true; busy = true; buttons();
   try {
     await post(path, body);
     began = Date.now();
@@ -201,6 +217,36 @@ $("form").onsubmit = e => {
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
   if (!chosen.size) { say("Please add at least one document."); return $("pick").focus(); }
   start("/research", {question: $("question").value, files: [...chosen].map(([name, {text, web}]) => ({name, text, web}))});
+};
+$("quick").onclick = async () => {
+  if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
+  say(); busy = true; buttons(); $("quickbox").hidden = true; $("quick").textContent = "Thinking";
+  try {
+    $("quicktext").textContent = (await post("/quick", {question: $("question").value})).answer;
+    $("result").hidden = true; $("quickbox").hidden = false; $("quicktitle").focus();
+  } catch (error) { explain(error); }
+  busy = false; buttons(); $("quick").textContent = "Quick answer from AI";
+};
+
+$("follow").onsubmit = async e => {
+  e.preventDefault();
+  if (!$("more").value.trim()) return $("more").focus();
+  const report = current, box = $("reply");
+  busy = true; buttons(); box.hidden = false; box.textContent = "Thinking";
+  try {
+    const {sentences, removed} = await post("/followup", {report, question: $("more").value});
+    if (report !== current) return;
+    box.replaceChildren(...sentences.flatMap(s => [s.text, ...s.cites.map(id => {
+      const link = document.createElement("button");
+      link.type = "button"; link.className = "link"; link.textContent = id;
+      link.setAttribute("aria-label", `Show proof ${id}`);
+      link.onclick = () => { $("frame").src = `/report/${report}#${id}`; $("frame").scrollIntoView({block: "center"}); };
+      return link;
+    }), " "]));
+    if (!sentences.length) box.textContent = "The checked claims in this report do not answer that.";
+    if (removed) box.append(`\n\n${count(removed, "sentence was", "sentences were")} removed because the proof did not match.`);
+  } catch (error) { box.textContent = error instanceof TypeError ? "The app is not running. Start it again." : error.message; }
+  finally { busy = false; buttons(); }
 };
 $("demo").onclick = () => start("/demo", {});
 $("example").onclick = () => { say(); show("example", "Example: Python 3.9 and 3.10", "A saved report made with a real AI model and two official Python documents."); };

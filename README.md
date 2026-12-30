@@ -32,6 +32,9 @@ question, add your documents and read the report. On other systems, run `PYTHONP
 - **Run the offline demo** and **See the Python example** need no API key.
 - Add `.txt`, `.md`, `.html` or `.pdf` files, or paste the link of a public web page. PDF needs one optional package:
   `py -3 -m pip install pypdf`.
+- **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
+  through the output gate again. If the claims do not answer the question, it says so.
+- **Quick answer from AI** needs no documents. It is the model's own answer and is marked "Not checked".
 - **Saved reports** lists your earlier reports.
 - **Make my report** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
   [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.

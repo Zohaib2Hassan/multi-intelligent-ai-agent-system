@@ -62,10 +62,23 @@ class Board:
     def gaps(self) -> list[Entry]:
         return [e for e in self.entries if e.type == "gap"]
 
+    @classmethod
+    def load_checked(cls, path: Path, question: str) -> "Board":
+        """The claims that passed in a saved report, ready for another question. Source texts are not saved, only titles."""
+        data = json.loads(path.read_text(encoding="utf-8"))
+        board = cls(question, {d["name"]: d.get("title", "") for d in data["documents"]})
+        for e in data["entries"]:
+            if e["type"] == "observation" and e["status"] == "active" and e["verified"] is True:
+                board.entries.append(Entry(
+                    e["id"], e["type"], e["content"], e["source"]["document"], e["source"]["evidence"], verified=True,
+                    contradicts=e["contradicts"], proposed="proposed" in e.get("tags", [])))
+        return board
+
     def save(self, path: Path) -> None:
         data = {
             "task_instruction": self.question,
-            "documents": [{"name": n, "size_bytes": len(t.encode("utf-8"))}
+            "documents": [{"name": n, "size_bytes": len(t.encode("utf-8")),
+                           "title": next((s.strip() for s in t.splitlines() if s.strip()), "")[:200]}
                           for n, t in self.documents.items()],
             "entries": [e.to_dict() for e in self.entries],
             "signals": self.signals,
