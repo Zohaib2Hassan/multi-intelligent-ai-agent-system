@@ -7,16 +7,16 @@ from .roles import ROLES
 from .swarm import Result
 
 CSS = """
-:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1d2433;--mut:#5d6675;--line:#d9d6cd;--ok:#1b6b4a;--bad:#a63a2b}
-@media(prefers-color-scheme:dark){:root{--bg:#151a22;--fg:#e8e6e0;--mut:#a0a8b5;--line:#333b48;--ok:#6cc79f;--bad:#ee9384}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif}
-main{max-width:760px;margin:auto;padding:48px 20px}h1{font-size:30px;line-height:1.25;margin:0 0 12px}
-h2{font-size:21px;margin:40px 0 8px}.mut,.src{color:var(--mut);font:14px/1.5 system-ui,sans-serif}
-.note{border:1px solid var(--line);padding:10px 14px;font:14px/1.5 system-ui,sans-serif}
-.cite{font:12px system-ui,sans-serif;color:var(--ok);margin-left:3px}
-.item{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.item:target{outline:2px solid var(--ok);outline-offset:4px}
-blockquote{margin:6px 0;padding-left:14px;border-left:2px solid var(--line);color:var(--mut)}
-.why{color:var(--bad);font:14px/1.5 system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:#fff;--fg:#18204a;--mut:#565e84;--line:#c6cce0;--ok:#2b3fc4;--mark:#fff3b0;--bad:#b8222f;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--head:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1d2347;--fg:#e9ebf8;--mut:#a9b0d4;--line:#3a4270;--ok:#a9b6ff;--mark:#4a4526;--bad:#ff929a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--sans)}
+main{max-width:760px;margin:auto;padding:44px 20px}h1,h2{font-family:var(--head);font-weight:600;line-height:1.2}
+h1{font-size:32px;margin:0 0 12px}h2{font-size:23px;margin:40px 0 8px}.mut,.src{color:var(--mut);font-size:14px}
+.note{border:1px solid var(--line);border-radius:4px;padding:10px 14px;font-size:14px}
+a{color:var(--ok)}.cite{font-size:13px;margin-left:3px}
+.item{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}.item:target{outline:2px solid var(--ok);outline-offset:4px}
+blockquote{margin:8px 0;padding:8px 12px;background:var(--mark);font:18px/1.5 Cambria,Charter,"Iowan Old Style",serif}
+.why{color:var(--bad);font-size:14px}
 """
 
 

@@ -4,88 +4,159 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Multi-Intelligent AI Agent System</title>
 <style>
-:root{color-scheme:light dark;--bg:#fbfaf7;--card:#fff;--fg:#1d2433;--mut:#5d6675;--line:#d9d6cd;--ok:#1b6b4a;--on:#fff;--bad:#a63a2b}
-@media(prefers-color-scheme:dark){:root{--bg:#151a22;--card:#1c232e;--fg:#e8e6e0;--mut:#a0a8b5;--line:#333b48;--ok:#6cc79f;--on:#10151c;--bad:#ee9384}}
+/* Sans is the app speaking. Serif is always words copied from a document. Yellow marks proof, red marks a rejected claim. */
+:root{color-scheme:light dark;--bg:#eef1f8;--card:#fff;--fg:#18204a;--mut:#565e84;--line:#c6cce0;--ink:#2b3fc4;--on:#fff;--mark:#ffe566;--markfg:#18204a;--bad:#b8222f;
+--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--head:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;--source:Cambria,Charter,"Iowan Old Style",serif}
+@media(prefers-color-scheme:dark){:root{--bg:#141935;--card:#1d2347;--fg:#e9ebf8;--mut:#a9b0d4;--line:#3a4270;--ink:#a9b6ff;--on:#141935;--mark:#f2d54a;--bad:#ff929a}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
-main{max-width:860px;margin:auto;padding:36px 20px 60px}
-h1{font:600 30px/1.2 Georgia,serif;margin:0 0 6px}h2{font:600 20px/1.3 Georgia,serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+main{max-width:1160px;margin:auto;padding:40px 28px 72px}
+h1,h2,legend,.name{font-family:var(--head);font-weight:600;line-height:1.15}
+h1{font-size:clamp(30px,4.2vw,46px);margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}h2{font-size:24px;margin:0}
+p{margin:0}.lead{max-width:62ch;font-size:18px;color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:14px}.bad{color:var(--bad)}
-form{margin-top:26px}label,legend{display:block;font-weight:600;margin:0 0 6px}
-textarea{width:100%;min-height:84px;padding:10px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;resize:vertical}
-#drop{margin-top:20px;padding:18px;border:1px dashed var(--mut);border-radius:6px;background:var(--card)}
-#drop.over{border:1px solid var(--ok)}
-#pick{color:transparent;max-width:100%;margin-bottom:6px}#pick::file-selector-button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
-.answer{margin-top:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}.answer button{margin-left:4px;font-size:14px}
-#follow{margin-top:26px}#more{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px}
-.next{margin-top:16px}.tight{margin-top:0}#url{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
-#saved{margin-top:36px}#saved ul{list-style:none;padding:0;margin:8px 0 0}#saved li{padding:9px 0;border-top:1px solid var(--line)}#saved button{text-align:left;color:var(--fg);overflow-wrap:anywhere}
-#roles{border:0;padding:0;margin:0 0 20px;min-width:0}.picks{display:flex;flex-wrap:wrap;gap:8px}
-.picks label{margin:0;padding:7px 14px;font-weight:400;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
-.picks label:has(:checked){border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);font-weight:600}.picks label:has(:focus-visible){outline:2px solid var(--ok);outline-offset:2px}
-#roles .small{margin-top:8px}.picks input{position:absolute;opacity:0;pointer-events:none}.picks label{position:relative}
-#ideas{margin:10px 0 0}#ideas ul{list-style:none;padding:0;margin:4px 0 0}#ideas li{padding:3px 0}#ideas button{text-align:left;color:var(--fg)}
-#files{list-style:none;margin:0;padding:0}#files li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-#files:not(:empty){margin-top:12px}
-button{font:inherit;padding:9px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;cursor:pointer}
-button.main{background:var(--ok);border-color:var(--ok);color:var(--on);font-weight:600}
-button.link{padding:0;border:0;background:none;text-decoration:underline;color:var(--mut)}
+#nokey{margin-top:16px}#message{margin-top:18px;font-weight:600}#message:empty{display:none}
+a{color:var(--ink)}
+
+.desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:48px;align-items:start;margin-top:36px}
+label,legend{display:block;padding:0;margin:0 0 8px;font:600 17px/1.3 var(--head)}
+fieldset{border:0;padding:0;margin:0 0 28px;min-width:0}
+textarea,input[type=url],#more{width:100%;padding:11px 13px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px}
+textarea{display:block;min-height:96px;font-size:18px;resize:vertical}
+::placeholder{color:var(--mut);opacity:1}
+
+.picks{display:flex;flex-wrap:wrap;gap:4px 22px}
+.picks label{position:relative;margin:0;padding:6px 2px;font:16px/1.4 var(--sans);color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.picks label:hover{color:var(--fg)}
+.picks label:has(:checked){color:var(--fg);font-weight:600;border-color:var(--ink)}
+.picks label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.picks input{position:absolute;opacity:0;pointer-events:none}
+#roles .small{margin-top:8px}
+#ideas{margin-top:12px}#ideas ul{list-style:none;padding:0;margin:4px 0 0}#ideas li{padding:4px 0}#ideas button{text-align:left}
+
+#drop{margin-top:28px;padding:20px;border:1px dashed var(--mut);border-radius:4px}
+#drop.over{border:1px solid var(--ink);background:var(--card)}
+#pick{font:inherit;color:transparent;max-width:100%;margin-bottom:6px}
+#pick::file-selector-button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);cursor:pointer}
+.next{margin-top:20px}
+.join{display:flex;gap:8px}.join input{flex:1 1 0;min-width:0}.join button{flex:none}
+#files{list-style:none;margin:0;padding:0}#files:not(:empty){margin-top:16px}
+#files li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.privacy{margin-top:14px;max-width:68ch}
+
+button{font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:inherit;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button.main{padding:13px 26px;background:var(--ink);border-color:var(--ink);color:var(--on);font:600 18px/1.3 var(--head)}
+button.link{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-#steps{list-style:none;padding:0;margin:28px 0 0}#steps li{padding:9px 0 9px 28px;border-top:1px solid var(--line);color:var(--mut);position:relative}
-#steps li::before{content:"";position:absolute;left:4px;top:16px;width:10px;height:10px;border:2px solid var(--line);border-radius:50%}
-#steps li.now{color:var(--fg);font-weight:600}#steps li.now::before{border-color:var(--ok)}
-#steps li.did::before{background:var(--ok);border-color:var(--ok)}
-#result{margin-top:32px}iframe{width:100%;height:75vh;margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h2:focus{outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+
+aside{position:sticky;top:28px}
+#sample{padding:26px 26px 22px;background:var(--card);border-radius:4px}
+#sample h2{font-size:20px;margin-bottom:16px}
+.name{font-size:15px;color:var(--mut);font-weight:400}
+.source{margin:4px 0 22px;font:21px/1.6 var(--source)}
+mark{color:var(--markfg);background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 0/100% 100%;padding:.08em .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.claim{margin:0;padding:14px 0;border-top:1px solid var(--line)}
+.claim s{text-decoration:line-through 2px var(--bad)}
+.claim .small{margin-top:4px}
+.try{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.try .row{margin-top:10px}
+@media(prefers-reduced-motion:no-preference){
+#sample mark{animation:sweep 1.1s .35s cubic-bezier(.5,0,.2,1) backwards}
+#sample s{animation:strike .5s 1.5s backwards}
+@keyframes sweep{from{background-size:0 100%;color:var(--fg)}}
+@keyframes strike{from{text-decoration-color:transparent}}
+}
+
+#working{padding:26px;background:var(--card);border-radius:4px}
+#steps{list-style:none;padding:0;margin:16px 0 0}
+#steps li{position:relative;padding:0 0 20px 32px;color:var(--mut)}
+#steps li::before{content:"";position:absolute;left:3px;top:5px;width:14px;height:14px;border:2px solid var(--line);border-radius:50%;background:var(--card);z-index:1}
+#steps li:not(:last-child)::after{content:"";position:absolute;left:9px;top:12px;bottom:-6px;width:2px;background:var(--line)}
+#steps li.now{color:var(--fg);font-weight:600}#steps li.now::before{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 25%,transparent)}
+#steps li.did{color:var(--fg)}#steps li.did::before,#steps li.did::after{background:var(--ink);border-color:var(--ink)}
+
+#quickbox,#result,#saved{margin-top:52px}
+#quickbox .bad{margin-top:8px;max-width:75ch}
+.answer{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}#quicktext,#reply{max-width:80ch}
+.answer button{margin-left:4px;font-size:14px}
+#numbers{margin:8px 0;overflow-wrap:anywhere;max-width:90ch}
+iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+#follow{margin-top:28px;max-width:80ch}#follow .small{margin-top:8px}
+#saved ul{list-style:none;padding:0;margin:14px 0 0;columns:2 340px;column-gap:48px}
+#saved li{break-inside:avoid;padding:11px 0;border-top:1px solid var(--line)}#saved button{text-align:left;overflow-wrap:anywhere}
+
+@media(max-width:860px){main{padding:28px 18px 56px}.desk{grid-template-columns:minmax(0,1fr);gap:36px;margin-top:28px}aside{position:static}}
+@media(max-width:480px){.lead{font-size:17px}.source{font-size:19px}#sample,#working{padding:20px 18px}button.main{width:100%}}
 </style>
 <main>
   <h1>Multi-Intelligent AI Agent System</h1>
-  <p class="mut">For analysts, marketers, product managers, creators and researchers. Ask a question about your documents. You get an answer with proof, and a list of what was rejected.</p>
+  <p class="lead">Ask a question about your documents. You get an answer with proof for every sentence, and a list of what was rejected.</p>
   <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
 
-  <form id="form">
-    <fieldset id="roles" hidden>
-      <legend>Who is the report for?</legend>
-      <div class="picks" id="picks"></div>
-      <div class="mut small">This changes what comes first in the report. The checks stay the same.</div>
-    </fieldset>
-    <label for="question">Your question</label>
-    <textarea id="question" maxlength="1000" placeholder="What was removed in the new version that can break my code?"></textarea>
-    <div id="ideas" class="small" hidden><span class="mut">Click a question to use it:</span><ul id="idealist"></ul></div>
-    <div id="drop">
-      <label for="pick">Your documents</label>
-      <input id="pick" type="file" multiple accept=".txt,.md,.html,.htm,.pdf">
-      <div class="mut small">Choose files or drop them here: .txt, .md, .html or .pdf, up to 20.</div>
-      <label for="url" class="next">Or add a web page</label>
-      <div class="row tight"><input id="url" type="url" placeholder="https://"><button type="button" id="addurl">Add page</button></div>
-      <ul id="files"></ul>
-    </div>
-    <p class="mut small">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
-    <div class="row">
-      <button class="main" id="go">Make my report</button>
-      <button type="button" id="quick">Quick answer from AI</button>
-      <button type="button" id="demo">Run the offline demo</button>
-      <button type="button" id="example" hidden>See the Python example</button>
-    </div>
-  </form>
-  <p id="message" class="bad" role="alert"></p>
+  <div class="desk">
+    <form id="form">
+      <fieldset id="roles" hidden>
+        <legend>Who is the report for?</legend>
+        <div class="picks" id="picks"></div>
+        <div class="mut small">This changes what comes first in the report. The checks stay the same.</div>
+      </fieldset>
+      <label for="question">Your question</label>
+      <textarea id="question" maxlength="1000" placeholder="What was removed in the new version that can break my code?"></textarea>
+      <div id="ideas" class="small" hidden><span class="mut">Click a question to use it:</span><ul id="idealist"></ul></div>
+      <div id="drop">
+        <label for="pick">Your documents</label>
+        <input id="pick" type="file" multiple accept=".txt,.md,.html,.htm,.pdf">
+        <div class="mut small">Choose files or drop them here: .txt, .md, .html or .pdf, up to 20.</div>
+        <label for="url" class="next">Or add a web page</label>
+        <div class="join"><input id="url" type="url" placeholder="https://"><button type="button" id="addurl">Add page</button></div>
+        <ul id="files"></ul>
+      </div>
+      <p class="mut small privacy">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
+      <div class="row">
+        <button class="main" id="go">Make my report</button>
+        <button type="button" id="quick">Quick answer from AI</button>
+      </div>
+      <p id="message" class="bad" role="alert"></p>
+    </form>
+
+    <aside>
+      <section id="sample">
+        <h2>How a claim is checked</h2>
+        <p class="name">The document says</p>
+        <p class="source"><mark>The bdist_wininst command deprecated in Python 3.8 has been removed.</mark></p>
+        <div class="claim"><s>The command was removed in Python 3.9.</s><p class="bad small">Rejected. The proof does not say 3.9.</p></div>
+        <div class="claim">The command was removed in Python 3.10.<p class="mut small">Passed. The document is the Python 3.10 release notes.</p></div>
+        <div class="try">
+          <p class="small">From a real report. You can look around without an AI key:</p>
+          <div class="row">
+            <button type="button" id="example" hidden>See the Python example</button>
+            <button type="button" id="demo">Run the offline demo</button>
+          </div>
+        </div>
+      </section>
+      <section id="working" hidden>
+        <h2>Making your report</h2>
+        <ol id="steps">
+          <li data-step="plan">Planner splits your question</li>
+          <li data-step="read">Readers find claims and copy the proof</li>
+          <li data-step="verify">Code checks the quotes and numbers</li>
+          <li data-step="repair">Rejected claims get one second try</li>
+          <li data-step="challenge">Skeptic looks for weak claims</li>
+          <li data-step="write">Writer writes, then code checks each sentence</li>
+        </ol>
+        <p id="status" class="mut small" role="status"></p>
+      </section>
+    </aside>
+  </div>
 
   <section id="quickbox" hidden>
     <h2 id="quicktitle" tabindex="-1">Quick answer</h2>
     <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, add documents and click Make my report.</p>
     <div id="quicktext" class="answer"></div>
   </section>
-
-  <ol id="steps" hidden>
-    <li data-step="plan">Planner splits your question</li>
-    <li data-step="read">Readers find claims and copy the proof</li>
-    <li data-step="verify">Code checks the quotes and numbers</li>
-    <li data-step="repair">Rejected claims get one second try</li>
-    <li data-step="challenge">Skeptic looks for weak claims</li>
-    <li data-step="write">Writer writes, then code checks each sentence</li>
-  </ol>
-  <p id="status" class="mut small" role="status"></p>
 
   <section id="result" hidden>
     <h2 id="title" tabindex="-1">Your report</h2>
@@ -94,7 +165,7 @@ button:disabled{opacity:.5;cursor:default}
     <iframe id="frame" title="Report"></iframe>
     <form id="follow">
       <label for="more">Ask another question about this report</label>
-      <div class="row tight"><input id="more" maxlength="1000"><button id="ask">Ask</button></div>
+      <div class="join"><input id="more" maxlength="1000"><button id="ask">Ask</button></div>
       <p class="mut small">The answer uses only claims that passed the checks. Click a number to see the proof.</p>
       <div id="reply" class="answer" role="status" hidden></div>
     </form>
@@ -112,6 +183,7 @@ let ready = false, busy = false, began = 0, current = "";
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function working(on) { $("working").hidden = !on; $("sample").hidden = on; }
 function say(text) { $("message").textContent = text || ""; }
 
 function list() {
@@ -221,7 +293,7 @@ async function start(path, body) {
     await post(path, body);
     began = Date.now();
     await watch();
-    if (busy) $("steps").scrollIntoView({block: "center"});
+    if (busy) $("working").scrollIntoView({block: "nearest"});
   } catch (error) {
     busy = false; buttons();
     explain(error);
@@ -231,15 +303,15 @@ async function start(path, body) {
 async function watch() {
   let job;
   try { job = await (await fetch("/status")).json(); }
-  catch { busy = false; buttons(); $("steps").hidden = true; $("status").textContent = ""; return say("The app has stopped. Start it again."); }
+  catch { busy = false; buttons(); working(false); $("status").textContent = ""; return say("The app has stopped. Start it again."); }
   if (job.state === "running") {
     const now = STEPS.findIndex(li => li.dataset.step === job.step);
     STEPS.forEach((li, i) => { li.className = i < now ? "did" : i === now ? "now" : ""; });
-    $("steps").hidden = false;
+    working(true);
     $("status").textContent = `Working for ${Math.round((Date.now() - began) / 1000)} seconds. Large documents can take a few minutes.`;
     return setTimeout(watch, 700);
   }
-  busy = false; buttons(); $("steps").hidden = true; $("status").textContent = "";
+  busy = false; buttons(); working(false); $("status").textContent = "";
   if (job.state === "failed") return say(`The report could not be made. ${job.error}`);
   show(job.report, "Your report", `${count(job.passed, "claim", "claims")} passed, ${job.rejected} rejected${job.second ? ` (${job.second} of them passed on a second try)` : ""}, ${count(job.removed, "sentence", "sentences")} removed.`
     + (job.unread ? ` ${count(job.unread, "part", "parts")} of your documents could not be read.` : "") + ` Saved in ${job.folder}`);

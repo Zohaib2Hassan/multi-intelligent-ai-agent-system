@@ -15,7 +15,7 @@ from pathlib import Path
 from . import demo
 from .board import Board
 from .llm import ChatLLM, LLMError
-from .report import render
+from .report import CSS, render
 from .roles import ROLES, check_role
 from .sources import fetch, html_text, pdf_text
 from .swarm import quick_answer, research, write
@@ -106,7 +106,9 @@ class App:
 
     def report(self, name: str) -> str | None:
         file = self.out / name / "report.html"
-        return self.reports.get(name) or (file.read_text(encoding="utf-8") if file.is_file() else None)
+        html = self.reports.get(name) or (file.read_text(encoding="utf-8") if file.is_file() else None)
+        # Older reports get today's look. Their files are not changed.
+        return html and re.sub(r"<style>.*?</style>", lambda m: f"<style>{CSS}</style>", html, count=1, flags=re.DOTALL)
 
     def quick_llm(self):
         """Short questions normally take a second or two, so retry a request that hangs instead of waiting a minute."""
