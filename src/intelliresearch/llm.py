@@ -87,6 +87,9 @@ class ChatLLM:
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model, self.api_key, self.timeout = model, api_key, timeout
         self.tokens = 0
+        self.tries = 5
+        self.headers: dict[str, str] = {}   # only for the model list
+        self.left_out: set[str] = set()   # options this model refused
         self.local = threading.local()   # tokens used by the current thread's request
         self._lock = threading.Lock()
 
@@ -103,7 +106,7 @@ class ChatLLM:
 
     def list_models(self) -> list[str]:
         """Names of the models the provider offers now."""
-        headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        headers = self.headers or ({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})
         request = urllib.request.Request(self.url.removesuffix("/chat/completions") + "/models", headers=headers)
         try:
             with _OPENER.open(request, timeout=20) as response:
@@ -120,14 +123,14 @@ class ChatLLM:
             return parse_json(self._complete(prompt + "\n\nReturn ONLY one valid JSON object."), LIST_KEYS.get(role))
 
     def _complete(self, prompt: str) -> str:
-        body = json.dumps({"model": self.model, "temperature": 0,
-                           "response_format": {"type": "json_object"},
-                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        options = {"temperature": 0, "response_format": {"type": "json_object"}}
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        for attempt in range(5):
-            problem = ""
+        for attempt in range(self.tries):
+            problem, last = "", attempt == self.tries - 1
+            body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}],
+                               **{k: v for k, v in options.items() if k not in self.left_out}}).encode()
             try:
                 request = urllib.request.Request(self.url, body, headers)
                 with _OPENER.open(request, timeout=self.timeout) as response:
@@ -137,16 +140,21 @@ class ChatLLM:
                 self.local.tokens = getattr(self.local, "tokens", 0) + used
                 return data["choices"][0]["message"]["content"] or ""
             except urllib.error.HTTPError as exc:
-                if exc.code == 429 and attempt == 4:
+                detail = exc.read(300).decode("utf-8", "replace")
+                refused = {k for k in options if k in detail} - self.left_out
+                if exc.code == 400 and refused and not last:   # providers do not all accept the same options
+                    self.left_out |= refused
+                    continue
+                if exc.code == 429 and last:
                     raise LLMError("The AI provider says you have reached its limit (HTTP 429). Wait a minute and try again. If it "
                                    "keeps happening, your daily limit may be used up.") from exc
-                if exc.code >= 500 and attempt == 4:
+                if exc.code >= 500 and last:
                     raise LLMError(f"The AI provider is busy or has a problem (HTTP {exc.code}). Please try again in a few minutes.") from exc
-                if exc.code not in RETRY_CODES or attempt == 4:
-                    raise LLMError(f"Model request failed: HTTP {exc.code} {exc.read(300)!r}") from exc
+                if exc.code not in RETRY_CODES or last:
+                    raise LLMError(f"Model request failed: HTTP {exc.code} {detail}") from exc
                 problem = f"HTTP {exc.code}"
             except (urllib.error.URLError, TimeoutError) as exc:
-                if attempt == 4:
+                if last:
                     raise LLMError(f"Could not reach the model: {exc}") from exc
                 problem = str(exc)
             except (KeyError, IndexError, TypeError, ValueError) as exc:

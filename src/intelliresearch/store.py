@@ -1,7 +1,9 @@
 """What the agents remember between runs: calls, messages, shared knowledge, versions and an activity log. One SQLite file."""
 from __future__ import annotations
 
+import shutil
 import sqlite3
+import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -25,19 +27,57 @@ create table if not exists events(id integer primary key, text text, at real);
 create table if not exists settings(name text primary key, value text);
 """
 
+# Each step runs once per file, in order. Never change a step that was published; add a new one.
+MIGRATIONS = ["""
+alter table messages add column priority int default 5;
+alter table messages add column status text default 'done';
+alter table messages add column attempts int default 0;
+alter table messages add column error text default '';
+alter table messages add column key text;
+create unique index message_key on messages(key);
+create index message_run on messages(run);
+create index call_agent on calls(agent, version);
+alter table events add column type text default 'INFO';
+create table paused(agent text primary key);
+"""]
+
 
 class Store:
     def __init__(self, path: Path):
         self.path = path
+        self.ready = False
+        self.lock = threading.Lock()
+        self.news = threading.Condition()   # wakes live pages when an event is saved
+
+    def _prepare(self) -> None:
+        """Create the file, or bring an older one up to date after keeping a copy of it."""
+        with self.lock:
+            if self.ready:
+                return
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            old = self.path.is_file()
+            con = sqlite3.connect(self.path, timeout=10)
+            try:
+                done = con.execute("pragma user_version").fetchone()[0]
+                if done > len(MIGRATIONS):
+                    raise ValueError("The agents' file was made by a newer version of this app. Please update the app.")
+                if old and done < len(MIGRATIONS):
+                    shutil.copyfile(self.path, self.path.with_name(f"system-before-{len(MIGRATIONS)}.db"))
+                con.executescript(SCHEMA)
+                for number, step in enumerate(MIGRATIONS[done:], done + 1):
+                    con.executescript(f"begin;{step}pragma user_version={number};commit;")
+            finally:
+                con.close()
+            self.ready = True
 
     @contextmanager
     def db(self):
         """A short connection per use, so many threads can share the file and it is never left locked."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.ready:
+            self._prepare()
         con = sqlite3.connect(self.path, timeout=10)
         con.row_factory = sqlite3.Row
         try:
-            con.executescript(SCHEMA)
             with con:
                 yield con
         finally:
@@ -62,8 +102,27 @@ class Store:
                     copy.close()
 
     # Activity
-    def event(self, text: str) -> None:
-        self.run("insert into events(text, at) values(?, ?)", text, time.time())
+    def event(self, text: str, type: str = "INFO") -> None:
+        """Save one event and wake everyone who listens."""
+        self.run("insert into events(text, at, type) values(?,?,?)", text, time.time(), type)
+        with self.news:
+            self.news.notify_all()
+
+    def events_after(self, last: int, wait: float = 0) -> list[dict]:
+        """Events newer than an id, so a listener that was away can catch up. Waits for one if there are none."""
+        sql = "select id, type, text, at from events where id>? order by id limit 100"
+        with self.news:
+            found = self.rows(sql, last)
+            if not found and wait:
+                self.news.wait(wait)
+                found = self.rows(sql, last)
+            return found
+
+    def last_event(self) -> int:
+        return self.rows("select coalesce(max(id), 0) n from events")[0]["n"]
+
+    def paused(self) -> set[str]:
+        return {r["agent"] for r in self.rows("select agent from paused")}
 
     def message(self, run: str, sender: str, receiver: str, kind: str, text: str) -> None:
         self.run("insert into messages(run, sender, receiver, kind, text, at) values(?,?,?,?,?,?)",

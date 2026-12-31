@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import sqlite3
 import sys
 import threading
@@ -13,9 +14,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import demo, improve
-from .agents import IMPROVABLE, REPORT_AGENTS, Metered, add_specialist, record_report, specialists
+from . import demo, improve, providers
+from .agents import IMPROVABLE, REPORT_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
 from .board import Board
+from .broker import Broker
 from .llm import ChatLLM, LLMError
 from .report import CSS, render
 from .roles import ROLES, check_role
@@ -34,15 +36,18 @@ PAGE_CSP = CSP + "; script-src 'unsafe-inline'; connect-src 'self'; frame-src 's
 
 
 def load_key() -> None:
-    """On Windows, find a saved key even if this window was opened before the key was saved."""
-    if os.name != "nt" or os.environ.get("GEMINI_API_KEY") or os.environ.get("IR_BASE_URL"):
+    """On Windows, find saved keys even if this window was opened before they were saved."""
+    if os.name != "nt" or os.environ.get("IR_BASE_URL"):
         return
     import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
-            os.environ["GEMINI_API_KEY"] = str(winreg.QueryValueEx(key, "GEMINI_API_KEY")[0]).strip()
-    except OSError:
-        pass
+    for _, _, name in providers.PROVIDERS.values():
+        if os.environ.get(name):
+            continue
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                os.environ[name] = str(winreg.QueryValueEx(key, name)[0]).strip()
+        except OSError:
+            pass
 
 
 def read_question(data) -> str:
@@ -95,6 +100,7 @@ class App:
         self.job: dict = {"state": "idle"}
         self.task: dict = {"state": "idle", "text": ""}   # a test of a change, or a model check
         self.store = Store(out / "system.db")
+        self.listeners = threading.BoundedSemaphore(8)   # live pages open at once
         self.reports: dict[str, str] = {}
         if EXAMPLE.is_file():
             self.reports["example"] = EXAMPLE.read_text(encoding="utf-8")
@@ -185,10 +191,22 @@ class App:
                 self.task = {"state": "done", "text": job()["text"]}
             except (LLMError, ValueError, OSError) as exc:
                 self.task = {"state": "failed", "text": str(exc)}
+                self.store.event(f"Not finished: {exc}", "SYSTEM_ALERT")
             except Exception as exc:
                 print(f"Unexpected error: {exc!r}", file=sys.stderr)
                 self.task = {"state": "failed", "text": "Something went wrong. Details are in the black window."}
         threading.Thread(target=run, daemon=True).start()
+
+    def health(self) -> dict:
+        """A quick check for people and monitoring tools. It makes no AI request."""
+        try:
+            queue = {r["status"]: r["n"] for r in self.store.rows("select status, count(*) n from messages group by status")}
+            database = True
+        except (sqlite3.Error, ValueError, OSError):
+            queue, database = {}, False
+        ready = self.ready()
+        return {"ok": database and ready, "database": database, "ai_key": ready,
+                "queued": queue.get("queued", 0) + queue.get("working", 0), "dead": queue.get("dead", 0)}
 
     def system(self) -> dict:
         """Everything the control page shows. All numbers come from recorded calls."""
@@ -200,6 +218,7 @@ class App:
             default = str(getattr(self.make_llm(), "model", ""))
         except LLMError:
             default = ""
+        paused = store.paused()
         waiting = {r["agent"] for r in store.rows("select agent from proposals where state='waiting'")}
         agents = []
         for i, (name, job, tools, ai) in REPORT_AGENTS.items():
@@ -212,10 +231,14 @@ class App:
             a |= {"version": now["version"], "extra": now["extra"], "model": (now["model"] or default) if a["ai"] else "",
                   "calls": u.get("calls", 0), "failed": u.get("failed", 0), "seconds": u.get("seconds") or 0,
                   "tokens": u.get("tokens") or 0, "last": u.get("last"), "improvable": a["id"] in IMPROVABLE,
-                  "waiting": a["id"] in waiting,
+                  "waiting": a["id"] in waiting, "paused": a["id"] in paused,
                   "access": "Can read " + a["tools"] if a["tools"] != "none" else "Reads the question only"}
         backup = store.path.with_name("system-backup.db")
-        return {"agents": agents, "task": self.task, "default": default,
+        linked = providers.connected()
+        return {"agents": agents, "task": self.task, "default": default, "health": self.health(),
+                "providers": [{"id": i, "name": n, "key": k, "connected": i in linked, "main": i == providers.main_provider()}
+                              for i, (n, _, k) in providers.PROVIDERS.items()],
+                "backup_model": store.setting("backup_model", ""),
                 "busy": self.job["state"] == "running" or self.task["state"] == "running",
                 "messages": store.rows("select * from messages order by id desc limit 60"),
                 "knowledge": store.rows("select id, claim, quote, document, disputed, last_seen from knowledge "
@@ -254,7 +277,15 @@ class App:
         elif action == "roll-back":
             if agent not in REPORT_AGENTS and agent not in specialists(store):
                 raise ValueError("That agent was not found.")
-            store.event(f"{improve.name_of(store, agent)}: you went back to version {store.roll_back(agent)}.")
+            store.event(f"{improve.name_of(store, agent)}: you went back to version {store.roll_back(agent)}.", "AGENT_UPDATED")
+        elif action in ("pause", "resume"):
+            set_paused(store, agent, action == "pause")
+        elif action == "backup-model":
+            model = data.get("model")
+            if model != "" and not store.rows("select id from models where id=?", str(model)):
+                raise ValueError("Choose a model from the list. Check for new models first.")
+            store.set("backup_model", model)
+            store.event(f"Backup model: {model or 'none'}.", "MODEL_UPDATED")
         elif action == "schedule":
             if data.get("hours") not in (0, 6, 24, 168):
                 raise ValueError("Choose one of the listed times.")
@@ -288,6 +319,32 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(raw)
 
+        def stream(self):
+            """Live events (Server-Sent Events). A page that reconnects gets what it missed."""
+            if not app.listeners.acquire(blocking=False):
+                return self.reply({"error": "Too many live pages are open."}, 503)
+            try:
+                last = self.headers.get("Last-Event-ID", "")
+                last = int(last) if last.isdecimal() else app.store.last_event()
+                self.send_response(200)
+                for name, value in (("Content-Type", "text/event-stream"), ("Cache-Control", "no-store"),
+                                    ("X-Content-Type-Options", "nosniff")):
+                    self.send_header(name, value)
+                self.end_headers()
+                self.wfile.write(f"id: {last}\ndata: {{}}\n\n".encode())
+                while True:
+                    self.wfile.flush()
+                    news = app.store.events_after(last, wait=15)
+                    for event in news:
+                        last = event["id"]
+                        self.wfile.write(f"id: {last}\ndata: {json.dumps(event)}\n\n".encode())
+                    if not news:
+                        self.wfile.write(b": still here\n\n")   # also shows whether the page is gone
+            except OSError:
+                pass   # the page was closed
+            finally:
+                app.listeners.release()
+
         def is_local(self) -> bool:
             """Refuse other websites that try to reach the app through the browser."""
             here = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
@@ -302,6 +359,11 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
             if self.path == "/system":
                 style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
                 return self.reply(SYSTEM_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
+            if self.path == "/events":
+                return self.stream()
+            if self.path == "/health":
+                health = app.health()
+                return self.reply(health, 200 if health["ok"] else 503)
             if self.path == "/system/data":
                 return self.reply(app.system())
             if self.path == "/status":
@@ -346,7 +408,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 elif self.path == "/team":
                     llm = app.quick_llm()
                     llm.timeout = 30
-                    run = time.strftime("team-%Y%m%d-%H%M%S")
+                    run = f"{time.strftime('team-%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
                     return self.reply(ask_team(read_question(json.loads(body)), Metered(llm, app.store, run), app.store, run))
                 elif self.path == "/topic":
                     data = json.loads(body)
@@ -392,6 +454,7 @@ def serve(port: int, out: Path, open_browser: bool = True) -> None:
     url = f"http://127.0.0.1:{port}"
     print(f"The app is open at {url}\nKeep this window open. Press Ctrl+C to stop.", flush=True)
     app.store.backup()
+    Broker(app.store).recover()
     improve.start_scheduler(app.store, app.make_llm)
     if open_browser:
         webbrowser.open(url)

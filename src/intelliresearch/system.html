@@ -33,6 +33,13 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
       <select id="hours"><option value="6">every 6 hours</option><option value="24">every day</option><option value="168">every week</option><option value="0">never</option></select><span id="checked" class="mut small"></span></div>
   </section>
 
+  <section><h2>AI providers</h2>
+    <p class="mut">Agents can use any connected provider. To connect one, save its key under the name shown and start the app again. Keys stay on this computer and are never shown here.</p>
+    <ul id="providers" class="list"></ul>
+    <div class="row"><label for="backup">If a model fails or reaches its limit, use</label><select id="backup"></select></div>
+    <p class="mut small">The backup model gets the same text, including your documents. Another provider may charge for it.</p>
+  </section>
+
   <section><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
   <section><h2>Specialist team</h2><div class="wrap"><table id="team"></table></div>
     <form id="add" class="row"><label for="name">Add an agent</label><input id="name" maxlength="40" placeholder="Law"><input id="focus" maxlength="200" aria-label="Field of work" placeholder="contracts and regulations"><button>Add agent</button></form>
@@ -74,10 +81,11 @@ function table(id, agents) {
   $(id).replaceChildren(head, ...agents.map(a => {
     const tr = document.createElement("tr"), first = make("td", a.name);
     first.append(make("div", a.job, "mut small"), make("div", a.access, "mut small"));
-    const state = a.waiting ? "Change waiting" : !a.ai ? "Fixed rules" : a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Not used yet";
+    const state = a.paused ? "Paused" : a.waiting ? "Change waiting" : !a.ai ? "Fixed rules" : a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Not used yet";
     tr.append(first, make("td", state, state === "Fails often" ? "bad" : ""), make("td", a.ai ? a.version : "", ""), make("td", a.model, "small"),
       make("td", a.ai ? a.calls : "", "n"), make("td", a.ai ? a.failed : "", "n"), make("td", a.calls ? a.seconds.toFixed(1) : "", "n"),
       make("td", a.calls ? a.tokens.toLocaleString() : "", "n"), make("td", a.last ? when(a.last) : "", "small"));
+    if (a.group === "team") { const b = button(a.paused ? "Make active" : "Pause", () => act(a.paused ? "resume" : "pause", {agent: a.id}), false); b.className = "link"; b.setAttribute("aria-label", `${b.textContent} ${a.name}`); tr.children[1].append(document.createElement("br"), b); }
     return tr;
   }));
 }
@@ -91,12 +99,15 @@ async function load() {
   names = Object.fromEntries(d.agents.map(a => [a.id, a.name])); names.user = "You";
   const used = d.agents.filter(a => a.calls), sum = k => used.reduce((n, a) => n + a[k], 0);
   $("numbers").replaceChildren(...[`${d.agents.length} agents, ${used.length} used so far`, `${sum("calls")} AI requests, ${sum("failed")} failed`,
-    `${sum("tokens").toLocaleString()} tokens`, `${d.facts} shared facts`, `Last backup: ${when(d.backup)}`].map(t => make("span", t)));
+    `${sum("tokens").toLocaleString()} tokens`, `${d.facts} shared facts`, `Last backup: ${when(d.backup)}`, d.health.ok ? "System healthy" : "System needs attention"].map(t => make("span", t)));
   $("task").textContent = d.task.text; $("task").className = d.task.state === "failed" ? "bad" : "";
   table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team"));
   const who = d.agents.filter(a => a.improvable).map(a => [a.id, a.name]);
   options($("improve"), who); options($("modelagent"), who);
   options($("model"), d.models.map(m => [m.id, m.id + (m.fresh ? " (new)" : "") + (m.id === d.default ? " (in use)" : "")]));
+  list("providers", d.providers, p => [make("strong", p.name), make("div", p.main ? "Main provider" + (p.connected ? "" : ", no key found") : p.connected ? "Connected" : p.id === "ollama" ? "Not connected. Set OLLAMA_ON to 1" : `Not connected. Key name: ${p.key}`, "mut small")], "");
+  options($("backup"), [["", "nothing"], ...d.models.filter(m => m.id !== d.default).map(m => [m.id, m.id])]);
+  if (document.activeElement !== $("backup")) $("backup").value = d.backup_model;
   $("hours").value = String(d.hours); $("checked").textContent = `Last check: ${when(d.checked)}`;
   const off = d.busy || !d.default;
   ["doimprove", "check"].forEach(i => $(i).disabled = off); $("domodel").disabled = off || !d.models.length;
@@ -106,15 +117,16 @@ async function load() {
     if (p.state === "waiting") { const row = make("div", "", "row"); row.append(button("Approve", () => act("approve", {id: p.id}), d.busy), button("Decline", () => act("decline", {id: p.id}), d.busy)); box.append(row); }
     return box;
   }));
-  list("messages", d.messages, m => [make("strong", `${names[m.sender] || m.sender} to ${names[m.receiver] || m.receiver}`), make("div", m.text), make("div", `${m.kind}, ${when(m.at)}`, "mut small")], "No messages yet. Make a report or ask the team.");
+  list("messages", d.messages, m => [make("strong", `${names[m.sender] || m.sender} to ${names[m.receiver] || m.receiver}`), make("div", m.text), make("div", `${m.kind}, ${m.status === "dead" ? `not delivered: ${m.error}` : m.status}${m.attempts > 1 ? ` after ${m.attempts} tries` : ""}, ${when(m.at)}`, m.status === "dead" ? "bad small" : "mut small")], "No messages yet. Make a report or ask the team.");
   list("knowledge", d.knowledge, k => { const remove = button("Remove", () => act("forget", {id: k.id}), d.busy); remove.className = "link";
     return [make("div", k.claim), make("mark", k.quote), make("div", `${k.document}${k.disputed ? ", another source disagrees" : ""}, ${when(k.last_seen)} `, "mut small"), remove]; }, "Nothing yet. Facts appear here after your first report.");
   $("clear").disabled = !d.facts || d.busy;
   list("versions", d.versions, v => { const parts = [make("strong", `${names[v.agent]} version ${v.version}${v.active ? " (in use)" : ""}`), make("div", v.note), make("div", when(v.at), "mut small")];
     if (v.active) parts.push(button("Go back one version", () => act("roll-back", {agent: v.agent}), d.busy)); return parts; }, "Every agent uses its first version.");
   list("events", d.events, e => [make("div", e.text), make("div", when(e.at), "mut small")], "Nothing yet.");
-  timer = setTimeout(load, d.busy ? 2000 : 15000);
+  timer = setTimeout(load, 60000);
 }
+$("backup").onchange = () => act("backup-model", {model: $("backup").value});
 $("doimprove").onclick = () => act("improve", {agent: $("improve").value});
 $("domodel").onclick = () => act("test-model", {agent: $("modelagent").value, model: $("model").value});
 $("check").onclick = () => act("check-models");
@@ -122,5 +134,7 @@ $("hours").onchange = () => act("schedule", {hours: Number($("hours").value)});
 $("clear").onclick = () => { if (confirm("Remove all shared facts? Your saved reports stay.")) act("forget", {all: true}); };
 $("add").onsubmit = async e => { e.preventDefault(); if (await act("add", {name: $("name").value, focus: $("focus").value})) e.target.reset(); };
 load();
+const news = new EventSource("/events");   // every event refreshes the page
+let soon; news.onmessage = () => { clearTimeout(soon); soon = setTimeout(load, 300); };
 </script>
 </html>

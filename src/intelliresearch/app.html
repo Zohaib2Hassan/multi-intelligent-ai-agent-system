@@ -80,7 +80,7 @@ mark{color:var(--markfg);background:linear-gradient(var(--mark),var(--mark)) no-
 #steps li.did{color:var(--fg)}#steps li.did::before,#steps li.did::after{background:var(--ink);border-color:var(--ink)}
 
 #quickbox,#teambox,#result,#saved{margin-top:52px}
-#teamwork{max-width:80ch}#teamwork h3{font:600 17px/1.3 var(--head);margin:24px 0 6px}#teamwork p{padding:10px 0;border-top:1px solid var(--line)}#teamwork blockquote{margin:6px 0 0;font:17px/1.5 var(--source)}
+#live{margin-top:36px}#teamwork{max-width:80ch}#teamwork h3{font:600 17px/1.3 var(--head);margin:24px 0 6px}#teamwork p{padding:10px 0;border-top:1px solid var(--line)}#teamwork blockquote{margin:6px 0 0;font:17px/1.5 var(--source)}
 #teambox .bad,#quickbox .bad{margin-top:8px;max-width:75ch}
 .answer{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}#quicktext,#teamtext,#reply{max-width:80ch}
 .answer button{margin-left:4px;font-size:14px}
@@ -166,6 +166,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
     <div class="row"><button type="button" id="detail">More detail</button></div>
   </section>
 
+  <p id="live" class="mut" role="status" hidden></p>
   <section id="teambox" hidden>
     <h2 id="teamtitle" tabindex="-1">Team answer</h2>
     <p class="bad small">Not checked by code. The specialists reviewed each other, but they are AI and can all be wrong together. Checked facts they used are listed with their proof.</p>
@@ -365,6 +366,8 @@ $("quick").onclick = async () => {
 $("team").onclick = async () => {
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
   say(); busy = true; buttons(); $("teambox").hidden = true; $("team").textContent = "The team is working";
+  const news = new EventSource("/events");   // show who is working while we wait
+  news.onmessage = e => { const {type, text} = JSON.parse(e.data); if (/^TASK_(CREATED|ASSIGNED)$/.test(type)) { $("live").hidden = false; $("live").textContent = text; } };
   try {
     const t = await post("/team", {question: $("question").value});
     $("teamtext").textContent = t.answer;
@@ -379,6 +382,7 @@ $("team").onclick = async () => {
     t.objections.forEach(o => add(box, "p", `${o.from} about ${o.about}: ${o.problem}`));
     $("result").hidden = $("quickbox").hidden = true; $("teambox").hidden = false; $("teamtitle").focus();
   } catch (error) { explain(error); }
+  news.close(); $("live").hidden = true;
   busy = false; buttons(); $("team").textContent = "Ask the specialist team";
 };
 $("detail").onclick = async () => {

@@ -10,6 +10,7 @@ import threading
 import time
 from collections import Counter
 
+from . import providers
 from .agents import IMPROVABLE, REPORT_AGENTS, Metered, name_of
 from .llm import LLMError
 from .store import Store
@@ -111,7 +112,16 @@ _OTHER_USES = re.compile(r"tts|image|embed|live|audio|transcri|robotic|computer|
 
 def check_models(llm, store: Store) -> list[str]:
     """Read the provider's official list. Returns models not seen before; the first check only fills the list."""
-    found = [m for m in llm.list_models() if not _OTHER_USES.search(m)]
+    names = llm.list_models()
+    for other in providers.connected():
+        if other == providers.main_provider():
+            continue
+        try:
+            names += [f"{other}:{m}" for m in providers.client(f"{other}:any").list_models()]
+        except LLMError as exc:   # keep what is known about a provider that does not answer
+            names += [r["id"] for r in store.rows("select id from models") if r["id"].startswith(other + ":")]
+            store.event(f"{providers.PROVIDERS[other][0]}: {exc}", "SYSTEM_ALERT")
+    found = [m for m in names if not _OTHER_USES.search(m)]
     known = {r["id"] for r in store.rows("select id from models")}
     new = [m for m in found if m not in known]
     with store.db() as con:
@@ -119,7 +129,7 @@ def check_models(llm, store: Store) -> list[str]:
         con.executemany("insert into models values(?,?,?)", [(m, time.time(), int(bool(known))) for m in new])
     store.set("models_checked", str(time.time()))
     store.event(f"Checked the provider's model list: {len(found)} text models" +
-                (f", new: {', '.join(new)}." if known and new else ", nothing new." if known else "."))
+                (f", new: {', '.join(new)}." if known and new else ", nothing new." if known else "."), "MODEL_DISCOVERED" if known and new else "INFO")
     return new if known else []
 
 
@@ -145,7 +155,7 @@ def decide(store: Store, proposal: int, approve: bool) -> None:
         now = store.active(p["agent"])
         extra, model = (p["value"], now["model"]) if p["kind"] == "instructions" else (now["extra"], p["value"])
         version = store.new_version(p["agent"], extra, model, f"New {p['kind']}: {p['value']}")
-        store.event(f"{name_of(store, p['agent'])}: you approved version {version}.")
+        store.event(f"{name_of(store, p['agent'])}: you approved version {version}.", "AGENT_UPDATED")
         # Other waiting changes for this agent were tested against the old version.
         store.run("update proposals set state='outdated' where agent=? and state='waiting' and id<>?", p["agent"], proposal)
     else:
@@ -159,7 +169,7 @@ def review(store: Store) -> list[str]:
     for r in store.rows("select agent, count(*) n, sum(error<>'') bad from calls where at>? group by agent", time.time() - 86400):
         if r["n"] >= 5 and r["bad"] / r["n"] > 0.2:
             weak.append(r["agent"])
-            store.event(f"{name_of(store, r['agent'])} failed {r['bad']} of {r['n']} times in the last day.")
+            store.event(f"{name_of(store, r['agent'])} failed {r['bad']} of {r['n']} times in the last day.", "AGENT_ERROR")
     store.set("reviewed", str(time.time()))
     if not weak:
         store.event("Daily review: no agent fails often.")

@@ -72,10 +72,16 @@ The **Control page** in the app shows 21 agents: nine that make reports and answ
 - **New models:** while the app is open, it reads the provider's official model list every six hours. It never switches by itself:
   you test a model for one agent, then decide.
 
+- **Reliable messages:** team work is delivered once, tried again after a failure, and kept with its error if it cannot be delivered.
+- **Other AI providers:** save a key for OpenAI, Claude, Mistral or DeepSeek, or use Ollama, to test its models for an agent. You can
+  also choose a backup model. Only Gemini has been tried with a real account.
+
+See [the architecture](docs/ARCHITECTURE.md) for how the parts fit together.
+
 This does not train a model or change its weights. The rules that check quotes and numbers are fixed code that no agent can change.
 One small test case is weak evidence, and AI replies vary, so a better score can be luck.
 
-**Not built:** user accounts and roles, syncing between devices, cloud hosting, several AI providers at once, automatic code or
+**Not built:** user accounts and roles, syncing between devices, cloud hosting, automatic code or
 package updates, and vector or graph databases. The app is for one person on one computer.
 
 ## Try it from the command line (no API key, nothing to install)

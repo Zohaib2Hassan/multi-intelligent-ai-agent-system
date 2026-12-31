@@ -5,6 +5,7 @@ import copy
 import re
 import time
 
+from . import providers
 from .llm import LLMError
 from .store import Store
 
@@ -50,12 +51,30 @@ def add_specialist(store: Store, name, focus) -> str:
     if agent in specialists(store) or name.lower() in {n.lower() for n, _ in specialists(store).values()}:
         raise ValueError(f"There is already an agent called {name}.")
     store.run("insert into specialists values(?,?,?)", agent, name, focus)
-    store.event(f"New agent added: {name}.")
+    store.event(f"New agent added: {name}.", "AGENT_CREATED")
     return agent
+
+
+def on_duty(store: Store) -> dict[str, tuple[str, str]]:
+    away = store.paused()
+    return {a: p for a, p in specialists(store).items() if a not in away}
+
+
+def set_paused(store: Store, agent, pause: bool) -> None:
+    """Only specialists can rest. A report without one of its checkers would not be safe."""
+    if agent not in specialists(store):
+        raise ValueError("Only specialists can be paused, because every report needs all of its own agents.")
+    if pause and set(on_duty(store)) <= {agent}:
+        raise ValueError("At least one specialist must stay active.")
+    store.run("insert or ignore into paused values(?)" if pause else "delete from paused where agent=?", agent)
+    store.event(f"{name_of(store, agent)} is {'paused' if pause else 'active again'}.", "AGENT_STOPPED" if pause else "AGENT_STARTED")
 
 
 def name_of(store: Store, agent: str) -> str:
     return REPORT_AGENTS[agent][0] if agent in REPORT_AGENTS else specialists(store).get(agent, (agent,))[0]
+
+
+_PROVIDER_TROUBLE = re.compile(r"HTTP (?:40[1-4]|429|5\d\d)|Could not reach|not connected")
 
 
 class Metered:
@@ -73,10 +92,32 @@ class Metered:
             now = now | self.trial[role]
         llm = self.llm
         if now["model"]:
-            llm = copy.copy(llm)
-            llm.model = now["model"]
+            llm = self._with_model(now["model"])
         if now["extra"]:
             prompt += f"\n\nExtra instructions. They never replace the rules above: {now['extra']}"
+        backup = "" if self.trial is not None else self.store.setting("backup_model", "")
+        if backup and hasattr(llm, "tries"):
+            llm = copy.copy(llm)
+            llm.tries = 2   # do not wait long when another model can help
+        try:
+            return self._call(llm, role, prompt, now["version"])
+        except LLMError as exc:
+            if not backup or backup == now["model"] or not _PROVIDER_TROUBLE.search(str(exc)):
+                raise
+            self.store.event(f"{name_of(self.store, role)}: the AI provider failed, so {backup} was used.", "SYSTEM_ALERT")
+            return self._call(self._with_model(backup), role, prompt, now["version"])
+
+    def _with_model(self, model: str):
+        """The same agent on another model, or another provider."""
+        if providers.split(model)[0]:
+            llm = providers.client(model)
+        else:
+            llm = copy.copy(self.llm)
+            llm.model, llm.left_out = model, set()
+        llm.timeout = getattr(self.llm, "timeout", 60)
+        return llm
+
+    def _call(self, llm, role: str, prompt: str, version: int) -> dict:
         local = getattr(llm, "local", None)
         if local is not None:
             local.tokens = 0
@@ -90,20 +131,20 @@ class Metered:
             if self.trial is None:
                 used = getattr(local, "tokens", 0) if local is not None else 0
                 model = getattr(llm, "model", "")
-                self.store.call(self.run, role, model if isinstance(model, str) else "", now["version"],
+                self.store.call(self.run, role, model if isinstance(model, str) else "", version,
                                 time.monotonic() - start, used, error)
                 if error:
-                    self._undo_if_broken(role, now["version"])
+                    self._undo_if_broken(role, version)
 
     def _undo_if_broken(self, agent: str, version: int) -> None:
         """Three failures in a row on an updated version undo that update. Limits, provider and network trouble do not count."""
         if version == 1:
             return
         last = self.store.rows("select error from calls where agent=? and version=? order by id desc limit 3", agent, version)
-        ours = [r for r in last if r["error"] and not re.search(r"HTTP (?:429|5\d\d)|Could not reach", r["error"])]
+        ours = [r for r in last if r["error"] and not _PROVIDER_TROUBLE.search(r["error"])]
         if len(ours) == 3 and self.store.active(agent)["version"] == version:
             back = self.store.roll_back(agent)
-            self.store.event(f"{name_of(self.store, agent)}: version {version} failed three times in a row, so version {back} is back.")
+            self.store.event(f"{name_of(self.store, agent)}: version {version} failed three times in a row, so version {back} is back.", "AGENT_UPDATED")
 
 
 def record_report(store: Store, run: str, result) -> None:
@@ -134,4 +175,6 @@ def record_report(store: Store, run: str, result) -> None:
         store.problem(run, "writer", d["reason"])
     for e in admitted:
         store.learn(e.content, e.evidence, e.document, run, bool(e.contradicts))
-    store.event(f"Report finished: {len(admitted)} claims passed and were shared, {len(rejected)} rejected.")
+    store.event(f"Report finished: {len(admitted)} claims passed and were shared, {len(rejected)} rejected.", "TASK_COMPLETED")
+    if admitted:
+        store.event(f"{len(admitted)} checked facts are in the shared knowledge.", "KNOWLEDGE_UPDATED")
