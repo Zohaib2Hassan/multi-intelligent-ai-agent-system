@@ -16,7 +16,8 @@ from urllib.parse import urlparse
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 DEFAULT_MODEL = "gemini-3.1-flash-lite"   # same worker default as irys-stateful-swarms
-LIST_KEYS = {"planner": "questions", "reader": "claims", "repairer": "repairs", "skeptic": "reviews", "writer": "sections"}
+LIST_KEYS = {"planner": "questions", "reader": "claims", "repairer": "repairs", "skeptic": "reviews", "writer": "sections",
+             "file-answerer": "sentences", "file-checker": "checks"}
 RETRY_CODES = {429, 500, 502, 503, 504}
 
 

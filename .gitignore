@@ -2,9 +2,11 @@ __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
 results/
 irys-stateful-swarms/
 
 # Private working notes
 PLAN.md
 submission/
+evals/reports/

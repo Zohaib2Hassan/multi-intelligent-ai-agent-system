@@ -31,6 +31,10 @@ SEARCH_AGENTS = {
     "find-web": ("Web search", "Searches all websites", "Tavily"),
     "google": ("Google Search", "Shows Gemini's own answer with Google Search next to the checked answer", "Google Search"),
 }
+FILE_AGENTS = {
+    "file-answerer": ("File answerer", "Answers from your uploaded files with exact quotes", True),
+    "file-checker": ("File checker", "Looks at each sentence and its quotes again, and rejects what they do not prove", True),
+}
 IMPROVABLE = ("planner", "reader", "repairer", "skeptic", "writer")   # the ones the fixed test can score
 
 SPECIALISTS = {
@@ -83,6 +87,8 @@ def set_paused(store: Store, agent, pause: bool) -> None:
 def name_of(store: Store, agent: str) -> str:
     if agent in SEARCH_AGENTS:
         return SEARCH_AGENTS[agent][0]
+    if agent in FILE_AGENTS:
+        return FILE_AGENTS[agent][0]
     return REPORT_AGENTS[agent][0] if agent in REPORT_AGENTS else specialists(store).get(agent, (agent,))[0]
 
 

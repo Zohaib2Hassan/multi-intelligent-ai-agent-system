@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your files</title>
+<!--style-->
+<style>
+#drop.over{border:1px solid var(--ink);background:var(--card)}
+.work{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);gap:48px;align-items:start;margin-top:36px}
+.work>*{min-width:0}h2{margin-bottom:12px}h3{font:600 18px/1.3 var(--head);margin:26px 0 8px}
+.plain{list-style:none;margin:0;padding:0}.plain li{padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#mine li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 8px}#mine input{width:18px;height:18px;margin:4px 0 0;accent-color:var(--ink)}#mine label{margin:0;font:inherit;font-weight:600}
+#mine .acts,.acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.acts button{font-size:15px}
+progress{width:100%;height:8px;accent-color:var(--ink)}
+select{padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;max-width:100%}
+.warn{margin-top:8px;padding-left:12px;border-left:3px solid var(--mark);max-width:80ch}
+#answer .item{padding:10px 0;border-top:1px solid var(--line);max-width:80ch;overflow-wrap:anywhere}.cite{margin-left:4px;font-size:14px}.value{font:600 24px/1.3 var(--head);margin:2px 0}
+.wrap{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-top:1px solid var(--line)}th{border:0;font:600 15px/1.3 var(--head)}td.n,th.n{text-align:right}
+.bar{height:10px;min-width:2px;background:var(--ink);border-radius:2px;margin-top:7px}td.wide{width:45%;min-width:110px}
+#sources li{display:grid;gap:2px}#sources q{font:17px/1.5 var(--source)}
+#viewer{margin-top:52px;padding:24px 26px;background:var(--card);border-radius:4px}#viewer h2{overflow-wrap:anywhere}
+.part{padding:14px 0;border-top:1px solid var(--line);scroll-margin-top:20px}.part pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 var(--source)}.part.code pre{font:14px/1.5 Consolas,monospace}
+details{margin-top:14px;max-width:90ch}summary{cursor:pointer;font-weight:600}
+.more{margin-top:52px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);gap:36px}#viewer{padding:18px 16px}}
+</style>
+<main>
+  <nav><a href="/">Ask</a><strong>Files</strong><a href="/system">Control page</a></nav>
+  <h1>Ask your files</h1>
+  <p class="lead">Add files, choose the ones you need, and ask. Every sentence comes with the exact place in your file, and sentences without proof are removed.</p>
+  <p id="nokey" class="bad" hidden>There is no AI key yet, so you can add and read files but not ask questions.</p>
+  <p id="message" class="bad" role="alert"></p>
+
+  <div class="work">
+    <section>
+      <h2>Your files</h2>
+      <div id="drop" style="margin:0"><label for="pick">Drop files here, or choose them</label><input id="pick" type="file" multiple>
+        <p class="mut small" id="limit"></p></div>
+      <ul id="sending" class="plain" aria-live="polite"></ul>
+      <div class="row" id="allrow" hidden><button id="all" class="link">Choose all</button><button id="none" class="link">Choose none</button></div>
+      <ul id="mine" class="plain" style="margin-top:12px"></ul>
+      <p class="mut small privacy">Files stay on this computer. When you ask, the needed parts go to your AI provider. Google may use text from free plans to improve its products, so do not add private files.</p>
+    </section>
+
+    <section>
+      <form id="form">
+        <label for="mode">What should the agents do?</label><select id="mode"></select>
+        <label for="question" style="margin-top:20px" id="qlabel">Your question</label>
+        <textarea id="question" maxlength="1000" placeholder="What does the contract say about late payment?"></textarea>
+        <div class="row"><button class="main" id="go">Ask</button><span id="state" class="mut" role="status"></span></div>
+      </form>
+      <div id="answer" hidden style="margin-top:36px">
+        <h2 id="title" tabindex="-1"></h2><div id="warnings"></div><div id="items"></div>
+        <div id="removed"></div>
+        <h3 id="stitle">Sources</h3><ol id="sources" class="plain"></ol>
+        <div class="row"><label for="format" style="margin:0">Download as</label><select id="format"><option value="docx">Word</option><option value="xlsx">Excel</option><option value="csv">CSV</option><option value="html">Web page</option><option value="md">Markdown</option><option value="txt">Text</option><option value="json">JSON</option></select><button id="save">Download</button></div>
+        <p id="stats" class="mut small" style="margin-top:14px"></p>
+      </div>
+    </section>
+  </div>
+
+  <section id="viewer" hidden>
+    <div class="row" style="margin:0;justify-content:space-between"><h2 id="vname" tabindex="-1" style="margin:0"></h2><button id="close">Close</button></div>
+    <p id="vabout" class="mut small"></p><div id="vwarn"></div><div id="vtables"></div>
+    <div class="row"><label for="jump" style="margin:0">Go to</label><select id="jump"></select></div>
+    <div id="parts" style="margin-top:16px"></div><button id="next" hidden>Show more</button>
+  </section>
+
+  <section class="more"><h2>Earlier answers</h2><ul id="old" class="plain"></ul></section>
+  <section class="more"><h2>Search by meaning</h2>
+    <p class="mut" style="max-width:75ch">Normally the app finds passages by their words. With this on, it also finds passages that say the same thing in other words. For this, the full text of all your files goes to Google Gemini once.</p>
+    <div class="row"><label for="meaning" style="margin:0">Search by meaning</label><select id="meaning"><option value="">off</option><option value="on">on</option></select></div></section>
+  <section class="more"><h2>File types</h2><div class="wrap"><table id="types"></table></div>
+    <details><summary>Work log</summary><p class="mut small">Only steps and numbers. No file names or text.</p><ul id="log" class="plain small"></ul></details></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), chosen = new Set();
+const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const link = (text, go, label) => { const b = make("button", text, "link"); b.type = "button"; b.onclick = go; if (label) b.setAttribute("aria-label", label); return b; };
+const size = n => n < 1000 ? `${n} bytes` : n < 1e6 ? `${(n / 1000).toFixed(0)} KB` : `${(n / 1e6).toFixed(1)} MB`;
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+const say = text => { $("message").textContent = text || ""; };
+const num = v => typeof v === "number" ? v.toLocaleString([], {maximumFractionDigits: 6}) : v;
+const STATE = {queued: "Waiting to be read", reading: "Reading", indexing: "Preparing the search", supported: "Ready", partial: "Partly read", unsupported: "Cannot be read", encrypted: "Locked with a password", failed: "Failed"};
+const BUSY = ["queued", "reading", "indexing"], READY = ["supported", "partial"];
+let data = {files: []}, answer = null, open = null, timer, asking = false;
+
+async function api(path, body, method) {
+  const reply = await fetch(path, body === undefined && !method ? {} : {method: method || "POST", headers: {"Content-Type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const out = await reply.json();
+  if (!reply.ok) throw new Error(out.error);
+  return out;
+}
+const explain = e => say(e instanceof TypeError ? "The app is not running. Start it again." : e.message);
+async function act(go) { say(); try { return await go(); } catch (e) { explain(e); } finally { load(); } }
+
+function send(file) {
+  return new Promise(done => {
+    const li = document.createElement("li"), bar = document.createElement("progress"), note = make("div", `Sending ${file.name}`);
+    li.append(note, bar); $("sending").append(li);
+    const end = (text, bad) => { bar.remove(); note.textContent = text; note.className = bad ? "bad" : "mut"; setTimeout(() => li.remove(), bad ? 20000 : 6000); done(); };
+    if (file.size > data.max_mb * 1e6) return end(`${file.name} is too large. The limit is ${data.max_mb} MB.`, true);
+    if (!file.size) return end(`${file.name} is empty, or it is a folder. Put folders in a ZIP first.`, true);
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/files/upload"); x.setRequestHeader("X-File-Name", encodeURIComponent(file.name.toWellFormed()));
+    x.upload.onprogress = e => { if (e.lengthComputable) { bar.max = e.total; bar.value = e.loaded; } };
+    x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch {}
+      if (x.status !== 202) return end(`${file.name}: ${r.error || "The upload failed. Try again."}`, true);
+      chosen.add(r.id); end(r.deduplicated ? `${file.name}: you already have a file with the same content.` : `${file.name} was added.`); load(); };
+    x.onerror = () => end(`${file.name} could not be sent. Is the app still running?`, true);
+    x.send(file);
+  });
+}
+async function add(files) { say(); for (const f of files) await send(f); }
+
+function drawFiles() {
+  for (const id of chosen) if (!data.files.some(f => f.id === id && !["failed", "unsupported", "encrypted"].includes(f.status))) chosen.delete(id);
+  $("allrow").hidden = !data.files.length;
+  $("mine").replaceChildren(...(data.files.length ? data.files.map(f => {
+    const li = document.createElement("li"), box = document.createElement("input"), info = document.createElement("div"), label = make("label", f.name), acts = make("div", "", "acts");
+    box.type = "checkbox"; box.id = label.htmlFor = `f-${f.id}`; box.checked = chosen.has(f.id); box.disabled = !READY.includes(f.status) || (f.format === "image" && !f.parts);
+    box.onchange = () => { box.checked ? chosen.add(f.id) : chosen.delete(f.id); buttons(); };
+    const bad = ["failed", "unsupported", "encrypted"].includes(f.status);
+    info.append(label, make("div", [STATE[f.status], f.kind, size(f.size), f.parts ? many(f.parts, "part", "parts") : "", f.tables ? many(f.tables, "table", "tables") : ""].filter(Boolean).join(", "), bad ? "bad small" : "mut small"));
+    if (BUSY.includes(f.status)) info.append(document.createElement("progress"));
+    f.warnings.slice(0, 2).forEach(w => info.append(make("div", w, "warn small")));
+    if (f.warnings.length > 2) info.append(make("div", `${f.warnings.length - 2} more. Open the file to read them.`, "mut small"));
+    if (f.parts) acts.append(link("Open", () => view(f.id), `Open ${f.name}`));
+    if (f.format === "image" && READY.includes(f.status)) acts.append(link(f.parts ? "Read again with Gemini" : "Read the text with Gemini", () => { if (confirm("This sends the picture to your AI provider. Continue?")) act(() => api(`/api/files/${f.id}/read-picture`, {})); }));
+    if (!BUSY.includes(f.status)) {
+      acts.append(link("Rename", () => { const name = prompt("New name", f.name); if (name) act(() => api(`/api/files/${f.id}/rename`, {name})); }, `Rename ${f.name}`));
+      if (bad) acts.append(link("Try again", () => act(() => api(`/api/files/${f.id}/retry`, {})), `Try ${f.name} again`));
+      acts.append(link("Delete", () => { if (confirm(`Delete ${f.name}? This also deletes the answers and downloads made from it, and cannot be undone.`)) act(async () => {
+        await api(`/api/files/${f.id}`, undefined, "DELETE"); chosen.delete(f.id);
+        if (open?.id === f.id) shut(); if (answer?.files.some(x => x.id === f.id)) { answer = null; $("answer").hidden = true; } }); }, `Delete ${f.name}`));
+    }
+    info.append(acts); li.append(box, info); return li;
+  }) : [make("li", "No files yet. Add one to begin.", "mut")]));
+}
+function buttons() {
+  const ready = data.files.filter(f => chosen.has(f.id) && READY.includes(f.status)).length;
+  $("go").disabled = asking || !data.ready || !ready;
+  if (!asking) $("state").textContent = !data.files.length ? "Add a file first." : !ready ? "Choose at least one file." : `Uses ${many(ready, "file", "files")}.`;
+}
+async function load() {
+  clearTimeout(timer);
+  try { data = await api("/api/files"); } catch (e) { return explain(e); }
+  $("nokey").hidden = data.ready; $("limit").textContent = `Up to ${data.max_mb} MB for each file.`;
+  if (!$("mode").options.length) { $("mode").append(...Object.entries(data.modes).map(([k, v]) => new Option(v, k))); kind(); }
+  if (!$("mine").contains(document.activeElement) || data.files.length !== $("mine").children.length) drawFiles(); else { const id = document.activeElement.id; drawFiles(); if (id) $(id)?.focus(); }
+  buttons();
+  $("meaning").value = data.meaning ? "on" : "";
+  $("old").replaceChildren(...(data.answers.length ? data.answers.map(a => { const li = document.createElement("li"); li.append(link(a.question, () => act(async () => show(await api(`/api/answers/${a.id}`)))), make("div", `${data.modes[a.mode]}, ${new Date(a.at * 1000).toLocaleString([], {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}`, "mut small")); return li; }) : [make("li", "No answers yet.", "mut")]));
+  const head = document.createElement("tr"); ["Type", "Support", "Notes"].forEach(t => head.append(make("th", t)));
+  $("types").replaceChildren(head, ...data.formats.map(f => { const tr = document.createElement("tr"); tr.append(make("td", f.name), make("td", {supported: "Yes", partial: "Partly", unsupported: "No"}[f.status] || "Needs a package"), make("td", f.note, "mut")); return tr; }));
+  $("log").replaceChildren(...data.log.map(l => make("li", `${l.job || "all"}: ${l.step}, ${l.result}${l.seconds ? `, ${l.seconds.toFixed(1)} s` : ""}${l.tokens ? `, ${l.tokens.toLocaleString()} tokens` : ""}`)));
+  if (data.files.some(f => BUSY.includes(f.status))) timer = setTimeout(load, 700);
+}
+function kind() { const ask = $("mode").value === "ask"; $("qlabel").textContent = ask ? "Your question" : "Anything special? (optional)"; $("question").placeholder = ask ? "What does the contract say about late payment?" : "Focus on the costs"; $("go").textContent = ask ? "Ask" : "Start"; }
+
+function cites(a, numbers) { return numbers.map(n => { const c = a.citations.find(c => c.number === n), b = link(String(n), () => view(c.file, c), `Source ${n}: ${c.name}, ${c.label}`); b.classList.add("cite"); b.title = `${c.name}, ${c.label}\n${c.quote.slice(0, 200)}`; return b; }); }
+function result(a, i) {
+  const box = make("div", "", "item"), text = make("div", i.text);
+  if (i.type === "text") { text.append(...cites(a, i.cites)); box.append(text); if (i.kind === "inferred") box.append(make("div", "The AI worked this out from the quotes. The file does not say it directly.", "mut small")); return box; }
+  text.append(...cites(a, i.cites)); box.append(text);
+  if (i.groups) {
+    const top = Math.max(...i.groups.map(g => Math.abs(g[1]))) || 1, table = document.createElement("table"), wrap = make("div", "", "wrap");
+    table.append(...i.groups.map(([name, value]) => { const tr = document.createElement("tr"), cell = make("td", "", "wide"), bar = make("div", "", "bar"); bar.style.width = `${Math.abs(value) / top * 100}%`; cell.append(bar); tr.append(make("td", name), make("td", num(value), "n"), cell); return tr; }));
+    wrap.append(table); box.append(wrap); if (i.without.length) box.append(make("div", `No numbers for: ${i.without.join(", ")}.`, "small")); if (i.more) box.append(make("div", `${i.more} more groups are not shown.`, "mut small"));
+  } else box.append(make("div", num(i.value), "value"));
+  if (i.row) box.append(make("div", i.row, "small"));
+  box.append(make("div", i.type === "maths" ? `Calculated by the app: ${i.expression}` : `Calculated by the app from ${many(i.rows, "row", "rows")}${i.skipped ? `. ${many(i.skipped, "cell was", "cells were")} empty or not a number` : ""}.`, "mut small"));
+  return box;
+}
+function show(a) {
+  answer = a; $("answer").hidden = false; $("title").textContent = a.question;
+  $("warnings").replaceChildren(...a.warnings.slice(0, 8).map(w => make("p", w, "warn small")));
+  const out = [];
+  if (a.state === "not_found") { out.push(make("p", "The chosen files do not answer this.")); if (a.close.length) { const p = make("p", "The closest places: ", "mut"); a.close.forEach((c, i) => p.append(i ? "; " : "", link(`${c.name}, ${c.label}`, () => view(c.file, c)))); out.push(p); } }
+  const sides = a.mode === "compare" && a.items.some(i => i.file);
+  if (sides) {
+    const heads = [...new Set(a.items.filter(i => i.file).map(i => i.heading || "Other"))], table = document.createElement("table"), top = document.createElement("tr"), wrap = make("div", "", "wrap");
+    top.append(make("th", ""), ...a.files.map(f => make("th", f.name)));
+    table.append(top, ...heads.map(h => { const tr = document.createElement("tr"); tr.append(make("th", h), ...a.files.map(f => { const td = document.createElement("td"); const list = a.items.filter(i => i.file === f.id && (i.heading || "Other") === h); if (!list.length) td.append(make("span", "Nothing proven", "mut small")); list.forEach(i => { const p = make("p", i.text); p.append(...cites(a, i.cites)); td.append(p); }); return td; })); return tr; }));
+    wrap.append(table); out.push(wrap);
+  }
+  let last = "";
+  a.items.filter(i => !(sides && i.file)).forEach(i => { if (i.heading && i.heading !== last) out.push(make("h3", last = i.heading)); out.push(result(a, i)); });
+  $("items").replaceChildren(...out);
+  $("removed").replaceChildren();
+  if (a.removed.length) { const d = document.createElement("details"); d.append(make("summary", `${many(a.removed.length, "sentence was", "sentences were")} removed by the checks`), ...a.removed.map(r => { const p = make("p", "", "small"); p.style.marginTop = "8px"; p.append(make("s", r.text), make("div", r.reason, "mut")); return p; })); $("removed").append(d); }
+  $("stitle").hidden = !a.citations.length;
+  $("sources").replaceChildren(...a.citations.map(c => { const li = document.createElement("li"); li.append(link(`${c.number}. ${c.name}, ${c.label}`, () => view(c.file, c)), make("q", c.quote.length > 500 ? c.quote.slice(0, 500) + "…" : c.quote)); li.firstChild.style.textAlign = "left"; return li; }));
+  $("save").parentElement.hidden = !a.items.length;
+  $("stats").textContent = `Read ${a.stats.read} of ${many(a.stats.parts, "part", "parts")} in ${a.stats.seconds} seconds, with ${a.stats.tokens.toLocaleString()} tokens.`;
+  $("title").focus({preventScroll: true}); $("answer").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function part(p, cite) {
+  const box = make("div", "", `part ${p.kind}`), pre = make("pre", p.text); box.id = `part-${p.n}`;
+  if (cite && cite.n === p.n) {
+    const quote = cite.quote || "", loose = quote.trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), hit = loose && loose.length < 6000 ? p.text.match(new RegExp(loose, "i")) : null;
+    if (hit) pre.replaceChildren(p.text.slice(0, hit.index), make("mark", hit[0]), p.text.slice(hit.index + hit[0].length)); else if (quote) pre.replaceChildren(make("mark", p.text));
+  }
+  box.append(make("strong", p.label), pre); return box;
+}
+async function view(id, cite) {
+  say(); const from = Math.max(1, (cite?.n || 1) - 2);
+  try { open = await api(`/api/files/${id}?from=${from}`); } catch (e) { return explain(e); }
+  const f = open; $("viewer").hidden = false; $("vname").textContent = f.name;
+  $("vabout").textContent = [f.kind, size(f.size), f.meta.pages ? many(f.meta.pages, "page", "pages") : "", f.meta.slides ? many(f.meta.slides, "slide", "slides") : "", f.meta.entries ? many(f.meta.entries, "file inside", "files inside") : "", many(f.total, "part", "parts"), `fingerprint ${f.hash.slice(0, 12)}`].filter(Boolean).join(", ");
+  $("vwarn").replaceChildren(...f.warnings.map(w => make("p", w, "warn small")));
+  $("vtables").replaceChildren(...f.tables.map((t, i) => {
+    const d = document.createElement("details"), wrap = make("div", "", "wrap"), table = document.createElement("table"), head = document.createElement("tr"), acts = make("div", "", "acts");
+    d.append(make("summary", `${t.name}: ${many(t.rows, "row", "rows")}, ${many(t.columns.length, "column", "columns")}${t.duplicates ? `, ${t.duplicates} repeated` : ""}`));
+    [["Column"], ["Type"], ["Empty", "n"], ["Different", "n"], ["Lowest", "n"], ["Highest", "n"], ["Average", "n"], ["Median", "n"], ["Spread", "n"]].forEach(([x, c]) => head.append(make("th", x, c)));
+    table.append(head, ...t.columns.map(c => { const tr = document.createElement("tr"); tr.append(make("td", c.name), make("td", c.type), ...["empty", "different", "min", "max", "average", "median", "stdev"].map(k => make("td", num(c[k]), "n"))); return tr; }));
+    wrap.append(table); acts.append(make("span", "Download without empty and repeated rows:", "small"), ...["xlsx", "csv"].map(x => link(x === "csv" ? "CSV" : "Excel", () => act(async () => { const r = await api(`/api/files/${f.id}/clean-table`, {table: i + 1, format: x}); $("message").textContent = r.text; location.href = r.url; }))));
+    d.append(wrap, acts); return d;
+  }));
+  $("jump").replaceChildren(...f.outline.map(o => new Option(o.label, o.n))); if (cite?.n) $("jump").value = cite.n;
+  $("parts").replaceChildren(...f.parts.map(p => part(p, cite))); more();
+  $("vname").focus({preventScroll: true}); (cite?.n ? $(`part-${cite.n}`) : $("viewer"))?.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function more() { const last = open.parts.at(-1)?.n || 0; $("next").hidden = last >= open.total; $("next").onclick = async () => { try { const m = await api(`/api/files/${open.id}?from=${last + 1}`); open.parts = m.parts; $("parts").append(...m.parts.map(p => part(p))); more(); } catch (e) { explain(e); } }; }
+function shut() { $("viewer").hidden = true; open = null; }
+
+$("jump").onchange = () => { const n = Number($("jump").value); view(open.id, {n}); };
+$("close").onclick = () => { shut(); $("mine").scrollIntoView({block: "center"}); };
+$("mode").onchange = kind;
+$("pick").onchange = () => { add([...$("pick").files]); $("pick").value = ""; };
+$("all").onclick = () => { data.files.filter(f => READY.includes(f.status) && f.parts).slice(0, 10).forEach(f => chosen.add(f.id)); drawFiles(); buttons(); };
+$("none").onclick = () => { chosen.clear(); drawFiles(); buttons(); };
+$("meaning").onchange = () => { const on = $("meaning").value === "on"; if (on && !confirm("This sends the full text of all your files, now and later, to Google Gemini. Continue?")) return $("meaning").value = ""; act(() => api("/api/meaning", {on})); };
+$("save").onclick = () => act(async () => { location.href = (await api("/api/exports", {answer: answer.id, format: $("format").value})).url; });
+$("form").onsubmit = async e => {
+  e.preventDefault(); if ($("go").disabled) return;
+  asking = true; buttons(); $("state").textContent = "One agent reads and another checks. This takes about 10 seconds.";
+  await act(async () => show(await api("/api/query", {question: $("question").value, files: [...chosen], mode: $("mode").value})));
+  asking = false; buttons();
+};
+for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(kind, e => { e.preventDefault(); $("drop").classList.toggle("over", kind === "dragover"); if (kind === "drop") add([...e.dataTransfer.files]); });
+load();
+</script>
+</html>

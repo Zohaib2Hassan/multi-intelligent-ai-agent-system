@@ -13,11 +13,14 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote, unquote
 
-from . import demo, improve, providers, search
-from .agents import IMPROVABLE, REPORT_AGENTS, SEARCH_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
+from . import demo, improve, outputs, providers, search
+from .agents import FILE_AGENTS, IMPROVABLE, REPORT_AGENTS, SEARCH_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
 from .board import Board
 from .broker import Broker
+from .files import Files
+from .formats import MAX_FILE
 from .llm import ChatLLM, LLMError
 from .report import CSS, render
 from .roles import ROLES, check_role
@@ -28,6 +31,7 @@ from .team import ask_team
 
 PAGE = Path(__file__).with_name("app.html")
 SYSTEM_PAGE = Path(__file__).with_name("system.html")
+FILES_PAGE = Path(__file__).with_name("files.html")
 EXAMPLE = Path(__file__).parents[2] / "examples/python-upgrade/report.html"
 TYPES = {".txt", ".md", ".html", ".htm", ".pdf"}
 MAX_BODY, MAX_FILES, MAX_QUESTION = 20_000_000, 20, 1000
@@ -100,6 +104,8 @@ class App:
         self.job: dict = {"state": "idle"}
         self.task: dict = {"state": "idle", "text": ""}   # a test of a change, or a model check
         self.store = Store(out / "system.db")
+        self.files = Files(out / "files", self.store)
+        self.files.key = "" if os.environ.get("IR_BASE_URL") else os.environ.get("GEMINI_API_KEY", "")
         self.listeners = threading.BoundedSemaphore(8)   # live pages open at once
         self.reports: dict[str, str] = {}
         if EXAMPLE.is_file():
@@ -282,6 +288,8 @@ class App:
             off = {"find-web": "Needs TAVILY_API_KEY", "google": "Off"}.get(i, "")
             off = "" if (i == "find-web" and "web" in search.available()) or (i == "google" and search.google_on(store)) else off
             agents.append({"id": i, "name": name, "job": job, "tools": tools, "ai": False, "group": "search", "off": off})
+        for i, (name, job, ai) in FILE_AGENTS.items():
+            agents.append({"id": i, "name": name, "job": job, "tools": "the files you choose", "ai": ai, "group": "files"})
         for i, (name, focus) in people.items():
             agents.append({"id": i, "name": name, "job": f"Specialist in {focus}", "tools": "shared knowledge", "ai": True,
                            "group": "team"})
@@ -312,6 +320,34 @@ class App:
                 "events": store.rows("select * from events order by id desc limit 40"),
                 "checked": float(store.setting("models_checked", "0")), "hours": float(store.setting("model_hours", "6")),
                 "backup": backup.stat().st_mtime if backup.is_file() else 0}
+
+    def file_action(self, file: str, action: str, data: dict) -> dict:
+        files = self.files
+        if action == "rename":
+            files.rename(file, data.get("name"))
+        elif action == "delete":
+            files.delete(file)
+        elif action == "retry":
+            files.retry(file)
+        elif action == "read-picture":
+            files.read_picture(file, self.make_llm())
+        elif action == "clean-table":
+            return outputs.export_table(files, file, data.get("table"), data.get("format"))
+        else:
+            raise ValueError("Unknown action.")
+        return {"ok": True}
+
+    def by_meaning(self, on) -> dict:
+        if type(on) is not bool:
+            raise ValueError("Choose on or off.")
+        if on and not (self.files.key or self.files.embed_with):
+            raise ValueError("Search by meaning needs a Gemini key.")
+        self.files.run("insert or replace into settings values('meaning', ?)", "on" if on else "")
+        if on:
+            self.files.pool.submit(self.files.embed_missing)
+        else:
+            self.files.run("update chunks set vector=null")
+        return {"ok": True}
 
     def admin(self, action: str, data: dict) -> dict:
         store, agent = self.store, data.get("agent")
@@ -383,7 +419,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
 
         def reply(self, body, code=200, kind="application/json", csp=CSP):
             body = body if isinstance(body, str) else json.dumps(body)
-            raw = body.encode("utf-8")
+            raw = body.encode("utf-8", "replace")
             self.send_response(code)
             for name, value in (("Content-Type", f"{kind}; charset=utf-8"), ("Content-Length", str(len(raw))),
                                 ("Content-Security-Policy", csp), ("X-Content-Type-Options", "nosniff"),
@@ -418,6 +454,26 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
             finally:
                 app.listeners.release()
 
+        def download(self, data: bytes, name: str, kind: str):
+            self.send_response(200)
+            for key, value in (("Content-Type", kind), ("Content-Length", str(len(data))), ("X-Content-Type-Options", "nosniff"), ("Cache-Control", "no-store"),
+                               ("Content-Security-Policy", "sandbox"), ("Content-Disposition", f"attachment; filename*=UTF-8''{quote(name)}")):
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def upload(self):
+            """One file as raw bytes. The special header cannot be sent by another website without permission."""
+            self.close_connection = True   # an unread rest must not be taken for the next request
+            try:
+                size, name = int(self.headers.get("Content-Length", "")), unquote(self.headers["X-File-Name"])
+                if size > MAX_FILE:
+                    return self.reply({"error": f"This file is too large. The limit is {MAX_FILE // 1_000_000} MB."}, 413)
+                self.connection.settimeout(60)
+                return self.reply(app.files.receive(self.rfile, size, name), 202)
+            except (ValueError, OSError) as exc:
+                return self.reply({"error": str(exc) if isinstance(exc, ValueError) else "The upload stopped before the end. Please add the file again."}, 400)
+
         def is_local(self) -> bool:
             """Refuse other websites that try to reach the app through the browser."""
             here = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
@@ -432,6 +488,21 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
             if self.path == "/system":
                 style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
                 return self.reply(SYSTEM_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
+            if self.path == "/files":
+                style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
+                return self.reply(FILES_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
+            if self.path.startswith("/api/"):
+                try:
+                    if self.path == "/api/files":
+                        return self.reply(app.files.overview() | {"ready": app.ready()})
+                    if m := re.fullmatch(r"/api/files/(\w+)(?:\?from=(\d{1,7}))?", self.path):
+                        return self.reply(app.files.detail(m[1], int(m[2] or 1)))
+                    if m := re.fullmatch(r"/api/answers/(\w+)", self.path):
+                        return self.reply(app.files.saved(m[1]))
+                    if m := re.fullmatch(r"/api/exports/(\w+)", self.path):
+                        return self.download(*outputs.fetch(app.files, m[1]))
+                except ValueError as exc:
+                    return self.reply({"error": str(exc)}, 404)
             if self.path == "/events":
                 return self.stream()
             if self.path == "/health":
@@ -454,7 +525,19 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply({"reports": app.saved()})
             return self.reply({"error": "Not found."}, 404)
 
+        def do_DELETE(self):
+            m = re.fullmatch(r"/api/files/(\w+)", self.path)
+            if not self.is_local() or not m:
+                return self.reply({"error": "Not allowed."}, 403)
+            try:
+                app.files.delete(m[1])
+            except (ValueError, OSError) as exc:
+                return self.reply({"error": str(exc) if isinstance(exc, ValueError) else "The file is in use. Try again in a moment."}, 400)
+            return self.reply({"ok": True})
+
         def do_POST(self):
+            if self.path == "/api/files/upload" and self.is_local() and self.headers.get("X-File-Name"):
+                return self.upload()
             if not self.is_local() or self.headers.get("Content-Type") != "application/json":
                 self.close_connection = True
                 return self.reply({"error": "Not allowed."}, 403)
@@ -475,6 +558,20 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         raise ValueError("Please type a web link.")
                     name, text = fetch(data["url"])
                     return self.reply({"name": name, "text": text})
+                elif self.path.startswith("/api/"):
+                    data = json.loads(body)
+                    if not isinstance(data, dict):
+                        raise ValueError("Unknown action.")
+                    if self.path == "/api/query":
+                        llm = app.make_llm()
+                        return self.reply(app.files.ask(data.get("question"), data.get("files"), data.get("mode", "ask"), Metered(llm, app.store, "files")))
+                    if self.path == "/api/exports":
+                        return self.reply(outputs.export_answer(app.files, str(data.get("answer")), data.get("format")))
+                    if self.path == "/api/meaning":
+                        return self.reply(app.by_meaning(data.get("on")))
+                    if m := re.fullmatch(r"/api/files/(\w+)/([\w-]+)", self.path):
+                        return self.reply(app.file_action(m[1], m[2], data))
+                    return self.reply({"error": "Not found."}, 404)
                 elif self.path.startswith("/system/"):
                     data = json.loads(body)
                     if not isinstance(data, dict):
@@ -512,6 +609,9 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                     return self.reply({"error": "Not found."}, 404)
             except (ValueError, LLMError) as exc:
                 return self.reply({"error": str(exc)}, 400)
+            except (OSError, sqlite3.Error) as exc:
+                print(f"Unexpected error: {exc!r}", file=sys.stderr)
+                return self.reply({"error": "Something went wrong. Details are in the black window."}, 500)
             if not started:
                 return self.reply({"error": "A report is already being made. Please wait."}, 409)
             return self.reply({"ok": True}, 202)
@@ -532,6 +632,7 @@ def serve(port: int, out: Path, open_browser: bool = True) -> None:
     url = f"http://127.0.0.1:{port}"
     print(f"The app is open at {url}\nKeep this window open. Press Ctrl+C to stop.", flush=True)
     app.store.backup()
+    app.files.recover()
     Broker(app.store).recover()
     improve.start_scheduler(app.store, app.make_llm)
     if open_browser:

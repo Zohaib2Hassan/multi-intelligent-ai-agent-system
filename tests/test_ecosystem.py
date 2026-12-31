@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 from intelliresearch import demo, improve
-from intelliresearch.agents import Metered, SEARCH_AGENTS, SPECIALISTS, add_specialist, record_report
+from intelliresearch.agents import FILE_AGENTS, Metered, SEARCH_AGENTS, SPECIALISTS, add_specialist, record_report
 from intelliresearch.app import App
 from intelliresearch.llm import LLMError
 from intelliresearch.store import Store
@@ -167,12 +167,12 @@ class ControlPage(test_app.LocalApp):
         self.assertEqual(self.call("GET", "/system/data", Host="evil.example")[0], 403)
         self.assertEqual(self.call("POST", "/system/forget", {"all": True}, Origin="https://evil.example")[0], 403)
         data = self.call("GET", "/system/data")[1]
-        self.assertEqual(len(data["agents"]), 10 + len(SPECIALISTS) + len(SEARCH_AGENTS))
+        self.assertEqual(len(data["agents"]), 10 + len(SPECIALISTS) + len(SEARCH_AGENTS) + len(FILE_AGENTS))
         self.assertEqual(sum(a["calls"] for a in data["agents"]), 0)
         self.assertEqual(self.call("POST", "/system/add", {"name": "Law", "focus": "contracts"})[0], 200)
         self.call("POST", "/research", {"question": demo.QUESTION, "files": test_app.FILES}); self.finish()
         data = self.call("GET", "/system/data")[1]
-        self.assertEqual((data["facts"], data["agents"][0]["calls"], len(data["agents"])), (3, 1, 30))
+        self.assertEqual((data["facts"], data["agents"][0]["calls"], len(data["agents"])), (3, 1, 32))
         self.call("POST", "/demo", {}); self.finish()   # scripted demo work is not counted
         self.assertEqual(self.call("GET", "/system/data")[1]["agents"][0]["calls"], 1)
         self.assertEqual(self.call("POST", "/system/forget", {"all": True})[0], 200)

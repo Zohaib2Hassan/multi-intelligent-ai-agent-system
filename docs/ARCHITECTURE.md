@@ -166,6 +166,8 @@ New models follow the same path. Old versions are kept. The test is one invented
 The same fact from the same document is updated, not copied. Facts that another source contradicts are marked. Reports are separate
 files. The database is backed up at each start, and copied before its structure changes.
 
+Uploaded files have their own database, `results/files/files.db`, without backups, so a deleted file does not stay in a copy. See [FILES.md](FILES.md).
+
 ## Security borders
 
 - The app listens on this computer only and checks the address and origin of every request, which stops other websites from using it.
@@ -197,7 +199,7 @@ undelivered messages.
 |---|---|
 | Accounts, roles, syncing between phone and laptop | Cloud hosting, HTTPS, login, PostgreSQL |
 | Running on several servers | The step above, then a shared queue instead of SQLite |
-| Search by meaning (vector database), knowledge graph | A search test that shows word matching is not enough |
+| Vector database, knowledge graph | More files than SQLite can search quickly. Optional search by meaning exists for [files](FILES.md) |
 | Automatic updates of code and packages, staged releases | A test server and a release pipeline |
 | Prometheus, Grafana, tracing | A server that must be watched. `/health` and the Control page cover one computer |
 | Standard A2A and MCP connections | An outside agent or tool to connect to |

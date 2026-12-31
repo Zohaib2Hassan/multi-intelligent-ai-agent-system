@@ -16,7 +16,7 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
 #numbers{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px}
 </style>
 <main>
-  <nav><a href="/">Ask</a><strong>Control page</strong></nav>
+  <nav><a href="/">Ask</a><a href="/files">Files</a><strong>Control page</strong></nav>
   <h1>Your agents</h1>
   <p class="lead">See what every agent did, what they shared, and which changes wait for you. All numbers are from real work on this computer.</p>
   <div id="numbers"></div>
@@ -54,6 +54,7 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
   </section>
 
   <section><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
+  <section><h2>Agents for your files</h2><div class="wrap"><table id="filers"></table></div></section>
   <section><h2>Specialist team</h2><div class="wrap"><table id="team"></table></div>
     <form id="add" class="row"><label for="name">Add an agent</label><input id="name" maxlength="40" placeholder="Law"><input id="focus" maxlength="200" aria-label="Field of work" placeholder="contracts and regulations"><button>Add agent</button></form>
   </section>
@@ -114,7 +115,7 @@ async function load() {
   $("numbers").replaceChildren(...[`${d.agents.length} agents, ${used.length} used so far`, `${sum("calls")} requests, ${sum("failed")} failed`,
     `${sum("tokens").toLocaleString()} tokens`, `${d.facts} shared facts`, `Last backup: ${when(d.backup)}`, d.health.ok ? "System healthy" : "System needs attention"].map(t => make("span", t)));
   $("task").textContent = d.task.text; $("task").className = d.task.state === "failed" ? "bad" : "";
-  table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team")); table("finders", d.agents.filter(a => a.group === "search"));
+  table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team")); table("filers", d.agents.filter(a => a.group === "files")); table("finders", d.agents.filter(a => a.group === "search"));
   $("google").value = d.google ? "on" : "";
   list("watches", d.watches, w => { const stop = button("Stop", () => act("unwatch", {id: w.id})); stop.className = "link"; return [make("strong", w.query), make("div", `In ${w.source}. Last look: ${when(w.last)} `, "mut small"), stop]; }, "You do not follow any topic.");
   list("searches", d.searches, s => [make("strong", s.question), make("div", JSON.parse(s.queries).map(q => `${q.query} (${q.source})`).join(", "), "small"), make("div", `${JSON.parse(s.sources).length} sources read, ${s.passed} facts passed, ${when(s.at)}`, "mut small")], "No searches yet.");
