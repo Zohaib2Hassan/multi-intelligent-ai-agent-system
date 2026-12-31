@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control page</title>
+<!--style-->
+<style>
+section{margin-top:52px}section>p{max-width:75ch;margin-top:6px}
+.wrap{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 18px 10px 0;border-top:1px solid var(--line)}th{border:0;font:600 15px/1.3 var(--head);white-space:nowrap}
+td.n,th.n{text-align:right}td:first-child{min-width:210px}
+.list{list-style:none;padding:0;margin:14px 0 0;max-width:90ch}.list li{padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.box{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;max-width:90ch;overflow-wrap:anywhere}
+select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;max-width:100%}
+.row label{margin:0}.list mark{font-family:var(--source);font-size:17px}#task{margin-top:18px;min-height:26px;font-weight:600}
+#numbers{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px}
+</style>
+<main>
+  <nav><a href="/">Ask</a><strong>Control page</strong></nav>
+  <h1>Your agents</h1>
+  <p class="lead">See what every agent did, what they shared, and which changes wait for you. All numbers are from real work on this computer.</p>
+  <div id="numbers"></div>
+  <p id="task" role="status"></p>
+  <p id="message" class="bad" role="alert"></p>
+
+  <section><h2>Changes</h2>
+    <p class="mut">Each change is tested on an invented case with known answers. One case is weak evidence, so you decide. The rules that check quotes and numbers cannot be changed here.</p>
+    <div id="proposals"></div>
+    <div class="row"><label for="improve">Improve</label><select id="improve" class="who"></select><button id="doimprove">Test a new instruction</button></div>
+    <div class="row"><label for="modelagent">Try for</label><select id="modelagent" class="who"></select><label for="model">the model</label><select id="model"></select><button id="domodel">Test this model</button></div>
+    <p class="mut small">A test makes about 12 AI requests, so wait a minute between tests on a free key. Some models cost money, so check the provider's price first.</p>
+    <div class="row"><button id="check">Check for new models</button><label for="hours">Check by itself</label>
+      <select id="hours"><option value="6">every 6 hours</option><option value="24">every day</option><option value="168">every week</option><option value="0">never</option></select><span id="checked" class="mut small"></span></div>
+  </section>
+
+  <section><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
+  <section><h2>Specialist team</h2><div class="wrap"><table id="team"></table></div>
+    <form id="add" class="row"><label for="name">Add an agent</label><input id="name" maxlength="40" placeholder="Law"><input id="focus" maxlength="200" aria-label="Field of work" placeholder="contracts and regulations"><button>Add agent</button></form>
+  </section>
+  <section><h2>Messages between agents</h2><ul id="messages" class="list"></ul></section>
+  <section><h2>Shared knowledge</h2><p class="mut">Facts from your reports that passed every check. The team can use them. They match their document, but the document can be wrong.</p>
+    <ul id="knowledge" class="list"></ul><div class="row"><button id="clear">Clear all shared knowledge</button></div></section>
+  <section><h2>Versions</h2><ul id="versions" class="list"></ul></section>
+  <section><h2>Activity</h2><ul id="events" class="list"></ul></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const when = t => t ? new Date(t * 1000).toLocaleString([], {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "never";
+let names = {}, timer;
+
+async function act(action, body = {}) {
+  $("message").textContent = "";
+  try {
+    const reply = await fetch(`/system/${action}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const data = await reply.json();
+    if (!reply.ok) throw new Error(data.error);
+    return true;
+  } catch (error) { $("message").textContent = error instanceof TypeError ? "The app is not running. Start it again." : error.message; return false; }
+  finally { load(); }
+}
+function button(text, go, busy) { const b = make("button", text); b.disabled = busy; b.onclick = go; return b; }
+function options(select, items) {
+  const old = select.value;
+  select.replaceChildren(...items.map(([value, text]) => { const o = make("option", text); o.value = value; return o; }));
+  if (items.some(([v]) => v === old)) select.value = old;
+}
+function list(id, items, draw, empty) {
+  $(id).replaceChildren(...(items.length ? items.map(i => { const li = document.createElement("li"); li.append(...draw(i)); return li; }) : [make("li", empty, "mut")]));
+}
+function table(id, agents) {
+  const head = document.createElement("tr");
+  [["Agent"], ["State"], ["Version"], ["Model"], ["Requests", "n"], ["Failed", "n"], ["Seconds", "n"], ["Tokens", "n"], ["Last used"]].forEach(([t, c]) => head.append(make("th", t, c)));
+  $(id).replaceChildren(head, ...agents.map(a => {
+    const tr = document.createElement("tr"), first = make("td", a.name);
+    first.append(make("div", a.job, "mut small"), make("div", a.access, "mut small"));
+    const state = a.waiting ? "Change waiting" : !a.ai ? "Fixed rules" : a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Not used yet";
+    tr.append(first, make("td", state, state === "Fails often" ? "bad" : ""), make("td", a.ai ? a.version : "", ""), make("td", a.model, "small"),
+      make("td", a.ai ? a.calls : "", "n"), make("td", a.ai ? a.failed : "", "n"), make("td", a.calls ? a.seconds.toFixed(1) : "", "n"),
+      make("td", a.calls ? a.tokens.toLocaleString() : "", "n"), make("td", a.last ? when(a.last) : "", "small"));
+    return tr;
+  }));
+}
+const STATE = {waiting: "Waiting for you", approved: "Approved", declined: "Declined", failed: "Not good enough", outdated: "Out of date"};
+
+async function load() {
+  clearTimeout(timer);
+  let d;
+  try { d = await (await fetch("/system/data")).json(); }
+  catch { $("message").textContent = "The app is not running. Start it again."; return; }
+  names = Object.fromEntries(d.agents.map(a => [a.id, a.name])); names.user = "You";
+  const used = d.agents.filter(a => a.calls), sum = k => used.reduce((n, a) => n + a[k], 0);
+  $("numbers").replaceChildren(...[`${d.agents.length} agents, ${used.length} used so far`, `${sum("calls")} AI requests, ${sum("failed")} failed`,
+    `${sum("tokens").toLocaleString()} tokens`, `${d.facts} shared facts`, `Last backup: ${when(d.backup)}`].map(t => make("span", t)));
+  $("task").textContent = d.task.text; $("task").className = d.task.state === "failed" ? "bad" : "";
+  table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team"));
+  const who = d.agents.filter(a => a.improvable).map(a => [a.id, a.name]);
+  options($("improve"), who); options($("modelagent"), who);
+  options($("model"), d.models.map(m => [m.id, m.id + (m.fresh ? " (new)" : "") + (m.id === d.default ? " (in use)" : "")]));
+  $("hours").value = String(d.hours); $("checked").textContent = `Last check: ${when(d.checked)}`;
+  const off = d.busy || !d.default;
+  ["doimprove", "check"].forEach(i => $(i).disabled = off); $("domodel").disabled = off || !d.models.length;
+  $("proposals").replaceChildren(...d.proposals.map(p => {
+    const box = make("div", "", "box"), title = make("strong", `${names[p.agent]}: ${p.kind === "model" ? "new model" : "new instruction"}`);
+    box.append(title, make("p", p.value), make("p", `Score ${p.old_score} before, ${p.new_score} after, out of ${p.best}. ${p.detail}`, "mut small"), make("p", STATE[p.state], "small"));
+    if (p.state === "waiting") { const row = make("div", "", "row"); row.append(button("Approve", () => act("approve", {id: p.id}), d.busy), button("Decline", () => act("decline", {id: p.id}), d.busy)); box.append(row); }
+    return box;
+  }));
+  list("messages", d.messages, m => [make("strong", `${names[m.sender] || m.sender} to ${names[m.receiver] || m.receiver}`), make("div", m.text), make("div", `${m.kind}, ${when(m.at)}`, "mut small")], "No messages yet. Make a report or ask the team.");
+  list("knowledge", d.knowledge, k => { const remove = button("Remove", () => act("forget", {id: k.id}), d.busy); remove.className = "link";
+    return [make("div", k.claim), make("mark", k.quote), make("div", `${k.document}${k.disputed ? ", another source disagrees" : ""}, ${when(k.last_seen)} `, "mut small"), remove]; }, "Nothing yet. Facts appear here after your first report.");
+  $("clear").disabled = !d.facts || d.busy;
+  list("versions", d.versions, v => { const parts = [make("strong", `${names[v.agent]} version ${v.version}${v.active ? " (in use)" : ""}`), make("div", v.note), make("div", when(v.at), "mut small")];
+    if (v.active) parts.push(button("Go back one version", () => act("roll-back", {agent: v.agent}), d.busy)); return parts; }, "Every agent uses its first version.");
+  list("events", d.events, e => [make("div", e.text), make("div", when(e.at), "mut small")], "Nothing yet.");
+  timer = setTimeout(load, d.busy ? 2000 : 15000);
+}
+$("doimprove").onclick = () => act("improve", {agent: $("improve").value});
+$("domodel").onclick = () => act("test-model", {agent: $("modelagent").value, model: $("model").value});
+$("check").onclick = () => act("check-models");
+$("hours").onchange = () => act("schedule", {hours: Number($("hours").value)});
+$("clear").onclick = () => { if (confirm("Remove all shared facts? Your saved reports stay.")) act("forget", {all: true}); };
+$("add").onsubmit = async e => { e.preventDefault(); if (await act("add", {name: $("name").value, focus: $("focus").value})) e.target.reset(); };
+load();
+</script>
+</html>

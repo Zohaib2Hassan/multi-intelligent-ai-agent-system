@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
 main{max-width:1160px;margin:auto;padding:40px 28px 72px}
 h1,h2,legend,.name{font-family:var(--head);font-weight:600;line-height:1.15}
 h1{font-size:clamp(30px,4.2vw,46px);margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}h2{font-size:24px;margin:0}
+nav{display:flex;gap:22px;margin-bottom:26px}nav strong{border-bottom:3px solid var(--ink)}
 p{margin:0}.lead{max-width:62ch;font-size:18px;color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:14px}.bad{color:var(--bad)}
 #nokey{margin-top:16px}#message{margin-top:18px;font-weight:600}#message:empty{display:none}
@@ -78,9 +79,10 @@ mark{color:var(--markfg);background:linear-gradient(var(--mark),var(--mark)) no-
 #steps li.now{color:var(--fg);font-weight:600}#steps li.now::before{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 25%,transparent)}
 #steps li.did{color:var(--fg)}#steps li.did::before,#steps li.did::after{background:var(--ink);border-color:var(--ink)}
 
-#quickbox,#result,#saved{margin-top:52px}
-#quickbox .bad{margin-top:8px;max-width:75ch}
-.answer{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}#quicktext,#reply{max-width:80ch}
+#quickbox,#teambox,#result,#saved{margin-top:52px}
+#teamwork{max-width:80ch}#teamwork h3{font:600 17px/1.3 var(--head);margin:24px 0 6px}#teamwork p{padding:10px 0;border-top:1px solid var(--line)}#teamwork blockquote{margin:6px 0 0;font:17px/1.5 var(--source)}
+#teambox .bad,#quickbox .bad{margin-top:8px;max-width:75ch}
+.answer{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}#quicktext,#teamtext,#reply{max-width:80ch}
 .answer button{margin-left:4px;font-size:14px}
 #numbers{margin:8px 0;overflow-wrap:anywhere;max-width:90ch}
 iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
@@ -92,6 +94,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
 @media(max-width:480px){.lead{font-size:17px}.source{font-size:19px}#sample,#working{padding:20px 18px}button.main{width:100%}}
 </style>
 <main>
+  <nav><strong>Ask</strong><a href="/system">Control page</a></nav>
   <h1>Multi-Intelligent AI Agent System</h1>
   <p class="lead">Ask a question about your documents. You get an answer with proof for every sentence, and a list of what was rejected.</p>
   <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
@@ -121,6 +124,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
       <div class="row">
         <button class="main" id="go">Make my report</button>
         <button type="button" id="quick">Quick answer from AI</button>
+        <button type="button" id="team">Ask the specialist team</button>
       </div>
       <p id="message" class="bad" role="alert"></p>
     </form>
@@ -162,6 +166,13 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
     <div class="row"><button type="button" id="detail">More detail</button></div>
   </section>
 
+  <section id="teambox" hidden>
+    <h2 id="teamtitle" tabindex="-1">Team answer</h2>
+    <p class="bad small">Not checked by code. The specialists reviewed each other, but they are AI and can all be wrong together. Checked facts they used are listed with their proof.</p>
+    <div id="teamtext" class="answer"></div>
+    <div id="teamwork"></div>
+  </section>
+
   <section id="result" hidden>
     <h2 id="title" tabindex="-1">Your report</h2>
     <p id="numbers"></p>
@@ -186,7 +197,7 @@ const STEPS = [...document.querySelectorAll("#steps li")];
 let ready = false, busy = false, began = 0, current = "", asked = "";
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = $("detail").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = $("detail").disabled = $("team").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
 function working(on) { $("working").hidden = !on; $("sample").hidden = on; }
 function say(text) { $("message").textContent = text || ""; }
 
@@ -296,7 +307,7 @@ $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); add([...e.dataTransfer.files]); };
 
 function show(id, title, numbers) {
-  current = id; $("reply").hidden = true; $("more").value = ""; $("quickbox").hidden = true;
+  current = id; $("reply").hidden = true; $("more").value = ""; $("quickbox").hidden = $("teambox").hidden = true;
   $("title").textContent = title; $("numbers").textContent = numbers;
   $("open").href = $("frame").src = `/report/${id}`;
   $("result").hidden = false;
@@ -304,7 +315,7 @@ function show(id, title, numbers) {
 }
 
 async function start(path, body) {
-  say(); $("result").hidden = $("quickbox").hidden = true; busy = true; buttons();
+  say(); $("result").hidden = $("quickbox").hidden = $("teambox").hidden = true; busy = true; buttons();
   try {
     await post(path, body);
     began = Date.now();
@@ -346,11 +357,30 @@ $("quick").onclick = async () => {
   try {
     asked = $("question").value;
     $("quicktext").textContent = (await post("/quick", {question: asked})).answer; $("detail").hidden = false;
-    $("result").hidden = true; $("quickbox").hidden = false; $("quicktitle").focus();
+    $("result").hidden = $("teambox").hidden = true; $("quickbox").hidden = false; $("quicktitle").focus();
   } catch (error) { explain(error); }
   busy = false; buttons(); $("quick").textContent = "Quick answer from AI";
 };
 
+$("team").onclick = async () => {
+  if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
+  say(); busy = true; buttons(); $("teambox").hidden = true; $("team").textContent = "The team is working";
+  try {
+    const t = await post("/team", {question: $("question").value});
+    $("teamtext").textContent = t.answer;
+    const add = (parent, tag, text) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+    const box = $("teamwork"); box.replaceChildren();
+    if (t.open.length) { add(box, "h3", "Still open"); t.open.forEach(o => add(box, "p", o)); }
+    if (t.facts.length) { add(box, "h3", "Checked facts used"); t.facts.forEach(f => { const p = add(box, "p", f.claim), q = add(p, "blockquote", ""); add(q, "mark", f.quote); add(p, "div", f.document).className = "mut small"; }); }
+    add(box, "h3", "Who did what"); t.team.forEach(m => add(box, "p", `${m.name}: ${m.task}`));
+    if (t.missing.length) add(box, "p", `Could not answer: ${t.missing.join(", ")}.`);
+    if (t.team.length > 1) add(box, "h3", "Objections");
+    if (t.team.length > 1 && !t.objections.length) add(box, "p", "None. The specialists found no mistakes in each other's answers.");
+    t.objections.forEach(o => add(box, "p", `${o.from} about ${o.about}: ${o.problem}`));
+    $("result").hidden = $("quickbox").hidden = true; $("teambox").hidden = false; $("teamtitle").focus();
+  } catch (error) { explain(error); }
+  busy = false; buttons(); $("team").textContent = "Ask the specialist team";
+};
 $("detail").onclick = async () => {
   say(); busy = true; buttons(); $("detail").textContent = "Thinking";
   try { $("quicktext").textContent = (await post("/quick", {question: asked, detailed: true})).answer; $("detail").hidden = true; }

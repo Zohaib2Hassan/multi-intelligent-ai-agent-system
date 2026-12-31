@@ -58,6 +58,26 @@ The role is given only to the Planner and the Writer. The Readers, the Skeptic a
 role cannot get a rejected claim into the report. The roles have been tried by hand, not benchmarked. On the command line, add
 `--for analyst`, `marketer`, `pm`, `creator` or `researcher` to the `research` command.
 
+## Agents that work together and improve under control
+
+The **Control page** in the app shows 21 agents: nine that make reports and answers, and twelve specialists. You can add your own.
+
+- **Ask the specialist team:** a Coordinator picks up to three specialists, gives each a part, lets them object to each other's
+  answers, and joins the result. The answer is marked "Not checked by code".
+- **Shared knowledge:** claims that pass every check are saved with their quote, source and date. The team can use them.
+- **Messages and numbers:** each hand-over, request, failure, time and token count is recorded in `results/system.db` on your computer.
+- **Improvement:** for the five AI agents that make reports, the app can write one extra instruction and test it on an invented case
+  with known answers. Only a better score reaches you, and only you can approve it. You can go back one version. An update that
+  fails three times in a row is undone automatically.
+- **New models:** while the app is open, it reads the provider's official model list every six hours. It never switches by itself:
+  you test a model for one agent, then decide.
+
+This does not train a model or change its weights. The rules that check quotes and numbers are fixed code that no agent can change.
+One small test case is weak evidence, and AI replies vary, so a better score can be luck.
+
+**Not built:** user accounts and roles, syncing between devices, cloud hosting, several AI providers at once, automatic code or
+package updates, and vector or graph databases. The app is for one person on one computer.
+
 ## Try it from the command line (no API key, nothing to install)
 
 Needs Python 3.12 or newer. In PowerShell, from this folder:

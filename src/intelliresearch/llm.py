@@ -87,6 +87,7 @@ class ChatLLM:
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model, self.api_key, self.timeout = model, api_key, timeout
         self.tokens = 0
+        self.local = threading.local()   # tokens used by the current thread's request
         self._lock = threading.Lock()
 
     @classmethod
@@ -99,6 +100,16 @@ class ChatLLM:
         if not key:
             raise LLMError("No model is configured. Set GEMINI_API_KEY, or IR_BASE_URL and IR_MODEL.")
         return cls(GEMINI_URL, model, key)
+
+    def list_models(self) -> list[str]:
+        """Names of the models the provider offers now."""
+        headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        request = urllib.request.Request(self.url.removesuffix("/chat/completions") + "/models", headers=headers)
+        try:
+            with _OPENER.open(request, timeout=20) as response:
+                return sorted({m["id"].removeprefix("models/") for m in json.load(response)["data"]})
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise LLMError(f"The provider's model list could not be read: {exc}") from exc
 
     def ask(self, role: str, prompt: str) -> dict:
         try:
@@ -122,12 +133,15 @@ class ChatLLM:
                 with _OPENER.open(request, timeout=self.timeout) as response:
                     data = json.load(response)
                 with self._lock:
-                    self.tokens += (data.get("usage") or {}).get("total_tokens", 0)
+                    self.tokens += (used := (data.get("usage") or {}).get("total_tokens", 0))
+                self.local.tokens = getattr(self.local, "tokens", 0) + used
                 return data["choices"][0]["message"]["content"] or ""
             except urllib.error.HTTPError as exc:
                 if exc.code == 429 and attempt == 4:
                     raise LLMError("The AI provider says you have reached its limit (HTTP 429). Wait a minute and try again. If it "
                                    "keeps happening, your daily limit may be used up.") from exc
+                if exc.code >= 500 and attempt == 4:
+                    raise LLMError(f"The AI provider is busy or has a problem (HTTP {exc.code}). Please try again in a few minutes.") from exc
                 if exc.code not in RETRY_CODES or attempt == 4:
                     raise LLMError(f"Model request failed: HTTP {exc.code} {exc.read(300)!r}") from exc
                 problem = f"HTTP {exc.code}"

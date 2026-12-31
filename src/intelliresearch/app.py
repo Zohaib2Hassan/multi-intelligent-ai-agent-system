@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import re
+import sqlite3
 import sys
 import threading
 import time
@@ -12,15 +13,19 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import demo
+from . import demo, improve
+from .agents import IMPROVABLE, REPORT_AGENTS, Metered, add_specialist, record_report, specialists
 from .board import Board
 from .llm import ChatLLM, LLMError
 from .report import CSS, render
 from .roles import ROLES, check_role
 from .sources import fetch, html_text, look_up, pdf_text
+from .store import Store
 from .swarm import quick_answer, research, write
+from .team import ask_team
 
 PAGE = Path(__file__).with_name("app.html")
+SYSTEM_PAGE = Path(__file__).with_name("system.html")
 EXAMPLE = Path(__file__).parents[2] / "examples/python-upgrade/report.html"
 TYPES = {".txt", ".md", ".html", ".htm", ".pdf"}
 MAX_BODY, MAX_FILES, MAX_QUESTION = 20_000_000, 20, 1000
@@ -88,6 +93,8 @@ class App:
         self.out, self.make_llm = out, make_llm
         self.lock = threading.Lock()
         self.job: dict = {"state": "idle"}
+        self.task: dict = {"state": "idle", "text": ""}   # a test of a change, or a model check
+        self.store = Store(out / "system.db")
         self.reports: dict[str, str] = {}
         if EXAMPLE.is_file():
             self.reports["example"] = EXAMPLE.read_text(encoding="utf-8")
@@ -122,7 +129,7 @@ class App:
         file = folder / "blackboard.json"
         if not re.fullmatch(r"[\w-]+", name) or not file.is_file():
             raise ValueError("That report was not found.")
-        result = write(Board.load_checked(file, question), self.quick_llm(), role=role)
+        result = write(Board.load_checked(file, question), Metered(self.quick_llm(), self.store, "follow-up"), role=role)
         return {"sentences": [s for section in result.sections for s in section["sentences"]],
                 "removed": len(result.dropped)}
 
@@ -143,12 +150,18 @@ class App:
 
     def _run(self, question, documents, llm, notice, role) -> None:
         try:
-            result = research(question, documents, llm, on_step=lambda s: self.job.update(step=s), role=role)
             name = time.strftime("app-%Y%m%d-%H%M%S")
+            real = not notice   # the demo's scripted replies must not count as real work
+            result = research(question, documents, Metered(llm, self.store, name) if real else llm, on_step=lambda s: self.job.update(step=s), role=role)
             html = render(result, notice)
             folder = self.out / name
             result.board.save(folder / "blackboard.json")
             (folder / "report.html").write_text(html, encoding="utf-8")
+            if real:
+                try:
+                    record_report(self.store, name, result)
+                except sqlite3.Error as exc:   # the report itself is safe
+                    print(f"The agents' record could not be saved: {exc}", file=sys.stderr)
             board = result.board
             self.job = {"state": "done", "report": name, "passed": len(board.admitted()),
                         "rejected": len(board.rejected()),
@@ -159,6 +172,104 @@ class App:
         except Exception as exc:   # the page must never wait forever
             print(f"Unexpected error: {exc!r}", file=sys.stderr)
             self.job = {"state": "failed", "error": "Something went wrong. Details are in the black window."}
+
+    def work(self, text: str, job) -> None:
+        """Run one slow admin task in the background. job returns {"text": ...}."""
+        with self.lock:
+            if self.task["state"] == "running" or self.job["state"] == "running":
+                raise ValueError("The agents are busy. Please wait until they finish.")
+            self.task = {"state": "running", "text": text}
+
+        def run():
+            try:
+                self.task = {"state": "done", "text": job()["text"]}
+            except (LLMError, ValueError, OSError) as exc:
+                self.task = {"state": "failed", "text": str(exc)}
+            except Exception as exc:
+                print(f"Unexpected error: {exc!r}", file=sys.stderr)
+                self.task = {"state": "failed", "text": "Something went wrong. Details are in the black window."}
+        threading.Thread(target=run, daemon=True).start()
+
+    def system(self) -> dict:
+        """Everything the control page shows. All numbers come from recorded calls."""
+        store, people = self.store, specialists(self.store)
+        used = {r["agent"]: r for r in store.rows(
+            "select agent, count(*) calls, sum(error<>'') failed, avg(seconds) seconds, sum(tokens) tokens, max(at) last "
+            "from calls group by agent")}
+        try:
+            default = str(getattr(self.make_llm(), "model", ""))
+        except LLMError:
+            default = ""
+        waiting = {r["agent"] for r in store.rows("select agent from proposals where state='waiting'")}
+        agents = []
+        for i, (name, job, tools, ai) in REPORT_AGENTS.items():
+            agents.append({"id": i, "name": name, "job": job, "tools": tools, "ai": ai, "group": "report"})
+        for i, (name, focus) in people.items():
+            agents.append({"id": i, "name": name, "job": f"Specialist in {focus}", "tools": "shared knowledge", "ai": True,
+                           "group": "team"})
+        for a in agents:
+            now, u = store.active(a["id"]), used.get(a["id"], {})
+            a |= {"version": now["version"], "extra": now["extra"], "model": (now["model"] or default) if a["ai"] else "",
+                  "calls": u.get("calls", 0), "failed": u.get("failed", 0), "seconds": u.get("seconds") or 0,
+                  "tokens": u.get("tokens") or 0, "last": u.get("last"), "improvable": a["id"] in IMPROVABLE,
+                  "waiting": a["id"] in waiting,
+                  "access": "Can read " + a["tools"] if a["tools"] != "none" else "Reads the question only"}
+        backup = store.path.with_name("system-backup.db")
+        return {"agents": agents, "task": self.task, "default": default,
+                "busy": self.job["state"] == "running" or self.task["state"] == "running",
+                "messages": store.rows("select * from messages order by id desc limit 60"),
+                "knowledge": store.rows("select id, claim, quote, document, disputed, last_seen from knowledge "
+                                        "order by last_seen desc limit 40"),
+                "facts": store.rows("select count(*) n from knowledge")[0]["n"],
+                "proposals": store.rows("select * from proposals order by id desc limit 20"),
+                "versions": store.rows("select * from versions order by id desc limit 20"),
+                "models": store.rows("select * from models order by fresh desc, id"),
+                "events": store.rows("select * from events order by id desc limit 40"),
+                "checked": float(store.setting("models_checked", "0")), "hours": float(store.setting("model_hours", "6")),
+                "backup": backup.stat().st_mtime if backup.is_file() else 0}
+
+    def admin(self, action: str, data: dict) -> dict:
+        store, agent = self.store, data.get("agent")
+        if action == "add":
+            add_specialist(store, data.get("name"), data.get("focus"))
+        elif action == "improve":
+            llm = self.make_llm()
+            self.work("Testing the agent and one new instruction. This takes about a minute.",
+                      lambda: improve.improve(agent, llm, store))
+        elif action == "test-model":
+            llm = self.make_llm()
+            self.work("Testing the model on the fixed case. This takes about a minute.",
+                      lambda: improve.test_model(agent, data.get("model"), llm, store))
+        elif action == "check-models":
+            llm = self.make_llm()
+
+            def check():
+                new = improve.check_models(llm, store)
+                return {"text": f"New models: {', '.join(new)}." if new else "The list is up to date."}
+            self.work("Reading the provider's model list.", check)
+        elif action in ("approve", "decline"):
+            if type(data.get("id")) is not int:
+                raise ValueError("That change was not found.")
+            improve.decide(store, data["id"], action == "approve")
+        elif action == "roll-back":
+            if agent not in REPORT_AGENTS and agent not in specialists(store):
+                raise ValueError("That agent was not found.")
+            store.event(f"{improve.name_of(store, agent)}: you went back to version {store.roll_back(agent)}.")
+        elif action == "schedule":
+            if data.get("hours") not in (0, 6, 24, 168):
+                raise ValueError("Choose one of the listed times.")
+            store.set("model_hours", str(data["hours"]))
+        elif action == "forget":
+            if type(data.get("id")) is int:
+                store.run("delete from knowledge where id=?", data["id"])
+            elif data.get("all") is True:
+                store.run("delete from knowledge")
+                store.event("You cleared the shared knowledge.")
+            else:
+                raise ValueError("Choose what to remove.")
+        else:
+            raise ValueError("Unknown action.")
+        return {"ok": True}
 
 
 def make_server(app: App, port: int) -> ThreadingHTTPServer:
@@ -188,6 +299,11 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply({"error": "Not allowed."}, 403)
             if self.path == "/":
                 return self.reply(PAGE.read_text(encoding="utf-8"), kind="text/html", csp=PAGE_CSP)
+            if self.path == "/system":
+                style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
+                return self.reply(SYSTEM_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
+            if self.path == "/system/data":
+                return self.reply(app.system())
             if self.path == "/status":
                 return self.reply({**app.job, "ready": app.ready(), "example": "example" in app.reports})
             if self.path == "/roles":
@@ -222,6 +338,16 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         raise ValueError("Please type a web link.")
                     name, text = fetch(data["url"])
                     return self.reply({"name": name, "text": text})
+                elif self.path.startswith("/system/"):
+                    data = json.loads(body)
+                    if not isinstance(data, dict):
+                        raise ValueError("Unknown action.")
+                    return self.reply(app.admin(self.path.removeprefix("/system/"), data))
+                elif self.path == "/team":
+                    llm = app.quick_llm()
+                    llm.timeout = 30
+                    run = time.strftime("team-%Y%m%d-%H%M%S")
+                    return self.reply(ask_team(read_question(json.loads(body)), Metered(llm, app.store, run), app.store, run))
                 elif self.path == "/topic":
                     data = json.loads(body)
                     if not isinstance(data, dict) or not isinstance(data.get("topic"), str):
@@ -233,7 +359,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                     question, detailed = read_question(data), data.get("detailed") is True
                     llm = app.quick_llm()
                     llm.timeout = 30 if detailed else llm.timeout
-                    return self.reply({"answer": quick_answer(question, llm, detailed)})
+                    return self.reply({"answer": quick_answer(question, Metered(llm, app.store, "quick"), detailed)})
                 elif self.path == "/followup":
                     data = json.loads(body)
                     question = read_question(data)
@@ -259,11 +385,14 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
 def serve(port: int, out: Path, open_browser: bool = True) -> None:
     load_key()
     try:
-        server = make_server(App(out), port)
+        app = App(out)
+        server = make_server(app, port)
     except OSError as exc:
         raise OSError(f"Port {port} is busy. The app may already be open. Otherwise add: --port {port + 1}") from exc
     url = f"http://127.0.0.1:{port}"
     print(f"The app is open at {url}\nKeep this window open. Press Ctrl+C to stop.", flush=True)
+    app.store.backup()
+    improve.start_scheduler(app.store, app.make_llm)
     if open_browser:
         webbrowser.open(url)
     try:
