@@ -19,7 +19,17 @@ REPORT_AGENTS = {
     "writer": ("Writer", "Writes the report from claims that passed", "checked claims", True),
     "gate": ("Final check", "Removes sentences without proof, with fixed rules", "checked claims", False),
     "quick": ("Quick answer", "Answers from the AI's own knowledge", "none", True),
+    "router": ("Search planner", "Decides whether a question needs a search, and where", "none", True),
     "coordinator": ("Coordinator", "Chooses specialists and joins their answers", "shared knowledge", True),
+}
+SEARCH_AGENTS = {
+    "find-news": ("News search", "Finds announcements and news, then opens the original pages", "Hacker News links"),
+    "find-releases": ("Release search", "Finds software versions and support dates", "endoflife.date"),
+    "find-papers": ("Paper search", "Finds scientific papers", "arXiv and Europe PMC"),
+    "find-code": ("Code search", "Finds software projects and their instructions", "GitHub"),
+    "find-wikipedia": ("Background search", "Finds background information", "Wikipedia"),
+    "find-web": ("Web search", "Searches all websites", "Tavily"),
+    "google": ("Google Search", "Shows Gemini's own answer with Google Search next to the checked answer", "Google Search"),
 }
 IMPROVABLE = ("planner", "reader", "repairer", "skeptic", "writer")   # the ones the fixed test can score
 
@@ -71,6 +81,8 @@ def set_paused(store: Store, agent, pause: bool) -> None:
 
 
 def name_of(store: Store, agent: str) -> str:
+    if agent in SEARCH_AGENTS:
+        return SEARCH_AGENTS[agent][0]
     return REPORT_AGENTS[agent][0] if agent in REPORT_AGENTS else specialists(store).get(agent, (agent,))[0]
 
 
@@ -147,8 +159,8 @@ class Metered:
             self.store.event(f"{name_of(self.store, agent)}: version {version} failed three times in a row, so version {back} is back.", "AGENT_UPDATED")
 
 
-def record_report(store: Store, run: str, result) -> None:
-    """Save what the agents passed to each other in one report, and share what passed."""
+def record_report(store: Store, run: str, result, about: dict[str, dict] | None = None) -> None:
+    """Save what the agents passed to each other in one report, and share what passed. about: link, date and expiry of each web document."""
     board = result.board
     claims = [e for e in board.entries if e.type == "observation"]
     first, second = [e for e in claims if not e.repairs], [e for e in claims if e.repairs]
@@ -174,7 +186,7 @@ def record_report(store: Store, run: str, result) -> None:
     for d in result.dropped:
         store.problem(run, "writer", d["reason"])
     for e in admitted:
-        store.learn(e.content, e.evidence, e.document, run, bool(e.contradicts))
+        store.learn(e.content, e.evidence, e.document, run, bool(e.contradicts), **(about or {}).get(e.document, {}))
     store.event(f"Report finished: {len(admitted)} claims passed and were shared, {len(rejected)} rejected.", "TASK_COMPLETED")
     if admitted:
         store.event(f"{len(admitted)} checked facts are in the shared knowledge.", "KNOWLEDGE_UPDATED")

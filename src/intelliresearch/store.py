@@ -39,6 +39,12 @@ create index message_run on messages(run);
 create index call_agent on calls(agent, version);
 alter table events add column type text default 'INFO';
 create table paused(agent text primary key);
+""", """
+alter table knowledge add column url text default '';
+alter table knowledge add column published text default '';
+alter table knowledge add column expires real default 0;
+create table searches(id integer primary key, run text, question text, kind text, queries text, sources text, passed int, at real);
+create table watches(id integer primary key, source text, query text, hours int, last real default 0, seen text);
 """]
 
 
@@ -161,17 +167,20 @@ class Store:
         return before or 1
 
     # Shared knowledge: only claims that passed every check, with their quote and source.
-    def learn(self, claim: str, quote: str, document: str, run: str, disputed: bool) -> None:
+    def learn(self, claim: str, quote: str, document: str, run: str, disputed: bool, url: str = "",
+              published: str = "", expires: float = 0) -> None:
         now = time.time()
-        self.run("insert into knowledge(claim, quote, document, run, disputed, first_seen, last_seen) values(?,?,?,?,?,?,?) "
+        self.run("insert into knowledge(claim, quote, document, run, disputed, first_seen, last_seen, url, published, expires) "
+                 "values(?,?,?,?,?,?,?,?,?,?) "
                  "on conflict(claim, document) do update set last_seen=excluded.last_seen, quote=excluded.quote, "
-                 "disputed=excluded.disputed", claim, quote, document, run, int(disputed), now, now)
+                 "disputed=excluded.disputed, expires=excluded.expires", claim, quote, document, run, int(disputed), now, now,
+                 url, published, expires)
 
     def recall(self, question: str, limit: int = 8) -> list[dict]:
-        """Facts that share at least two longer words with the question, best match first."""
+        """Facts that share at least two longer words with the question, best match first. Old web facts are left out."""
         wanted = {t for t in tokens(question) if len(t) > 3}
         scored = [(len(wanted & set(tokens(f"{r['claim']} {r['document']}"))), r)
-                  for r in self.rows("select * from knowledge order by last_seen desc limit 5000")]
+                  for r in self.rows("select * from knowledge where expires=0 or expires>? order by last_seen desc limit 5000", time.time())]
         return [r for score, r in sorted(scored, key=lambda s: -s[0]) if score >= 2][:limit]
 
     def setting(self, name: str, default: str) -> str:

@@ -114,7 +114,7 @@ def _list(value) -> list:
 
 
 def plan(board: Board, llm: LLM, role: str = "") -> None:
-    reply = llm.ask("planner", PLANNER.format(question=for_reader(board.question, role), sources=list(board.documents)))
+    reply = llm.ask("planner", PLANNER.format(question=for_reader(board.question, role) + board.note, sources=list(board.documents)))
     questions = [q for q in _list(reply.get("questions")) if isinstance(q, str) and q.strip()][:5]
     for i, text in enumerate(questions or [board.question], 1):
         board.signals.append({"id": f"s{i}", "type": "question", "content": text, "status": "open"})
@@ -130,7 +130,7 @@ def read(board: Board, llm: LLM, workers: int) -> None:
         name, _, part = job
         try:
             return llm.ask("reader", READER.format(
-                question=board.question, signals=signals, name=json.dumps(name), text=part))
+                question=board.question + board.note, signals=signals, name=json.dumps(name), text=part))
         except LLMError as exc:
             return exc
 
@@ -240,7 +240,7 @@ def write(board: Board, llm: LLM, gate: bool = True, role: str = "") -> Result:
                "contradicts": e.contradicts,
                "stage": "proposed" if e.proposed else "fact"} for e in admitted.values()]
     reply = llm.ask("writer", WRITER.format(
-        question=for_reader(board.question, role, headings=True), claims=json.dumps(claims, ensure_ascii=False)))
+        question=for_reader(board.question, role, headings=True) + board.note, claims=json.dumps(claims, ensure_ascii=False)))
     for section in _list(reply.get("sections")):
         if not isinstance(section, dict):
             continue
@@ -300,12 +300,13 @@ def quick_answer(question: str, llm: LLM, detailed: bool = False) -> str:
 
 
 def research(question: str, documents: dict[str, str], llm: LLM, workers: int = 4,
-             on_step=lambda name: None, role: str = "") -> Result:
+             on_step=lambda name: None, role: str = "", note: str = "") -> Result:
     """on_step is called with the name of each step as it starts."""
     if not documents:
         raise ValueError("No readable sources were given.")
     check_role(role)
     board = Board(question, documents)
+    board.note = note
     for name, step in (("plan", lambda: plan(board, llm, role)), ("read", lambda: read(board, llm, workers)),
                        ("verify", lambda: verify(board)), ("repair", lambda: repair(board, llm)),
                        ("challenge", lambda: challenge(board, llm))):

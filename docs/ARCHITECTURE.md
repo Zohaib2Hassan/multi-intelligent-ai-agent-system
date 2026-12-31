@@ -41,6 +41,7 @@ flowchart TB
 | `app.py` | Serves the pages and API. Refuses other websites and oversized or wrong input | The page shows a clear message |
 | `swarm.py` | Runs the report agents in order | The report stops with the reason. Nothing unchecked is published |
 | `verify.py` | Checks quotes, numbers and versions with fixed rules. No agent can change it | A claim it cannot prove is rejected |
+| `search.py` | Decides where to look, finds sources and follows topics | Other searches continue. The failed one is named |
 | `team.py` | Chooses specialists, collects answers and objections, joins them | One missing specialist is named; the others continue |
 | `broker.py` | Delivers work between agents | One more try, then "not delivered" with the reason |
 | `agents.py` | Knows every agent, adds its version, measures each request | Uses the backup model if you chose one |
@@ -58,6 +59,25 @@ flowchart LR
 ```
 
 These steps depend on each other, so they are normal function calls. What they passed on is written to the messages table afterwards.
+
+## Search and answer
+
+```mermaid
+flowchart LR
+  Q[Question] --> P{Search planner}
+  P -- "common knowledge" --> A0["Quick answer, marked not checked"]
+  P -- "needs a search" --> B[Broker] --> F["Search agents, in parallel"]
+  F --> D["At most 6 pages or summaries, shortened word for word"] --> R["The report agents and fixed rules above"]
+  R -- proof found --> A[Answer with links]
+  R -- no proof --> A0
+  Q -. "only if switched on" .-> G["Google Search with Gemini: shown, never saved or checked"]
+```
+
+- The planner is an AI agent, but code overrules it: a question with words such as "latest", "price" or "2026" is always searched.
+- Web pages go through `fetch`, which refuses private addresses, and are read only if the site's robots.txt allows it.
+- Replies are kept in memory for ten minutes, so the same search is not repeated. A search that fails is named in the answer.
+- Agents are told to compare the dates of sources, because an old page that says "latest" is true only for its own day.
+- To add a source, write one function in `search.py`, add it to `_FIND` and `SOURCES`, and name its agent in `agents.py`.
 
 ## The specialist team
 
@@ -135,7 +155,9 @@ New models follow the same path. Old versions are kept. The test is one invented
 |---|---|---|
 | `messages` | Messages and queue | Broker, agents |
 | `calls` | Each AI request: agent, model, version, time, tokens, error | Measuring |
-| `knowledge` | Facts that passed every check, with quote, source and dates | Reports |
+| `knowledge` | Facts that passed every check, with quote, source, link, dates and expiry | Reports |
+| `searches` | Each question that was searched, its search words, sources and dates | Search |
+| `watches` | Topics you follow | Control page, schedule |
 | `problems` | Why claims and sentences were rejected | Reports |
 | `versions`, `proposals`, `models` | Agent versions, tested changes, known models | Improvement |
 | `specialists`, `paused` | Agents you added or paused | Control page |
@@ -165,6 +187,9 @@ undelivered messages.
 3. **A person approves every change.** One small test cannot prove that an improvement is real.
 4. **The fixed rules are not an agent.** If agents could change the checks, passing them would mean nothing.
 5. **Server-Sent Events, not WebSockets.** Only the server sends news, and browsers reconnect by themselves.
+
+6. **Search results become documents.** A second, weaker way to check web facts would make the main checks pointless.
+7. **Google Search stays apart.** Google's terms forbid saving and analysing its results, so they cannot pass through the agents.
 
 ## Not built
 

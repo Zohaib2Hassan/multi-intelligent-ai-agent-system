@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
+import sys
 import threading
 import time
 from collections import Counter
 
-from . import providers
+from . import providers, search
 from .agents import IMPROVABLE, REPORT_AGENTS, Metered, name_of
 from .llm import LLMError
 from .store import Store
@@ -192,5 +194,9 @@ def start_scheduler(store: Store, make_llm, every: float = 60) -> None:
                 except (LLMError, OSError, ValueError) as exc:
                     store.set("models_checked", str(time.time()))   # wait for the next turn instead of trying every minute
                     store.event(f"The model list could not be checked: {exc}")
+            try:
+                search.check_watches(store)
+            except (sqlite3.Error, OSError, ValueError) as exc:
+                print(f"The followed topics could not be checked: {exc}", file=sys.stderr)
             time.sleep(every)
     threading.Thread(target=loop, daemon=True).start()

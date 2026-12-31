@@ -40,6 +40,19 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
     <p class="mut small">The backup model gets the same text, including your documents. Another provider may charge for it.</p>
   </section>
 
+  <section><h2>Search</h2>
+    <p class="mut">The search planner decides by itself whether a question needs a search, and which agents should look.</p>
+    <div class="wrap"><table id="finders"></table></div>
+    <div class="row"><label for="google">Google Search</label><select id="google"><option value="">off</option><option value="on">on</option></select></div>
+    <p class="mut small">Google Search works only if your Gemini plan includes it, and Google may charge for it. Its answer is shown next to the checked one. Google does not allow saving or analysing it.</p>
+    <form id="follow" class="row"><label for="topic">Tell me what is new about</label><input id="topic" maxlength="80" placeholder="python"><label for="where">in</label>
+      <select id="where"><option value="news">news</option><option value="papers">papers</option><option value="releases">software releases</option></select>
+      <select id="often" aria-label="How often"><option value="24">every day</option><option value="1">every hour</option><option value="168">every week</option><option value="720">every month</option></select><button>Follow</button></form>
+    <p class="mut small">The app looks while it is open. New results appear under Activity. This uses no AI requests.</p>
+    <ul id="watches" class="list"></ul>
+    <h3>Last searches</h3><ul id="searches" class="list"></ul>
+  </section>
+
   <section><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
   <section><h2>Specialist team</h2><div class="wrap"><table id="team"></table></div>
     <form id="add" class="row"><label for="name">Add an agent</label><input id="name" maxlength="40" placeholder="Law"><input id="focus" maxlength="200" aria-label="Field of work" placeholder="contracts and regulations"><button>Add agent</button></form>
@@ -81,9 +94,9 @@ function table(id, agents) {
   $(id).replaceChildren(head, ...agents.map(a => {
     const tr = document.createElement("tr"), first = make("td", a.name);
     first.append(make("div", a.job, "mut small"), make("div", a.access, "mut small"));
-    const state = a.paused ? "Paused" : a.waiting ? "Change waiting" : !a.ai ? "Fixed rules" : a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Not used yet";
+    const state = a.off ? a.off : a.paused ? "Paused" : a.group === "search" ? (a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Ready") : a.waiting ? "Change waiting" : !a.ai ? "Fixed rules" : a.calls && a.failed / a.calls > .2 ? "Fails often" : a.calls ? "Working" : "Not used yet";
     tr.append(first, make("td", state, state === "Fails often" ? "bad" : ""), make("td", a.ai ? a.version : "", ""), make("td", a.model, "small"),
-      make("td", a.ai ? a.calls : "", "n"), make("td", a.ai ? a.failed : "", "n"), make("td", a.calls ? a.seconds.toFixed(1) : "", "n"),
+      make("td", a.ai || a.calls ? a.calls : "", "n"), make("td", a.ai || a.calls ? a.failed : "", "n"), make("td", a.calls ? a.seconds.toFixed(1) : "", "n"),
       make("td", a.calls ? a.tokens.toLocaleString() : "", "n"), make("td", a.last ? when(a.last) : "", "small"));
     if (a.group === "team") { const b = button(a.paused ? "Make active" : "Pause", () => act(a.paused ? "resume" : "pause", {agent: a.id}), false); b.className = "link"; b.setAttribute("aria-label", `${b.textContent} ${a.name}`); tr.children[1].append(document.createElement("br"), b); }
     return tr;
@@ -98,10 +111,13 @@ async function load() {
   catch { $("message").textContent = "The app is not running. Start it again."; return; }
   names = Object.fromEntries(d.agents.map(a => [a.id, a.name])); names.user = "You";
   const used = d.agents.filter(a => a.calls), sum = k => used.reduce((n, a) => n + a[k], 0);
-  $("numbers").replaceChildren(...[`${d.agents.length} agents, ${used.length} used so far`, `${sum("calls")} AI requests, ${sum("failed")} failed`,
+  $("numbers").replaceChildren(...[`${d.agents.length} agents, ${used.length} used so far`, `${sum("calls")} requests, ${sum("failed")} failed`,
     `${sum("tokens").toLocaleString()} tokens`, `${d.facts} shared facts`, `Last backup: ${when(d.backup)}`, d.health.ok ? "System healthy" : "System needs attention"].map(t => make("span", t)));
   $("task").textContent = d.task.text; $("task").className = d.task.state === "failed" ? "bad" : "";
-  table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team"));
+  table("report", d.agents.filter(a => a.group === "report")); table("team", d.agents.filter(a => a.group === "team")); table("finders", d.agents.filter(a => a.group === "search"));
+  $("google").value = d.google ? "on" : "";
+  list("watches", d.watches, w => { const stop = button("Stop", () => act("unwatch", {id: w.id})); stop.className = "link"; return [make("strong", w.query), make("div", `In ${w.source}. Last look: ${when(w.last)} `, "mut small"), stop]; }, "You do not follow any topic.");
+  list("searches", d.searches, s => [make("strong", s.question), make("div", JSON.parse(s.queries).map(q => `${q.query} (${q.source})`).join(", "), "small"), make("div", `${JSON.parse(s.sources).length} sources read, ${s.passed} facts passed, ${when(s.at)}`, "mut small")], "No searches yet.");
   const who = d.agents.filter(a => a.improvable).map(a => [a.id, a.name]);
   options($("improve"), who); options($("modelagent"), who);
   options($("model"), d.models.map(m => [m.id, m.id + (m.fresh ? " (new)" : "") + (m.id === d.default ? " (in use)" : "")]));
@@ -119,7 +135,7 @@ async function load() {
   }));
   list("messages", d.messages, m => [make("strong", `${names[m.sender] || m.sender} to ${names[m.receiver] || m.receiver}`), make("div", m.text), make("div", `${m.kind}, ${m.status === "dead" ? `not delivered: ${m.error}` : m.status}${m.attempts > 1 ? ` after ${m.attempts} tries` : ""}, ${when(m.at)}`, m.status === "dead" ? "bad small" : "mut small")], "No messages yet. Make a report or ask the team.");
   list("knowledge", d.knowledge, k => { const remove = button("Remove", () => act("forget", {id: k.id}), d.busy); remove.className = "link";
-    return [make("div", k.claim), make("mark", k.quote), make("div", `${k.document}${k.disputed ? ", another source disagrees" : ""}, ${when(k.last_seen)} `, "mut small"), remove]; }, "Nothing yet. Facts appear here after your first report.");
+    return [make("div", k.claim), make("mark", k.quote), make("div", `${k.document}${k.disputed ? ", another source disagrees" : ""}${k.expires && k.expires * 1000 < Date.now() ? ", too old to use" : ""}, ${when(k.last_seen)} `, "mut small"), remove]; }, "Nothing yet. Facts appear here after your first report.");
   $("clear").disabled = !d.facts || d.busy;
   list("versions", d.versions, v => { const parts = [make("strong", `${names[v.agent]} version ${v.version}${v.active ? " (in use)" : ""}`), make("div", v.note), make("div", when(v.at), "mut small")];
     if (v.active) parts.push(button("Go back one version", () => act("roll-back", {agent: v.agent}), d.busy)); return parts; }, "Every agent uses its first version.");
@@ -131,6 +147,8 @@ $("doimprove").onclick = () => act("improve", {agent: $("improve").value});
 $("domodel").onclick = () => act("test-model", {agent: $("modelagent").value, model: $("model").value});
 $("check").onclick = () => act("check-models");
 $("hours").onchange = () => act("schedule", {hours: Number($("hours").value)});
+$("google").onchange = () => act("google", {on: $("google").value === "on"});
+$("follow").onsubmit = async e => { e.preventDefault(); if (await act("watch", {source: $("where").value, query: $("topic").value, hours: Number($("often").value)})) $("topic").value = ""; };
 $("clear").onclick = () => { if (confirm("Remove all shared facts? Your saved reports stay.")) act("forget", {all: true}); };
 $("add").onsubmit = async e => { e.preventDefault(); if (await act("add", {name: $("name").value, focus: $("focus").value})) e.target.reset(); };
 load();

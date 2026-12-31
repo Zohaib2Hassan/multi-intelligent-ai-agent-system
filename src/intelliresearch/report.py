@@ -20,7 +20,12 @@ blockquote{margin:8px 0;padding:8px 12px;background:var(--mark);font:18px/1.5 Ca
 """
 
 
-def _entry(entry, why: str = "", second: str = "") -> str:
+def _source(name: str, links: dict[str, str]) -> str:
+    url = links.get(name, "")
+    return f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(name)}</a>' if url.startswith(("https://", "http://")) else escape(name)
+
+
+def _entry(entry, why: str = "", second: str = "", links: dict[str, str] = {}) -> str:
     note = f'<div class="why">{escape(why)}</div>' if why else ""
     if second:
         note += f'<div class="src">Passed on a second try: <a href="#{escape(second)}">{escape(second)}</a></div>'
@@ -28,10 +33,11 @@ def _entry(entry, why: str = "", second: str = "") -> str:
         note += f'<div class="src">Second try for <a href="#{escape(entry.repairs)}">{escape(entry.repairs)}</a></div>'
     return (f'<div class="item" id="{escape(entry.id)}"><strong>{escape(entry.id)}</strong> {escape(entry.content)}'
             f'<blockquote>{escape(entry.evidence) or "(no quote)"}</blockquote>'
-            f'<div class="src">{escape(entry.document or "")}</div>{note}</div>')
+            f'<div class="src">{_source(entry.document or "", links)}</div>{note}</div>')
 
 
-def render(result: Result, notice: str = "") -> str:
+def render(result: Result, notice: str = "", links: dict[str, str] | None = None) -> str:
+    links = links or {}
     board = result.board
     admitted, rejected = board.admitted(), board.rejected()
     second = {e.repairs: e.id for e in admitted if e.repairs}
@@ -52,8 +58,8 @@ def render(result: Result, notice: str = "") -> str:
     for section in result.sections:
         out.append(f"<h2>{escape(section['heading'])}</h2><p>")
         for s in section["sentences"]:
-            links = "".join(f'<a class="cite" href="#{escape(c)}">[{escape(c)}]</a>' for c in s["cites"])
-            out.append(f"{escape(s['text'])}{links} ")
+            cites = "".join(f'<a class="cite" href="#{escape(c)}">[{escape(c)}]</a>' for c in s["cites"])
+            out.append(f"{escape(s['text'])}{cites} ")
         out.append("</p>")
     disputed = [e for e in admitted if e.contradicts]
     if disputed:
@@ -68,10 +74,10 @@ def render(result: Result, notice: str = "") -> str:
         out += [f"<li>{escape(t)}</li>" for t in unanswered + [g.content for g in board.gaps()]]
         out.append("</ul>")
     out.append("<h2>Evidence</h2>")
-    out += [_entry(e) for e in admitted]
+    out += [_entry(e, links=links) for e in admitted]
     if rejected or result.dropped:
         out.append("<h2>Rejected before publication</h2>")
-        out += [_entry(e, e.reason, second.get(e.id, "")) for e in rejected]
+        out += [_entry(e, e.reason, second.get(e.id, ""), links) for e in rejected]
         out += [f'<div class="item">{escape(d["text"])}<div class="why">Removed: {escape(d["reason"])}</div></div>'
                 for d in result.dropped]
     out.append("</main></html>")

@@ -27,8 +27,9 @@ report with the reason.
 ## Open the app
 
 Needs Python 3.12 or newer. On Windows, double-click **`Start App.bat`**. Your browser opens a page where you type a
-question, add your documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
+question and choose **Search and answer**, or add your own documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
 
+- **Search and answer** finds public sources by itself. See [below](#search).
 - **Who is the report for?** Choose analyst, marketer, product manager, creator or researcher. See [below](#made-for-five-kinds-of-work).
 - **Run the offline demo** and **See the Python example** need no API key.
 - Add `.txt`, `.md`, `.html` or `.pdf` files, or paste the link of a public web page. PDF needs one optional package:
@@ -39,10 +40,38 @@ question, add your documents and read the report. On other systems, run `PYTHONP
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
 - **Quick answer from AI** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".
 - **Saved reports** lists your earlier reports.
-- **Make my report** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
+- **Report from my documents** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
   [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.
 
 The app runs only on your computer: it accepts connections from this computer alone and refuses other websites.
+
+## Search
+
+You ask one question. A search planner decides whether it needs a search and which agents should look, all at the same time:
+
+| Agent | Looks in | Needs a key |
+|---|---|---|
+| News search | Links shared on Hacker News, then opens the original pages. Mostly technology and science | no |
+| Release search | endoflife.date, for software versions and support dates | no |
+| Paper search | arXiv and Europe PMC (summaries, not whole papers) | no |
+| Code search | GitHub | no |
+| Background search | English Wikipedia | no |
+| Web search | All websites, through Tavily. **Not tried with a real key** | `TAVILY_API_KEY` |
+| Google Search | Gemini's own answer with Google Search | a Gemini plan that includes it |
+
+What they find becomes ordinary documents, so every fact passes the same checks as a fact from your own files. The answer links each
+sentence to its source, names failed searches, and shows where sources disagree. If the sources prove nothing, it says so and gives
+the AI's own answer, marked "Not checked".
+
+- **Without a web search key, some subjects are not covered well**, such as local prices, law, sport and general news.
+- **Google Search is off at first** and shown apart from the checked answer, because Google's terms do not allow saving or analysing its
+  results. With the free key used for testing, Google refused every search, so a real Google answer has not been seen in this app.
+- At most six sources are read for one question. Pages that forbid programs in robots.txt are skipped.
+- Facts from the web are saved with their link and stop being used after 1 to 180 days, depending on the source.
+- **Follow a topic** on the Control page to see new releases, papers or news under Activity, while the app is open.
+- A few search words from your question are sent to these services.
+
+The checks prove that a sentence matches its source. They do not prove that the source is right, or that no newer page exists.
 
 ## Made for five kinds of work
 
@@ -60,7 +89,7 @@ role cannot get a rejected claim into the report. The roles have been tried by h
 
 ## Agents that work together and improve under control
 
-The **Control page** in the app shows 21 agents: nine that make reports and answers, and twelve specialists. You can add your own.
+The **Control page** in the app shows 29 agents: ten that make reports and answers, seven that search, and twelve specialists. You can add your own.
 
 - **Ask the specialist team:** a Coordinator picks up to three specialists, gives each a part, lets them object to each other's
   answers, and joins the result. The answer is marked "Not checked by code".

@@ -79,10 +79,12 @@ mark{color:var(--markfg);background:linear-gradient(var(--mark),var(--mark)) no-
 #steps li.now{color:var(--fg);font-weight:600}#steps li.now::before{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 25%,transparent)}
 #steps li.did{color:var(--fg)}#steps li.did::before,#steps li.did::after{background:var(--ink);border-color:var(--ink)}
 
-#quickbox,#teambox,#result,#saved{margin-top:52px}
+#quickbox,#teambox,#webbox,#googlebox,#result,#saved{margin-top:52px}
 #live{margin-top:36px}#teamwork{max-width:80ch}#teamwork h3{font:600 17px/1.3 var(--head);margin:24px 0 6px}#teamwork p{padding:10px 0;border-top:1px solid var(--line)}#teamwork blockquote{margin:6px 0 0;font:17px/1.5 var(--source)}
 #teambox .bad,#quickbox .bad{margin-top:8px;max-width:75ch}
 .answer{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}#quicktext,#teamtext,#reply{max-width:80ch}
+.answer sup a{margin-left:3px}#websections p,#webdisagree p{max-width:80ch;margin-top:8px}#websections{max-width:80ch}#websections h3:first-child{margin-top:0}#websections h3,#webbox h3{font:600 18px/1.3 var(--head);margin:26px 0 0}
+#websources{padding-left:24px;margin:10px 0 0;max-width:80ch}#websources li{padding:7px 0;overflow-wrap:anywhere}#googlebox{max-width:80ch}#suggest{height:70px;margin-top:10px}
 .answer button{margin-left:4px;font-size:14px}
 #numbers{margin:8px 0;overflow-wrap:anywhere;max-width:90ch}
 iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
@@ -96,7 +98,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
 <main>
   <nav><strong>Ask</strong><a href="/system">Control page</a></nav>
   <h1>Multi-Intelligent AI Agent System</h1>
-  <p class="lead">Ask a question about your documents. You get an answer with proof for every sentence, and a list of what was rejected.</p>
+  <p class="lead">Ask anything. The agents search public sources, or read your own documents, and give an answer with proof for every sentence.</p>
   <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
 
   <div class="desk">
@@ -120,9 +122,10 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
         <div class="mut small hint">Adds the best match from English Wikipedia. Anyone can edit Wikipedia, so check important facts elsewhere too.</div>
         <ul id="files"></ul>
       </div>
-      <p class="mut small privacy">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
+      <p class="mut small privacy">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. When you search, a few search words also go to the public sources. Do not add private documents or names.</p>
       <div class="row">
-        <button class="main" id="go">Make my report</button>
+        <button type="button" class="main" id="search">Search and answer</button>
+        <button id="go">Report from my documents</button>
         <button type="button" id="quick">Quick answer from AI</button>
         <button type="button" id="team">Ask the specialist team</button>
       </div>
@@ -145,8 +148,9 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
         </div>
       </section>
       <section id="working" hidden>
-        <h2>Making your report</h2>
+        <h2 id="worktitle">Making your report</h2>
         <ol id="steps">
+          <li data-step="search" id="searchstep" hidden>Search agents find sources</li>
           <li data-step="plan">Planner splits your question</li>
           <li data-step="read">Readers find claims and copy the proof</li>
           <li data-step="verify">Code checks the quotes and numbers</li>
@@ -159,9 +163,25 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
     </aside>
   </div>
 
+  <section id="webbox" hidden>
+    <h2 id="webtitle" tabindex="-1">Answer</h2>
+    <p id="webnote" class="mut small"></p>
+    <div id="websections" class="answer"></div>
+    <div id="webdisagree"></div>
+    <h3>Sources</h3>
+    <ol id="websources"></ol>
+  </section>
+  <section id="googlebox" hidden>
+    <h2>Google Search answer</h2>
+    <p class="bad small">Written by Gemini with Google Search. The agents did not check it, and the app does not save it.</p>
+    <div id="googletext" class="answer"></div>
+    <ul id="googlelinks"></ul>
+    <iframe id="suggest" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </section>
+
   <section id="quickbox" hidden>
     <h2 id="quicktitle" tabindex="-1">Quick answer</h2>
-    <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, add documents or look up a topic, then click Make my report.</p>
+    <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, click Search and answer.</p>
     <div id="quicktext" class="answer"></div>
     <div class="row"><button type="button" id="detail">More detail</button></div>
   </section>
@@ -198,7 +218,7 @@ const STEPS = [...document.querySelectorAll("#steps li")];
 let ready = false, busy = false, began = 0, current = "", asked = "";
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = $("detail").disabled = $("team").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function buttons() { $("go").disabled = $("search").disabled = $("quick").disabled = $("ask").disabled = $("detail").disabled = $("team").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
 function working(on) { $("working").hidden = !on; $("sample").hidden = on; }
 function say(text) { $("message").textContent = text || ""; }
 
@@ -307,16 +327,51 @@ $("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); add([...e.dataTransfer.files]); };
 
-function show(id, title, numbers) {
-  current = id; $("reply").hidden = true; $("more").value = ""; $("quickbox").hidden = $("teambox").hidden = true;
+const clear = () => ["result", "quickbox", "teambox", "webbox", "googlebox"].forEach(id => $(id).hidden = true);
+function show(id, title, numbers, focus = true) {
+  current = id; $("reply").hidden = true; $("more").value = ""; if (focus) clear();
   $("title").textContent = title; $("numbers").textContent = numbers;
   $("open").href = $("frame").src = `/report/${id}`;
   $("result").hidden = false;
-  $("title").focus();
+  if (focus) $("title").focus();
+}
+
+function outside(url, text) {
+  const a = document.createElement("a");
+  a.href = /^https?:\/\//.test(url) ? url : "#"; a.textContent = text; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+function showSearch(job) {
+  clear();
+  const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  if (job.sources) {
+    const good = job.sections.length;
+    $("webnote").textContent = (good ? `Every sentence passed the proof checks. The sources themselves can still be wrong or old.` : `${job.note} See what was rejected in the full report below.`)
+      + (job.failed.length ? ` These searches failed: ${job.failed.join(", ")}.` : "");
+    $("websections").hidden = !good;
+    $("websections").replaceChildren(...job.sections.flatMap(s => {
+      const p = document.createElement("p");
+      s.sentences.forEach(t => p.append(t.text, ...t.cites.map(n => { const up = document.createElement("sup"), a = outside(job.sources[n - 1].url, `[${n}]`); a.title = job.sources[n - 1].title; up.append(a); return up; }), " "));
+      return [make("h3", s.heading), p];
+    }));
+    $("webdisagree").replaceChildren(...(job.disagree.length ? [make("h3", "Sources disagree, or the facts changed"), ...job.disagree.flatMap(pair => pair.map(([claim, from], i) => { const p = make("p", (i ? "But: " : "") + claim), about = make("div", from); about.className = "mut small"; p.append(about); return p; }))] : []));
+    $("websources").replaceChildren(...job.sources.map(s => { const li = document.createElement("li"), about = make("div", [s.site, s.published, s.used ? "" : "read, but not used"].filter(Boolean).join(", ")); about.className = "mut small"; li.append(outside(s.url, s.title), about); return li; }));
+    $("webbox").hidden = false;
+    show(job.report, "Full report with proof", numbers(job), false);
+    showSaved();
+  } else if (job.note) say(`${job.note}${job.failed?.length ? ` These searches failed: ${job.failed.join(", ")}.` : ""} Here is an unchecked answer instead.`);
+  if (job.quick) { $("quicktext").textContent = job.quick; $("quickbox").hidden = false; $("detail").hidden = false; }
+  if (job.google) {
+    $("googletext").textContent = job.google.text;
+    $("googlelinks").replaceChildren(...job.google.links.map(l => { const li = document.createElement("li"); li.append(outside(l.url, l.title)); return li; }));
+    $("suggest").hidden = !job.google.suggestions; $("suggest").srcdoc = job.google.suggestions; $("googlebox").hidden = false;
+  }
+  if (job.no_google) $("webnote").append(" Google Search gave no answer. The Control page shows why under Activity.");
+  $(job.sources ? "webtitle" : "quicktitle").focus();
 }
 
 async function start(path, body) {
-  say(); $("result").hidden = $("quickbox").hidden = $("teambox").hidden = true; busy = true; buttons();
+  say(); clear(); busy = true; buttons();
   try {
     await post(path, body);
     began = Date.now();
@@ -335,21 +390,30 @@ async function watch() {
   if (job.state === "running") {
     const now = STEPS.findIndex(li => li.dataset.step === job.step);
     STEPS.forEach((li, i) => { li.className = i < now ? "did" : i === now ? "now" : ""; });
+    $("searchstep").hidden = !job.search; $("worktitle").textContent = job.search ? "Finding your answer" : "Making your report";
     working(true);
     $("status").textContent = `Working for ${Math.round((Date.now() - began) / 1000)} seconds. Large documents can take a few minutes.`;
     return setTimeout(watch, 700);
   }
   busy = false; buttons(); working(false); $("status").textContent = "";
-  if (job.state === "failed") return say(`The report could not be made. ${job.error}`);
-  show(job.report, "Your report", `${count(job.passed, "claim", "claims")} passed, ${job.rejected} rejected${job.second ? ` (${job.second} of them passed on a second try)` : ""}, ${count(job.removed, "sentence", "sentences")} removed.`
-    + (job.unread ? ` ${count(job.unread, "part", "parts")} of your documents could not be read.` : "") + ` Saved in ${job.folder}`);
+  if (job.state === "failed") return say(`This could not be finished. ${job.error}`);
+  if (job.search) return showSearch(job);
+  show(job.report, "Your report", numbers(job));
   showSaved();
 }
+const numbers = job => `${count(job.passed, "claim", "claims")} passed, ${job.rejected} rejected${job.second ? ` (${job.second} of them passed on a second try)` : ""}, ${count(job.removed, "sentence", "sentences")} removed.`
+    + (job.unread ? ` ${count(job.unread, "part", "parts")} of your documents could not be read.` : "") + ` Saved in ${job.folder}`;
+
+$("search").onclick = () => {
+  if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
+  asked = $("question").value;
+  start("/search", {question: asked, role: role()});
+};
 
 $("form").onsubmit = e => {
   e.preventDefault();
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
-  if (!chosen.size) { say("Please add at least one document."); return $("pick").focus(); }
+  if (!chosen.size) { say("Please add at least one document, or click Search and answer."); return $("pick").focus(); }
   start("/research", {question: $("question").value, role: role(), files: [...chosen].map(([name, {text, web}]) => ({name, text, web}))});
 };
 $("quick").onclick = async () => {
@@ -358,7 +422,7 @@ $("quick").onclick = async () => {
   try {
     asked = $("question").value;
     $("quicktext").textContent = (await post("/quick", {question: asked})).answer; $("detail").hidden = false;
-    $("result").hidden = $("teambox").hidden = true; $("quickbox").hidden = false; $("quicktitle").focus();
+    clear(); $("quickbox").hidden = false; $("quicktitle").focus();
   } catch (error) { explain(error); }
   busy = false; buttons(); $("quick").textContent = "Quick answer from AI";
 };
@@ -380,7 +444,7 @@ $("team").onclick = async () => {
     if (t.team.length > 1) add(box, "h3", "Objections");
     if (t.team.length > 1 && !t.objections.length) add(box, "p", "None. The specialists found no mistakes in each other's answers.");
     t.objections.forEach(o => add(box, "p", `${o.from} about ${o.about}: ${o.problem}`));
-    $("result").hidden = $("quickbox").hidden = true; $("teambox").hidden = false; $("teamtitle").focus();
+    clear(); $("teambox").hidden = false; $("teamtitle").focus();
   } catch (error) { explain(error); }
   news.close(); $("live").hidden = true;
   busy = false; buttons(); $("team").textContent = "Ask the specialist team";

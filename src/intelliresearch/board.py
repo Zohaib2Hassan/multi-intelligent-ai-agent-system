@@ -39,6 +39,7 @@ class Board:
     def __init__(self, question: str, documents: dict[str, str]):
         self.question = question
         self.documents = documents
+        self.note = ""   # extra guidance for the planner, readers and writer; not part of the question
         self.entries: list[Entry] = []
         self.signals: list[dict] = []
         self._lock = threading.Lock()

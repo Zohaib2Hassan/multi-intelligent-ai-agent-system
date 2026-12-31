@@ -14,8 +14,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import demo, improve, providers
-from .agents import IMPROVABLE, REPORT_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
+from . import demo, improve, providers, search
+from .agents import IMPROVABLE, REPORT_AGENTS, SEARCH_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
 from .board import Board
 from .broker import Broker
 from .llm import ChatLLM, LLMError
@@ -40,7 +40,7 @@ def load_key() -> None:
     if os.name != "nt" or os.environ.get("IR_BASE_URL"):
         return
     import winreg
-    for _, _, name in providers.PROVIDERS.values():
+    for name in [p[2] for p in providers.PROVIDERS.values()] + ["TAVILY_API_KEY"]:
         if os.environ.get(name):
             continue
         try:
@@ -158,21 +158,76 @@ class App:
         try:
             name = time.strftime("app-%Y%m%d-%H%M%S")
             real = not notice   # the demo's scripted replies must not count as real work
-            result = research(question, documents, Metered(llm, self.store, name) if real else llm, on_step=lambda s: self.job.update(step=s), role=role)
-            html = render(result, notice)
-            folder = self.out / name
-            result.board.save(folder / "blackboard.json")
-            (folder / "report.html").write_text(html, encoding="utf-8")
-            if real:
-                try:
-                    record_report(self.store, name, result)
-                except sqlite3.Error as exc:   # the report itself is safe
-                    print(f"The agents' record could not be saved: {exc}", file=sys.stderr)
-            board = result.board
-            self.job = {"state": "done", "report": name, "passed": len(board.admitted()),
+            job, _ = self._report(name, question, documents, Metered(llm, self.store, name) if real else llm, notice, role)
+            self.job = job
+        except (LLMError, ValueError, OSError) as exc:
+            self.job = {"state": "failed", "error": str(exc)}
+        except Exception as exc:   # the page must never wait forever
+            print(f"Unexpected error: {exc!r}", file=sys.stderr)
+            self.job = {"state": "failed", "error": "Something went wrong. Details are in the black window."}
+
+    def _report(self, name, question, documents, llm, notice="", role="", found=()) -> tuple[dict, object]:
+        """Research, save and record one report. Returns what the page needs, and the result."""
+        result = research(question, documents, llm, on_step=lambda s: self.job.update(step=s), role=role, note=search.GUIDANCE if found else "")
+        folder = self.out / name
+        result.board.save(folder / "blackboard.json")
+        (folder / "report.html").write_text(render(result, notice, {f.name: f.url for f in found}), encoding="utf-8")
+        if not notice:
+            try:
+                record_report(self.store, name, result, search.facts_about(found))
+            except sqlite3.Error as exc:   # the report itself is safe
+                print(f"The agents' record could not be saved: {exc}", file=sys.stderr)
+        board = result.board
+        return {"state": "done", "report": name, "passed": len(board.admitted()),
                         "rejected": len(board.rejected()),
                         "second": sum(bool(e.repairs) for e in board.admitted()), "removed": len(result.dropped),
-                        "unread": len(board.gaps()), "folder": str(folder.resolve())}
+                        "unread": len(board.gaps()), "folder": str(folder.resolve())}, result
+
+    def start_search(self, question: str, role: str = "") -> bool:
+        llm = self.quick_llm()
+        llm.timeout = 45
+        with self.lock:
+            if self.job["state"] == "running":
+                return False
+            self.job = {"state": "running", "step": "search", "search": True}
+        threading.Thread(target=self._search, args=(question, llm, role), daemon=True).start()
+        return True
+
+    def _search(self, question: str, llm, role: str) -> None:
+        """One question: decide, search, check with the normal report agents, and answer with links."""
+        try:
+            name, store = time.strftime("web-%Y%m%d-%H%M%S"), self.store
+            ask = Metered(llm, store, name)
+            plan = search.route(question, ask)
+            if not plan["searches"]:
+                self.job = {"state": "done", "search": True, "note": "", "quick": quick_answer(question, ask)}
+                return
+            store.event("Searching: " + ", ".join(f"{s['query']} in {s['source']}" for s in plan["searches"]) + ".", "TASK_CREATED")
+            wait = search.start_google(question, store, name) if search.google_on(store) else lambda: None
+            found, failed = search.gather(question, plan, store, name)
+            job: dict = {"state": "done", "search": True, "failed": failed}
+            sections = []
+            if found:
+                report, result = self._report(name, question, {f.name: f.text for f in found}, ask, role=role, found=found)
+                board, sections = result.board, result.sections
+                claims = {e.id: e for e in board.admitted()}
+                cited = [claims[c].document for s in sections for t in s["sentences"] for c in t["cites"]]
+                order = list(dict.fromkeys(cited)) + [f.name for f in found if f.name not in cited]
+                number, by_name = {n: i for i, n in enumerate(order, 1)}, {f.name: f for f in found}
+                job |= report | {
+                    "sections": [{"heading": s["heading"], "sentences": [
+                        {"text": t["text"], "cites": list(dict.fromkeys(number[claims[c].document] for c in t["cites"]))}
+                        for t in s["sentences"]]} for s in sections],
+                    "sources": [{"title": by_name[n].title, "url": by_name[n].url, "site": by_name[n].site, "published": by_name[n].published,
+                                 "used": n in cited} for n in order],
+                    "disagree": [[[e.content, by_name[e.document].name], [claims[o].content, by_name[claims[o].document].name]] for e in claims.values() for o in e.contradicts if o in claims and e.id < o]}
+                search.remember(store, name, question, plan, found, len(claims))
+            if not sections:
+                job["note"] = "The sources did not prove an answer." if found else "No source could be read."
+                job["quick"] = quick_answer(question, ask)
+            job["google"] = wait()
+            job["no_google"] = search.google_on(store) and not job["google"]
+            self.job = job
         except (LLMError, ValueError, OSError) as exc:
             self.job = {"state": "failed", "error": str(exc)}
         except Exception as exc:   # the page must never wait forever
@@ -223,6 +278,10 @@ class App:
         agents = []
         for i, (name, job, tools, ai) in REPORT_AGENTS.items():
             agents.append({"id": i, "name": name, "job": job, "tools": tools, "ai": ai, "group": "report"})
+        for i, (name, job, tools) in SEARCH_AGENTS.items():
+            off = {"find-web": "Needs TAVILY_API_KEY", "google": "Off"}.get(i, "")
+            off = "" if (i == "find-web" and "web" in search.available()) or (i == "google" and search.google_on(store)) else off
+            agents.append({"id": i, "name": name, "job": job, "tools": tools, "ai": False, "group": "search", "off": off})
         for i, (name, focus) in people.items():
             agents.append({"id": i, "name": name, "job": f"Specialist in {focus}", "tools": "shared knowledge", "ai": True,
                            "group": "team"})
@@ -232,7 +291,7 @@ class App:
                   "calls": u.get("calls", 0), "failed": u.get("failed", 0), "seconds": u.get("seconds") or 0,
                   "tokens": u.get("tokens") or 0, "last": u.get("last"), "improvable": a["id"] in IMPROVABLE,
                   "waiting": a["id"] in waiting, "paused": a["id"] in paused,
-                  "access": "Can read " + a["tools"] if a["tools"] != "none" else "Reads the question only"}
+                  "access": "Uses " + a["tools"] if a["group"] == "search" else "Can read " + a["tools"] if a["tools"] != "none" else "Reads the question only"}
         backup = store.path.with_name("system-backup.db")
         linked = providers.connected()
         return {"agents": agents, "task": self.task, "default": default, "health": self.health(),
@@ -240,8 +299,11 @@ class App:
                               for i, (n, _, k) in providers.PROVIDERS.items()],
                 "backup_model": store.setting("backup_model", ""),
                 "busy": self.job["state"] == "running" or self.task["state"] == "running",
+                "google": store.setting("google_search", "") == "on",
+                "watches": store.rows("select id, source, query, hours, last from watches order by id"),
+                "searches": store.rows("select * from searches order by id desc limit 15"),
                 "messages": store.rows("select * from messages order by id desc limit 60"),
-                "knowledge": store.rows("select id, claim, quote, document, disputed, last_seen from knowledge "
+                "knowledge": store.rows("select id, claim, quote, document, disputed, last_seen, url, expires from knowledge "
                                         "order by last_seen desc limit 40"),
                 "facts": store.rows("select count(*) n from knowledge")[0]["n"],
                 "proposals": store.rows("select * from proposals order by id desc limit 20"),
@@ -290,6 +352,17 @@ class App:
             if data.get("hours") not in (0, 6, 24, 168):
                 raise ValueError("Choose one of the listed times.")
             store.set("model_hours", str(data["hours"]))
+        elif action == "google":
+            if type(data.get("on")) is not bool:
+                raise ValueError("Choose on or off.")
+            store.set("google_search", "on" if data["on"] else "")
+            store.event(f"Google Search is {'on' if data['on'] else 'off'}.")
+        elif action == "watch":
+            search.watch(store, data.get("source"), data.get("query"), data.get("hours"))
+        elif action == "unwatch":
+            if type(data.get("id")) is not int:
+                raise ValueError("That topic was not found.")
+            store.run("delete from watches where id=?", data["id"])
         elif action == "forget":
             if type(data.get("id")) is int:
                 store.run("delete from knowledge where id=?", data["id"])
@@ -367,7 +440,9 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
             if self.path == "/system/data":
                 return self.reply(app.system())
             if self.path == "/status":
-                return self.reply({**app.job, "ready": app.ready(), "example": "example" in app.reports})
+                job = app.job
+                self.reply({**job, "ready": app.ready(), "example": "example" in app.reports})
+                return job["state"] == "done" and job.pop("google", None)   # shown once, never kept
             if self.path == "/roles":
                 return self.reply({"roles": [{"id": i, "label": r["label"], "questions": r["questions"]}
                                              for i, r in ROLES.items()]})
@@ -416,6 +491,9 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         raise ValueError("Please type a topic.")
                     name, text, shortened = look_up(data["topic"])
                     return self.reply({"name": name, "text": text, "shortened": shortened})
+                elif self.path == "/search":
+                    data = json.loads(body)
+                    started = app.start_search(read_question(data), check_role(data.get("role")))
                 elif self.path == "/quick":
                     data = json.loads(body)
                     question, detailed = read_question(data), data.get("detailed") is True
