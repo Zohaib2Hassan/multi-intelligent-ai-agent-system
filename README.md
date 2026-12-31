@@ -29,6 +29,7 @@ report with the reason.
 Needs Python 3.12 or newer. On Windows, double-click **`Start App.bat`**. Your browser opens a page where you type a
 question, add your documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
 
+- **Who is the report for?** Choose analyst, marketer, product manager, creator or researcher. See [below](#made-for-five-kinds-of-work).
 - **Run the offline demo** and **See the Python example** need no API key.
 - Add `.txt`, `.md`, `.html` or `.pdf` files, or paste the link of a public web page. PDF needs one optional package:
   `py -3 -m pip install pypdf`.
@@ -40,6 +41,20 @@ question, add your documents and read the report. On other systems, run `PYTHONP
   [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.
 
 The app runs only on your computer: it accepts connections from this computer alone and refuses other websites.
+
+## Made for five kinds of work
+
+| Role | What comes first in the report | A question to start with |
+|---|---|---|
+| Analyst | Figures, changes and their conditions | Which numbers changed, and by how much? |
+| Marketer | Benefits with their proof, and limits to mention | Which benefits can we claim, and what is the proof? |
+| Product manager | Problems, status, dates and risks | What is done, and what is only planned? |
+| Creator | The most surprising or useful facts, in short sentences | What are the most surprising facts here? |
+| Researcher | Findings, methods and limitations | What limitations do the authors state? |
+
+The role is given only to the Planner and the Writer. The Readers, the Skeptic and the code checks are the same for everyone, so a
+role cannot get a rejected claim into the report. The roles have been tried by hand, not benchmarked. On the command line, add
+`--for analyst`, `marketer`, `pm`, `creator` or `researcher` to the `research` command.
 
 ## Try it from the command line (no API key, nothing to install)
 

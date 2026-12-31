@@ -140,6 +140,35 @@ class LocalApp(unittest.TestCase):
         for bad in ("missing", "../x", None):
             self.assertEqual(self.call("POST", "/followup", {"report": bad, "question": "Q?"})[0], 400)
 
+    def test_role_reaches_the_planner_and_writer_but_not_the_checks(self):
+        roles = self.call("GET", "/roles")[1]["roles"]
+        self.assertEqual([r["id"] for r in roles], ["analyst", "marketer", "pm", "creator", "researcher"])
+        self.assertTrue(all(r["label"] and len(r["questions"]) == 3 for r in roles))
+        seen, counts = {}, []
+        class Spy(demo.ScriptedLLM):
+            def ask(self, role, prompt):
+                seen.setdefault(role, []).append(prompt)
+                return super().ask(role, prompt)
+        self.app.make_llm = Spy
+        for role in ("", "marketer"):
+            seen.clear()
+            self.assertEqual(self.call("POST", "/research", {"question": demo.QUESTION, "files": FILES, "role": role})[0], 202)
+            job = self.finish()
+            counts.append((job["passed"], job["rejected"], job["removed"]))
+            for step, prompts in seen.items():
+                told = any("Reader: marketer" in p for p in prompts)
+                self.assertEqual(told, bool(role) and step in ("planner", "writer"), step)
+                self.assertEqual(any("Limits to mention" in p for p in prompts), bool(role) and step == "writer", step)
+            self.assertEqual("Written for: Marketer." in self.call("GET", f"/report/{job['report']}")[1], bool(role))
+        self.assertEqual(counts[0], counts[1])
+        self.call("POST", "/followup", {"report": job["report"], "question": "Q?", "role": "pm"})
+        self.assertIn("Reader: product manager", seen["writer"][-1])
+
+    def test_unknown_role_is_refused(self):
+        for bad in ("boss", 5, ["pm"]):
+            self.assertEqual(self.call("POST", "/research", {"question": "Q?", "files": FILES, "role": bad})[0], 400)
+        self.assertEqual(self.app.job["state"], "idle")
+
     def test_failures_are_explained(self):
         self.app.make_llm = Broken
         self.call("POST", "/research", {"question": "Q?", "files": FILES})

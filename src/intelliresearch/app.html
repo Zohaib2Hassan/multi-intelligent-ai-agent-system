@@ -20,6 +20,11 @@ textarea{width:100%;min-height:84px;padding:10px 12px;font:inherit;color:inherit
 #follow{margin-top:26px}#more{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px}
 .next{margin-top:16px}.tight{margin-top:0}#url{flex:1 1 220px;min-width:0;padding:9px 12px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
 #saved{margin-top:36px}#saved ul{list-style:none;padding:0;margin:8px 0 0}#saved li{padding:9px 0;border-top:1px solid var(--line)}#saved button{text-align:left;color:var(--fg);overflow-wrap:anywhere}
+#roles{border:0;padding:0;margin:0 0 20px;min-width:0}.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks label{margin:0;padding:7px 14px;font-weight:400;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.picks label:has(:checked){border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);font-weight:600}.picks label:has(:focus-visible){outline:2px solid var(--ok);outline-offset:2px}
+#roles .small{margin-top:8px}.picks input{position:absolute;opacity:0;pointer-events:none}.picks label{position:relative}
+#ideas{margin:10px 0 0}#ideas ul{list-style:none;padding:0;margin:4px 0 0}#ideas li{padding:3px 0}#ideas button{text-align:left;color:var(--fg)}
 #files{list-style:none;margin:0;padding:0}#files li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 #files:not(:empty){margin-top:12px}
 button{font:inherit;padding:9px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;cursor:pointer}
@@ -36,12 +41,18 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <main>
   <h1>Multi-Intelligent AI Agent System</h1>
-  <p class="mut">Ask a question about your documents. You get an answer with proof, and a list of what was rejected.</p>
+  <p class="mut">For analysts, marketers, product managers, creators and researchers. Ask a question about your documents. You get an answer with proof, and a list of what was rejected.</p>
   <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
 
   <form id="form">
+    <fieldset id="roles" hidden>
+      <legend>Who is the report for?</legend>
+      <div class="picks" id="picks"></div>
+      <div class="mut small">This changes what comes first in the report. The checks stay the same.</div>
+    </fieldset>
     <label for="question">Your question</label>
     <textarea id="question" maxlength="1000" placeholder="What was removed in the new version that can break my code?"></textarea>
+    <div id="ideas" class="small" hidden><span class="mut">Click a question to use it:</span><ul id="idealist"></ul></div>
     <div id="drop">
       <label for="pick">Your documents</label>
       <input id="pick" type="file" multiple accept=".txt,.md,.html,.htm,.pdf">
@@ -141,6 +152,29 @@ $("addurl").onclick = async () => {
 };
 $("url").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("addurl").click(); } };
 
+const role = () => document.querySelector("#picks input:checked")?.value || "";
+async function showRoles() {
+  const {roles} = await (await fetch("/roles")).json();
+  const ideas = questions => {
+    $("ideas").hidden = !questions.length;
+    $("idealist").replaceChildren(...questions.map(q => {
+      const li = document.createElement("li"), use = document.createElement("button");
+      use.type = "button"; use.className = "link"; use.textContent = q;
+      use.onclick = () => { $("question").value = q; $("question").focus(); };
+      li.append(use);
+      return li;
+    }));
+  };
+  $("picks").replaceChildren(...[{id: "", label: "Anyone", questions: []}, ...roles].map(r => {
+    const label = document.createElement("label"), input = document.createElement("input");
+    input.type = "radio"; input.name = "role"; input.value = r.id; input.checked = !r.id;
+    input.onchange = () => ideas(r.questions);
+    label.append(input, r.label);
+    return label;
+  }));
+  $("roles").hidden = false;
+}
+
 async function showSaved() {
   const {reports} = await (await fetch("/saved")).json();
   $("saved").hidden = !reports.length;
@@ -216,7 +250,7 @@ $("form").onsubmit = e => {
   e.preventDefault();
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
   if (!chosen.size) { say("Please add at least one document."); return $("pick").focus(); }
-  start("/research", {question: $("question").value, files: [...chosen].map(([name, {text, web}]) => ({name, text, web}))});
+  start("/research", {question: $("question").value, role: role(), files: [...chosen].map(([name, {text, web}]) => ({name, text, web}))});
 };
 $("quick").onclick = async () => {
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
@@ -234,7 +268,7 @@ $("follow").onsubmit = async e => {
   const report = current, box = $("reply");
   busy = true; buttons(); box.hidden = false; box.textContent = "Thinking";
   try {
-    const {sentences, removed} = await post("/followup", {report, question: $("more").value});
+    const {sentences, removed} = await post("/followup", {report, role: role(), question: $("more").value});
     if (report !== current) return;
     box.replaceChildren(...sentences.flatMap(s => [s.text, ...s.cites.map(id => {
       const link = document.createElement("button");
@@ -256,6 +290,7 @@ fetch("/status").then(r => r.json()).then(job => {
   if (job.state === "running") { busy = true; began = Date.now(); watch(); }
   buttons();
 });
+showRoles();
 showSaved();
 buttons();
 </script>

@@ -125,6 +125,9 @@ class ChatLLM:
                     self.tokens += (data.get("usage") or {}).get("total_tokens", 0)
                 return data["choices"][0]["message"]["content"] or ""
             except urllib.error.HTTPError as exc:
+                if exc.code == 429 and attempt == 4:
+                    raise LLMError("The AI provider says you have reached its limit (HTTP 429). Wait a minute and try again. If it "
+                                   "keeps happening, your daily limit may be used up.") from exc
                 if exc.code not in RETRY_CODES or attempt == 4:
                     raise LLMError(f"Model request failed: HTTP {exc.code} {exc.read(300)!r}") from exc
                 problem = f"HTTP {exc.code}"

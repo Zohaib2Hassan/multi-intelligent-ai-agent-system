@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html import escape
 
+from .roles import ROLES
 from .swarm import Result
 
 CSS = """
@@ -40,7 +41,8 @@ def render(result: Result, notice: str = "") -> str:
            f'<h1>{escape(board.question)}</h1>'
            f'<p class="mut">{len(admitted)} claims passed checking, {len(rejected)} were rejected'
            f'{f" ({len(second)} of them passed on a second try)" if second else ""}, '
-           f'{len(result.dropped)} drafted sentences were removed. {len(board.documents)} sources.</p>']
+           f'{len(result.dropped)} drafted sentences were removed. {len(board.documents)} source{"" if len(board.documents) == 1 else "s"}.'
+           f'{" Written for: " + ROLES[result.role]["label"] + "." if result.role else ""}</p>']
     if notice:
         out.append(f'<p class="note">{escape(notice)}</p>')
     if not result.sections:

@@ -16,6 +16,7 @@ from . import demo
 from .board import Board
 from .llm import ChatLLM, LLMError
 from .report import render
+from .roles import ROLES, check_role
 from .sources import fetch, html_text, pdf_text
 from .swarm import quick_answer, research, write
 
@@ -113,13 +114,13 @@ class App:
         llm.timeout = 15
         return llm
 
-    def follow_up(self, name: str, question: str) -> dict:
+    def follow_up(self, name: str, question: str, role: str = "") -> dict:
         """Answer from the checked claims of one report. The output gate checks each sentence again."""
         folder = EXAMPLE.parent if name == "example" else self.out / name
         file = folder / "blackboard.json"
         if not re.fullmatch(r"[\w-]+", name) or not file.is_file():
             raise ValueError("That report was not found.")
-        result = write(Board.load_checked(file, question), self.quick_llm())
+        result = write(Board.load_checked(file, question), self.quick_llm(), role=role)
         return {"sentences": [s for section in result.sections for s in section["sentences"]],
                 "removed": len(result.dropped)}
 
@@ -130,17 +131,17 @@ class App:
         except LLMError:
             return False
 
-    def start(self, question: str, documents: dict[str, str], llm, notice: str = "") -> bool:
+    def start(self, question: str, documents: dict[str, str], llm, notice: str = "", role: str = "") -> bool:
         with self.lock:
             if self.job["state"] == "running":
                 return False
             self.job = {"state": "running", "step": "plan"}
-        threading.Thread(target=self._run, args=(question, documents, llm, notice), daemon=True).start()
+        threading.Thread(target=self._run, args=(question, documents, llm, notice, role), daemon=True).start()
         return True
 
-    def _run(self, question, documents, llm, notice) -> None:
+    def _run(self, question, documents, llm, notice, role) -> None:
         try:
-            result = research(question, documents, llm, on_step=lambda s: self.job.update(step=s))
+            result = research(question, documents, llm, on_step=lambda s: self.job.update(step=s), role=role)
             name = time.strftime("app-%Y%m%d-%H%M%S")
             html = render(result, notice)
             folder = self.out / name
@@ -187,6 +188,9 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply(PAGE.read_text(encoding="utf-8"), kind="text/html", csp=PAGE_CSP)
             if self.path == "/status":
                 return self.reply({**app.job, "ready": app.ready(), "example": "example" in app.reports})
+            if self.path == "/roles":
+                return self.reply({"roles": [{"id": i, "label": r["label"], "questions": r["questions"]}
+                                             for i, r in ROLES.items()]})
             found = re.fullmatch(r"/report/([\w-]+)", self.path)
             html = app.report(found[1]) if found else None
             if html:
@@ -221,10 +225,11 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 elif self.path == "/followup":
                     data = json.loads(body)
                     question = read_question(data)
-                    return self.reply(app.follow_up(str(data.get("report")), question))
+                    return self.reply(app.follow_up(str(data.get("report")), question, check_role(data.get("role"))))
                 elif self.path == "/research":
-                    question, documents = read_request(json.loads(body))
-                    started = app.start(question, documents, app.make_llm())
+                    data = json.loads(body)
+                    question, documents = read_request(data)
+                    started = app.start(question, documents, app.make_llm(), role=check_role(data.get("role")))
                 else:
                     return self.reply({"error": "Not found."}, 404)
             except (ValueError, LLMError) as exc:

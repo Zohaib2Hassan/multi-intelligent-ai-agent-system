@@ -11,6 +11,7 @@ from .app import serve
 from .audit import audit, load_entries
 from .llm import ChatLLM, LLMError
 from .report import render
+from .roles import ROLES
 from .sources import load_folder
 from .swarm import Result, research
 
@@ -44,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("question")
     p.add_argument("--sources", type=Path, required=True)
     p.add_argument("--out", type=Path, default=Path("results/latest"))
+    p.add_argument("--for", dest="role", choices=ROLES, default="", help="who the report is for")
     p.add_argument("--workers", type=int, default=4, choices=range(1, 17), metavar="1-16")
     p = commands.add_parser("audit", help="check a finished Irys blackboard")
     p.add_argument("boards", type=Path, nargs="+")
@@ -59,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
             for reason in skipped:
                 print(f"Skipped {reason}", file=sys.stderr)
             llm = ChatLLM.from_env()
-            _publish(research(args.question, documents, llm, args.workers), args.out)
+            _publish(research(args.question, documents, llm, args.workers, role=args.role), args.out)
             print(f"Model: {llm.model}  Tokens: {llm.tokens}")
         else:
             results = {}

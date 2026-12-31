@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 from .board import Board, Entry
 from .llm import LLM, LLMError
+from .roles import check_role, for_reader
 from .verify import best_parts, check_claim, label, missing_numbers, named_versions, passages, tokens, without_known_names
 
 CHUNK_CHARS = 12_000
@@ -86,6 +87,7 @@ class Result:
     board: Board
     sections: list[dict] = field(default_factory=list)
     dropped: list[dict] = field(default_factory=list)   # writer sentences the gate removed
+    role: str = ""
 
 
 def chunks(text: str) -> list[str]:
@@ -111,8 +113,8 @@ def _list(value) -> list:
     return value if isinstance(value, list) else []
 
 
-def plan(board: Board, llm: LLM) -> None:
-    reply = llm.ask("planner", PLANNER.format(question=board.question, sources=list(board.documents)))
+def plan(board: Board, llm: LLM, role: str = "") -> None:
+    reply = llm.ask("planner", PLANNER.format(question=for_reader(board.question, role), sources=list(board.documents)))
     questions = [q for q in _list(reply.get("questions")) if isinstance(q, str) and q.strip()][:5]
     for i, text in enumerate(questions or [board.question], 1):
         board.signals.append({"id": f"s{i}", "type": "question", "content": text, "status": "open"})
@@ -228,9 +230,9 @@ def _wrong_version(text: str, heading: str, entries: list[Entry], documents: dic
     return ""
 
 
-def write(board: Board, llm: LLM, gate: bool = True) -> Result:
+def write(board: Board, llm: LLM, gate: bool = True, role: str = "") -> Result:
     """gate=False publishes the draft unchecked. It exists only for the benchmark."""
-    result = Result(board)
+    result = Result(board, role=role)
     admitted: dict[str, Entry] = {e.id: e for e in board.admitted()}
     if not admitted:
         return result
@@ -238,7 +240,7 @@ def write(board: Board, llm: LLM, gate: bool = True) -> Result:
                "contradicts": e.contradicts,
                "stage": "proposed" if e.proposed else "fact"} for e in admitted.values()]
     reply = llm.ask("writer", WRITER.format(
-        question=board.question, claims=json.dumps(claims, ensure_ascii=False)))
+        question=for_reader(board.question, role, headings=True), claims=json.dumps(claims, ensure_ascii=False)))
     for section in _list(reply.get("sections")):
         if not isinstance(section, dict):
             continue
@@ -293,12 +295,13 @@ def quick_answer(question: str, llm: LLM) -> str:
 
 
 def research(question: str, documents: dict[str, str], llm: LLM, workers: int = 4,
-             on_step=lambda name: None) -> Result:
+             on_step=lambda name: None, role: str = "") -> Result:
     """on_step is called with the name of each step as it starts."""
     if not documents:
         raise ValueError("No readable sources were given.")
+    check_role(role)
     board = Board(question, documents)
-    for name, step in (("plan", lambda: plan(board, llm)), ("read", lambda: read(board, llm, workers)),
+    for name, step in (("plan", lambda: plan(board, llm, role)), ("read", lambda: read(board, llm, workers)),
                        ("verify", lambda: verify(board)), ("repair", lambda: repair(board, llm)),
                        ("challenge", lambda: challenge(board, llm))):
         on_step(name)
@@ -309,4 +312,4 @@ def research(question: str, documents: dict[str, str], llm: LLM, workers: int = 
     for signal in board.signals:
         signal["status"] = "addressed" if signal["id"] in answered else "open"
     on_step("write")
-    return write(board, llm)
+    return write(board, llm, role=role)
