@@ -49,7 +49,7 @@ class Ecosystem(unittest.TestCase):
         self.assertTrue({("planner", "reader"), ("reader", "checker"), ("skeptic", "writer"), ("gate", "writer")} <= pairs)
         facts = self.store.rows("select * from knowledge")
         self.assertEqual(len(facts), 3)
-        self.assertNotIn("330", str(facts))
+        self.assertNotIn("330", str([(f["claim"], f["quote"]) for f in facts]))   # not the times, which hold random digits
         self.assertEqual(sum(f["disputed"] for f in facts), 2)
         self.report()   # the same facts again are updated, not copied
         self.assertEqual(len(self.store.rows("select * from knowledge")), 3)
