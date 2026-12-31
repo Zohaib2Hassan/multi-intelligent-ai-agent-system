@@ -17,7 +17,7 @@ from .board import Board
 from .llm import ChatLLM, LLMError
 from .report import CSS, render
 from .roles import ROLES, check_role
-from .sources import fetch, html_text, pdf_text
+from .sources import fetch, html_text, look_up, pdf_text
 from .swarm import quick_answer, research, write
 
 PAGE = Path(__file__).with_name("app.html")
@@ -222,8 +222,18 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         raise ValueError("Please type a web link.")
                     name, text = fetch(data["url"])
                     return self.reply({"name": name, "text": text})
+                elif self.path == "/topic":
+                    data = json.loads(body)
+                    if not isinstance(data, dict) or not isinstance(data.get("topic"), str):
+                        raise ValueError("Please type a topic.")
+                    name, text, shortened = look_up(data["topic"])
+                    return self.reply({"name": name, "text": text, "shortened": shortened})
                 elif self.path == "/quick":
-                    return self.reply({"answer": quick_answer(read_question(json.loads(body)), app.quick_llm())})
+                    data = json.loads(body)
+                    question, detailed = read_question(data), data.get("detailed") is True
+                    llm = app.quick_llm()
+                    llm.timeout = 30 if detailed else llm.timeout
+                    return self.reply({"answer": quick_answer(question, llm, detailed)})
                 elif self.path == "/followup":
                     data = json.loads(body)
                     question = read_question(data)

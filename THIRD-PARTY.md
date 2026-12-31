@@ -7,6 +7,8 @@ The MIT licence in `LICENSE` covers this project's own work, not the material be
   The HTML was converted to plain text; nothing else was changed.
 - `experiments/` and `examples/` contain quotations from the Python documentation, PEP 594, the Git documentation (GPL-2.0,
   https://git-scm.com) and Irys Stateful Swarms.
+- The app can fetch Wikipedia articles when you ask it to. None are included here. Their text is under CC BY-SA 4.0, so credit
+  Wikipedia if you publish parts of a report made from one.
 - `datasets/irys/` holds documents from https://github.com/dl1683/irys-stateful-swarms, under this licence:
 
 ```text

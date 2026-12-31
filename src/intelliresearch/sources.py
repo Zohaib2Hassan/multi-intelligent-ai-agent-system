@@ -3,14 +3,20 @@ from __future__ import annotations
 
 import io
 import ipaddress
+import json
+import re
 import socket
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlencode, urlparse
+
+from .llm import _OPENER
 
 MAX_BYTES = 5_000_000
+MAX_ARTICLE = 60_000   # characters. Longer articles would use up a free AI key's limit per minute.
+WIKIPEDIA = "https://en.wikipedia.org/w/api.php?"
 
 
 class _Text(HTMLParser):
@@ -106,6 +112,32 @@ def fetch(url: str) -> tuple[str, str]:
     if not text.strip():
         raise ValueError("The page has no readable text. It may need a browser to load.")
     return unquote(final.netloc + final.path).rstrip("/"), text
+
+
+def look_up(topic: str) -> tuple[str, str, bool]:
+    """Return (name, text, shortened) for the English Wikipedia article that best matches a topic."""
+    topic = topic.strip()
+    if not topic:
+        raise ValueError("Please type a topic.")
+    if len(topic) > 200:
+        raise ValueError("Please use a shorter topic, such as solar panels.")
+    query = urlencode({"action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrsearch": topic,
+                       "gsrlimit": 1, "prop": "extracts", "explaintext": 1})
+    request = urllib.request.Request(WIKIPEDIA + query, headers={"User-Agent": "IntelliResearch/0.1"})
+    try:
+        with _OPENER.open(request, timeout=20) as response:
+            data = json.loads(response.read(MAX_BYTES))
+    except (OSError, ValueError) as exc:
+        raise ValueError("Wikipedia could not be reached. Please try again in a minute.") from exc
+    pages = (data.get("query") or {}).get("pages") or []
+    text = pages[0].get("extract", "") if pages else ""
+    text = re.split(r"\n== (?:See also|References|Notes|Further reading|External links) ==", text)[0].strip()
+    if not text:
+        raise ValueError(f"No Wikipedia article was found for {topic}. Try other words.")
+    shortened = len(text) > MAX_ARTICLE
+    if shortened:
+        text = text[:MAX_ARTICLE].rpartition("\n")[0]
+    return f"Wikipedia: {pages[0]['title']}", text, shortened
 
 
 def load_folder(folder: Path) -> tuple[dict[str, str], list[str]]:

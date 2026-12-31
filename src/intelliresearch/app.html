@@ -21,7 +21,7 @@ a{color:var(--ink)}
 .desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:48px;align-items:start;margin-top:36px}
 label,legend{display:block;padding:0;margin:0 0 8px;font:600 17px/1.3 var(--head)}
 fieldset{border:0;padding:0;margin:0 0 28px;min-width:0}
-textarea,input[type=url],#more{width:100%;padding:11px 13px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px}
+textarea,input[type=url],#topic,#more{width:100%;padding:11px 13px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px}
 textarea{display:block;min-height:96px;font-size:18px;resize:vertical}
 ::placeholder{color:var(--mut);opacity:1}
 
@@ -38,7 +38,7 @@ textarea{display:block;min-height:96px;font-size:18px;resize:vertical}
 #drop.over{border:1px solid var(--ink);background:var(--card)}
 #pick{font:inherit;color:transparent;max-width:100%;margin-bottom:6px}
 #pick::file-selector-button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);cursor:pointer}
-.next{margin-top:20px}
+.next{margin-top:20px}.hint{margin-top:8px}
 .join{display:flex;gap:8px}.join input{flex:1 1 0;min-width:0}.join button{flex:none}
 #files{list-style:none;margin:0;padding:0}#files:not(:empty){margin-top:16px}
 #files li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
@@ -112,6 +112,9 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
         <div class="mut small">Choose files or drop them here: .txt, .md, .html or .pdf, up to 20.</div>
         <label for="url" class="next">Or add a web page</label>
         <div class="join"><input id="url" type="url" placeholder="https://"><button type="button" id="addurl">Add page</button></div>
+        <label for="topic" class="next">Or look up any topic</label>
+        <div class="join"><input id="topic" maxlength="200" placeholder="Solar panels"><button type="button" id="addtopic">Add article</button></div>
+        <div class="mut small hint">Adds the best match from English Wikipedia. Anyone can edit Wikipedia, so check important facts elsewhere too.</div>
         <ul id="files"></ul>
       </div>
       <p class="mut small privacy">The text of your documents is sent to the AI provider set up on this computer, normally Google Gemini. Do not add private documents.</p>
@@ -154,8 +157,9 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
 
   <section id="quickbox" hidden>
     <h2 id="quicktitle" tabindex="-1">Quick answer</h2>
-    <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, add documents and click Make my report.</p>
+    <p class="bad small">Not checked. This comes from the AI's own knowledge, so it can be wrong or out of date. For an answer with proof, add documents or look up a topic, then click Make my report.</p>
     <div id="quicktext" class="answer"></div>
+    <div class="row"><button type="button" id="detail">More detail</button></div>
   </section>
 
   <section id="result" hidden>
@@ -179,17 +183,17 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
 <script>
 const $ = id => document.getElementById(id), chosen = new Map();
 const STEPS = [...document.querySelectorAll("#steps li")];
-let ready = false, busy = false, began = 0, current = "";
+let ready = false, busy = false, began = 0, current = "", asked = "";
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
+function buttons() { $("go").disabled = $("quick").disabled = $("ask").disabled = $("detail").disabled = busy || !ready; $("demo").disabled = $("example").disabled = busy; }
 function working(on) { $("working").hidden = !on; $("sample").hidden = on; }
 function say(text) { $("message").textContent = text || ""; }
 
 function list() {
-  $("files").replaceChildren(...[...chosen].map(([name, {size}]) => {
+  $("files").replaceChildren(...[...chosen].map(([name, {size, part}]) => {
     const li = document.createElement("li"), label = document.createElement("span"), remove = document.createElement("button");
-    label.textContent = `${name} (${Math.max(1, Math.round(size / 1000))} KB)`;
+    label.textContent = `${name} (${Math.max(1, Math.round(size / 1000))} KB${part ? ", first part of a long article" : ""})`;
     remove.type = "button"; remove.className = "link"; remove.textContent = "Remove";
     remove.setAttribute("aria-label", `Remove ${name}`);
     remove.onclick = () => { chosen.delete(name); list(); };
@@ -222,6 +226,18 @@ $("addurl").onclick = async () => {
   } catch (error) { explain(error); }
   $("addurl").disabled = false; $("addurl").textContent = "Add page";
 };
+$("addtopic").onclick = async () => {
+  if (!$("topic").value.trim()) { say("Please type a topic."); return $("topic").focus(); }
+  say(); $("addtopic").disabled = true; $("addtopic").textContent = "Adding";
+  try {
+    const page = await post("/topic", {topic: $("topic").value});
+    chosen.set(page.name, {text: page.text, size: page.text.length, web: true, part: page.shortened});
+    if (!$("question").value.trim()) $("question").value = `What are the most important facts in the article "${page.name.replace("Wikipedia: ", "")}"?`;
+    $("topic").value = ""; list();
+  } catch (error) { explain(error); }
+  $("addtopic").disabled = false; $("addtopic").textContent = "Add article";
+};
+$("topic").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("addtopic").click(); } };
 $("url").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("addurl").click(); } };
 
 const role = () => document.querySelector("#picks input:checked")?.value || "";
@@ -328,10 +344,18 @@ $("quick").onclick = async () => {
   if (!$("question").value.trim()) { say("Please type a question."); return $("question").focus(); }
   say(); busy = true; buttons(); $("quickbox").hidden = true; $("quick").textContent = "Thinking";
   try {
-    $("quicktext").textContent = (await post("/quick", {question: $("question").value})).answer;
+    asked = $("question").value;
+    $("quicktext").textContent = (await post("/quick", {question: asked})).answer; $("detail").hidden = false;
     $("result").hidden = true; $("quickbox").hidden = false; $("quicktitle").focus();
   } catch (error) { explain(error); }
   busy = false; buttons(); $("quick").textContent = "Quick answer from AI";
+};
+
+$("detail").onclick = async () => {
+  say(); busy = true; buttons(); $("detail").textContent = "Thinking";
+  try { $("quicktext").textContent = (await post("/quick", {question: asked, detailed: true})).answer; $("detail").hidden = true; }
+  catch (error) { explain(error); }
+  busy = false; buttons(); $("detail").textContent = "More detail";
 };
 
 $("follow").onsubmit = async e => {

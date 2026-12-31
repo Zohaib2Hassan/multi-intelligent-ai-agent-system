@@ -104,6 +104,30 @@ class LocalApp(unittest.TestCase):
         self.assertEqual((name, text.split()), ("example.com/a b", ["T", "Café"]))
         self.assertEqual(read_request({"question": "Q", "files": [{"name": name, "text": text, "web": True}]})[1], {name: text})
 
+    def test_topic_becomes_a_document(self):
+        def wiki(pages):
+            return mock.patch.object(sources._OPENER, "open", lambda *a, **k: BytesIO(json.dumps({"query": {"pages": pages}}).encode()))
+        with wiki([{"title": "Tea", "extract": "Tea is a drink.\n== References ==\nBook"}]):
+            self.assertEqual(self.call("POST", "/topic", {"topic": "tea"}),
+                             (200, {"name": "Wikipedia: Tea", "text": "Tea is a drink.", "shortened": False}))
+        with wiki([{"title": "Tea", "extract": "Tea is a drink.\n" * 9000}]):
+            _, text, shortened = sources.look_up("tea")
+            self.assertTrue(shortened and len(text) <= sources.MAX_ARTICLE and text.endswith("drink."))
+        with wiki([]):
+            self.assertEqual(self.call("POST", "/topic", {"topic": "zzqx"})[0], 400)
+        for bad in ("", "x" * 201, 5, None):
+            self.assertEqual(self.call("POST", "/topic", {"topic": bad})[0], 400)
+        with mock.patch.object(sources._OPENER, "open", side_effect=OSError), self.assertRaisesRegex(ValueError, "could not be reached"):
+            sources.look_up("tea")
+
+    def test_detailed_quick_answer(self):
+        prompts = []
+        self.app.make_llm = lambda: mock.Mock(ask=lambda role, prompt: prompts.append(prompt) or {"answer": "Yes.", "example": " Tea. ", "limits": 5})
+        self.assertEqual([self.call("POST", "/quick", {"question": "Q?", "detailed": d})[1]["answer"] for d in (False, True)],
+                         ["Yes.", "Yes.\n\nTea."])
+        self.assertIn("at most 150 words", prompts[0])
+        self.assertIn("four parts", prompts[1])
+
     def test_redirect_to_a_private_address_is_refused(self):
         with self.assertRaises(ValueError):
             sources._Redirects().redirect_request(None, None, 302, "", {}, "http://127.0.0.1/")

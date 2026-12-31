@@ -280,18 +280,23 @@ def write(board: Board, llm: LLM, gate: bool = True, role: str = "") -> Result:
     return result
 
 
-QUICK = """Answer the question in plain text, in at most 150 words, in the language of the question. If you are not sure, or the
+QUICK = """Answer the question in plain text, in the language of the question. If you are not sure, or the
 answer may have changed recently, say so. Do not invent sources, links or quotes.
 Question: {question}
-Return JSON: {{"answer": "..."}}"""
+{shape}"""
+SHORT = 'Use at most 150 words.\nReturn JSON: {"answer": "..."}'
+DETAILED = """Give a detailed answer in four parts. Each part is one paragraph of 4 to 6 full sentences, without Markdown.
+Return JSON: {"answer": "the direct answer, with the key facts", "explanation": "how or why, step by step",
+"example": "a concrete example", "limits": "exceptions, common mistakes, and what is uncertain"}"""
 
 
-def quick_answer(question: str, llm: LLM) -> str:
+def quick_answer(question: str, llm: LLM, detailed: bool = False) -> str:
     """The model's own answer. Nothing here is checked, so callers must say so."""
-    answer = llm.ask("quick", QUICK.format(question=question)).get("answer")
-    if not isinstance(answer, str) or not answer.strip():
+    reply = llm.ask("quick", QUICK.format(question=question, shape=DETAILED if detailed else SHORT))
+    parts = [reply.get(k) for k in ("answer", "explanation", "example", "limits")[:4 if detailed else 1]]
+    if not isinstance(parts[0], str) or not parts[0].strip():
         raise LLMError("The model gave no answer. Please try again.")
-    return answer.strip()
+    return "\n\n".join(p.strip() for p in parts if isinstance(p, str) and p.strip())
 
 
 def research(question: str, documents: dict[str, str], llm: LLM, workers: int = 4,

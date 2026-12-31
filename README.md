@@ -35,7 +35,9 @@ question, add your documents and read the report. On other systems, run `PYTHONP
   `py -3 -m pip install pypdf`.
 - **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
   through the output gate again. If the claims do not answer the question, it says so.
-- **Quick answer from AI** needs no documents. It is the model's own answer and is marked "Not checked".
+- **Or look up any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
+  almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
+- **Quick answer from AI** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".
 - **Saved reports** lists your earlier reports.
 - **Make my report** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
   [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.
@@ -119,7 +121,8 @@ That bug has since been fixed, but the fix has not been benchmarked.
 - The code checks prove a quote exists, not that it means what the claim says. The Skeptic judges that, and
   it is a model that can be wrong.
 - A source can itself be wrong. This system checks faithfulness to sources, not truth.
-- It reads web pages you give it, but does not search the web. It cannot read scanned PDFs.
+- It reads web pages you give it and can look up one Wikipedia article at a time, but does not search the rest of the web. Wikipedia
+  can be wrong, and the checks only show that a claim matches the article. It cannot read scanned PDFs.
 - The second try was added after both benchmarks and has only been checked on development data, not benchmarked.
 - It does not notice when two sources describe different versions of the same thing. On the Irys documents it
   reports both $4.64 and $1.30 per task without explaining that they come from different benchmark runs.
