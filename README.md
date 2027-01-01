@@ -27,20 +27,20 @@ report with the reason.
 ## Open the app
 
 Needs Python 3.12 or newer. On Windows, double-click **`Start App.bat`**. Your browser opens a page where you type a
-question and choose **Search and answer**, or add your own documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
+question and press Enter, or add your own documents and read the report. On other systems, run `PYTHONPATH=src python3 -m intelliresearch app`.
 
-- **Search and answer** finds public sources by itself. See [below](#search).
-- **Who is the report for?** Choose analyst, marketer, product manager, creator or researcher. See [below](#made-for-five-kinds-of-work).
+- **Search** finds public sources by itself. See [below](#search).
+- **For anyone:** choose who the report is for: analyst, marketer, product manager, creator or researcher. See [below](#made-for-five-kinds-of-work).
 - **Run the offline demo** and **See the Python example** need no API key.
-- Add `.txt`, `.md`, `.html` or `.pdf` files, or paste the link of a public web page. PDF needs one optional package:
+- **Add files**, or drop them on the question box: `.txt`, `.md`, `.html` or `.pdf` files, or the link of a public web page. PDF needs one optional package:
   `py -3 -m pip install pypdf`.
 - **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
   through the output gate again. If the claims do not answer the question, it says so.
-- **Or look up any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
+- **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
-- **Quick answer from AI** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".
-- **Saved reports** lists your earlier reports.
-- **Report from my documents** needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
+- **Quick** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".
+- **Saved reports** lists your earlier reports. Type in the box above it to find one.
+- **Documents** uses only what you add. It needs `GEMINI_API_KEY`. The text of your documents is sent to the model provider.
   [`examples/try-me/library-notice.txt`](examples/try-me/library-notice.txt) is an invented document to try it with.
 
 The app runs only on your computer: it accepts connections from this computer alone and refuses other websites.
@@ -99,7 +99,7 @@ role cannot get a rejected claim into the report. The roles have been tried by h
 
 The **Control page** in the app shows 29 agents: ten that make reports and answers, seven that search, and twelve specialists. You can add your own.
 
-- **Ask the specialist team:** a Coordinator picks up to three specialists, gives each a part, lets them object to each other's
+- **Team:** a Coordinator picks up to three specialists, gives each a part, lets them object to each other's
   answers, and joins the result. The answer is marked "Not checked by code".
 - **Shared knowledge:** claims that pass every check are saved with their quote, source and date. The team can use them.
 - **Messages and numbers:** each hand-over, request, failure, time and token count is recorded in `results/system.db` on your computer.

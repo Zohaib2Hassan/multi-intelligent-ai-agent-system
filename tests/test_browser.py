@@ -1,9 +1,9 @@
-"""The Files page in a real browser, with a scripted AI. Needs playwright and Chrome, otherwise it is skipped. No AI key."""
+"""The pages in a real browser, with a scripted AI. Needs playwright and Chrome, otherwise it is skipped. No AI key."""
 import sys, tempfile, threading, unittest
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parents[1] / p) for p in ("src", "evals", "tests")]
 import make_files as made
-from intelliresearch import formats
+from intelliresearch import demo, formats
 from intelliresearch.app import App, make_server
 from test_files import NOTICE, Model
 
@@ -17,7 +17,9 @@ DROP = """files => { const d = new DataTransfer(); for (const [name, bytes] of f
 
 
 @unittest.skipUnless(sync_playwright, "needs playwright")
-class FilesPage(unittest.TestCase):
+class Page(unittest.TestCase):
+    path, llm = "/", demo.ScriptedLLM
+
     @classmethod
     def setUpClass(cls):
         cls.play = sync_playwright().start()
@@ -31,7 +33,7 @@ class FilesPage(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(folder.cleanup)
-        self.app = App(Path(folder.name), lambda: Model({"sentences": [NOTICE]}))
+        self.app = App(Path(folder.name), self.llm)
         self.addCleanup(self.app.files.pool.shutdown)
         server = make_server(self.app, 0)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -41,7 +43,70 @@ class FilesPage(unittest.TestCase):
         self.problems = []
         self.page.on("pageerror", lambda e: self.problems.append(str(e)))
         self.page.on("dialog", lambda d: d.accept())
-        self.page.goto(f"http://127.0.0.1:{server.server_port}/files")
+        self.page.goto(f"http://127.0.0.1:{server.server_port}{self.path}")
+
+
+class AskPage(Page):
+    def add(self, *files):
+        self.page.evaluate(DROP.replace("#drop", "#composer"), [[n, list(t.encode())] for n, t in files])
+
+    def test_documents_to_a_report_and_back(self):
+        page = self.page
+        expect(page.locator("#key")).to_have_text("AI connected")
+        self.add(*demo.SOURCES.items())
+        expect(page.locator("#files li")).to_have_count(len(demo.SOURCES))
+        expect(page.get_by_label("Documents", exact=True)).to_be_checked()   # chosen by itself
+        page.click("#attach"); expect(page.locator("#drop")).to_be_visible()
+        page.fill("#question", demo.QUESTION); page.press("#question", "Enter")
+        expect(page.locator("#result")).to_be_visible(timeout=15000)
+        expect(page.locator("#drop")).to_be_hidden()   # it would cover the report
+        expect(page.locator("#numbers")).to_contain_text("3 claims passed, 3 rejected")
+        expect(page.locator("#thread")).to_have_text(demo.QUESTION); expect(page.locator("#welcome")).to_be_hidden()
+        expect(page.locator("#savedlist button")).to_have_count(1)
+        page.click("#new")
+        expect(page.locator("#welcome")).to_be_visible(); expect(page.locator("#result")).to_be_hidden()
+        expect(page.locator("#files li")).to_have_count(0); expect(page.get_by_label("Search", exact=True)).to_be_checked()
+        page.fill("#find", "zzz"); expect(page.locator("#savedlist li")).to_be_hidden()
+        page.fill("#find", demo.QUESTION[:9].upper()); page.locator("#savedlist button").click()
+        expect(page.locator("#result")).to_be_visible(); expect(page.locator("#savedlist [aria-current]")).to_have_count(1)
+        self.assertEqual(self.problems, [])
+
+    def test_each_kind_of_answer_calls_its_own_service(self):
+        called = []
+        self.page.route("**/*", lambda r: (called.append((r.request.url.rsplit("/", 1)[1], r.request.post_data_json)), r.fulfill(status=400, json={"error": "stop"})) if r.request.method == "POST" else r.continue_())
+        self.page.select_option("#role", "analyst")
+        for name, path in (("Search", "search"), ("Quick", "quick"), ("Team", "team")):
+            self.page.get_by_text(name, exact=True).and_(self.page.locator("#modes label")).click()
+            self.page.fill("#question", f"Q {name}"); self.page.click("#send")
+            expect(self.page.locator("#message")).to_have_text("stop"); expect(self.page.locator("#send")).to_be_enabled()
+            self.assertEqual((called[-1][0], called[-1][1]["question"]), (path, f"Q {name}"))
+        self.assertEqual((len(called), called[0][1]["role"]), (3, "analyst"))
+
+    def test_missing_question_or_document_is_explained(self):
+        self.page.click("#send"); expect(self.page.locator("#message")).to_have_text("Please type a question.")
+        self.page.fill("#question", "Q"); self.page.locator("#modes label", has_text="Documents").click(); self.page.click("#send")
+        expect(self.page.locator("#message")).to_contain_text("add at least one document"); expect(self.page.locator("#drop")).to_be_visible()
+
+    def test_menu_and_phone(self):
+        for name, title in (("Files", "Ask your files"), ("Control page", "Your agents"), ("Ask", "What do you want to know?")):
+            self.page.locator("#side").get_by_role("link", name=name, exact=True).click()
+            expect(self.page.locator("h1")).to_have_text(title); expect(self.page.locator("#side [aria-current]")).to_have_text(name)
+        self.page.locator("#side").get_by_role("link", name="Activity").click()
+        expect(self.page.get_by_role("heading", name="Activity")).to_be_in_viewport()
+        for path in ("/", "/files", "/system"):
+            self.page.set_viewport_size({"width": 375, "height": 800}); self.page.goto(self.page.url.split("/", 3)[0] + "//" + self.page.url.split("/", 3)[2] + path)
+            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375, path)
+        self.page.goto(self.page.url.rsplit("/", 1)[0] + "/")
+        expect(self.page.locator("#new")).to_be_hidden(); self.page.click("#fold"); expect(self.page.locator("#new")).to_be_in_viewport()
+        self.page.click("#new"); expect(self.page.locator("#new")).to_be_hidden(); expect(self.page.locator("#send")).to_be_in_viewport()
+        self.assertEqual(self.problems, [])
+
+
+class FilesPage(Page):
+    path, llm = "/files", staticmethod(lambda: Model({"sentences": [NOTICE]}))
+
+    def setUp(self):
+        super().setUp()
         expect(self.page.locator("#mine")).to_contain_text("No files yet")
 
     def drop(self, *names):

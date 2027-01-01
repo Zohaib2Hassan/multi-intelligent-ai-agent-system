@@ -5,25 +5,28 @@
 <title>Control page</title>
 <!--style-->
 <style>
-section{margin-top:52px}section>p{max-width:75ch;margin-top:6px}
+section{margin-top:52px}#changes{margin-top:32px}section>p{max-width:75ch;margin-top:6px}
 .wrap{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;vertical-align:top;padding:10px 18px 10px 0;border-top:1px solid var(--line)}th{border:0;font:600 15px/1.3 var(--head);white-space:nowrap}
 td.n,th.n{text-align:right}td:first-child{min-width:210px}
 .list{list-style:none;padding:0;margin:14px 0 0;max-width:90ch}.list li{padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.box{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:4px;max-width:90ch;overflow-wrap:anywhere}
-select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;max-width:100%}
+.box{margin-top:14px;padding:18px 20px;background:var(--card);border-radius:9px;max-width:90ch;overflow-wrap:anywhere}
+select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;max-width:100%}
 .row label{margin:0}.list mark{font-family:var(--source);font-size:17px}#task{margin-top:18px;min-height:26px;font-weight:600}
 #numbers{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px}
 </style>
+<div class="shell">
+<!--side-->
+<div class="col">
+<header class="top"><strong>Control page</strong><a class="wine" href="/">New question</a></header>
 <main>
-  <nav><a href="/">Ask</a><a href="/files">Files</a><strong>Control page</strong></nav>
   <h1>Your agents</h1>
   <p class="lead">See what every agent did, what they shared, and which changes wait for you. All numbers are from real work on this computer.</p>
   <div id="numbers"></div>
   <p id="task" role="status"></p>
   <p id="message" class="bad" role="alert"></p>
 
-  <section><h2>Changes</h2>
+  <section id="changes"><h2>Changes</h2>
     <p class="mut">Each change is tested on an invented case with known answers. One case is weak evidence, so you decide. The rules that check quotes and numbers cannot be changed here.</p>
     <div id="proposals"></div>
     <div class="row"><label for="improve">Improve</label><select id="improve" class="who"></select><button id="doimprove">Test a new instruction</button></div>
@@ -33,14 +36,14 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
       <select id="hours"><option value="6">every 6 hours</option><option value="24">every day</option><option value="168">every week</option><option value="0">never</option></select><span id="checked" class="mut small"></span></div>
   </section>
 
-  <section><h2>AI providers</h2>
+  <section id="providers-part"><h2>AI providers</h2>
     <p class="mut">Agents can use any connected provider. To connect one, save its key under the name shown and start the app again. Keys stay on this computer and are never shown here.</p>
     <ul id="providers" class="list"></ul>
     <div class="row"><label for="backup">If a model fails or reaches its limit, use</label><select id="backup"></select></div>
     <p class="mut small">The backup model gets the same text, including your documents. Another provider may charge for it.</p>
   </section>
 
-  <section><h2>Search</h2>
+  <section id="search-part"><h2>Search</h2>
     <p class="mut">The search planner decides by itself whether a question needs a search, and which agents should look.</p>
     <div class="wrap"><table id="finders"></table></div>
     <div class="row"><label for="google">Google Search</label><select id="google"><option value="">off</option><option value="on">on</option></select></div>
@@ -53,7 +56,7 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
     <h3>Last searches</h3><ul id="searches" class="list"></ul>
   </section>
 
-  <section><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
+  <section id="agents"><h2>Agents that make reports</h2><div class="wrap"><table id="report"></table></div></section>
   <section><h2>Agents for your files</h2><div class="wrap"><table id="filers"></table></div></section>
   <section><h2>Specialist team</h2><div class="wrap"><table id="team"></table></div>
     <form id="add" class="row"><label for="name">Add an agent</label><input id="name" maxlength="40" placeholder="Law"><input id="focus" maxlength="200" aria-label="Field of work" placeholder="contracts and regulations"><button>Add agent</button></form>
@@ -62,8 +65,10 @@ select,input{padding:9px 12px;font:inherit;color:inherit;background:var(--card);
   <section><h2>Shared knowledge</h2><p class="mut">Facts from your reports that passed every check. The team can use them. They match their document, but the document can be wrong.</p>
     <ul id="knowledge" class="list"></ul><div class="row"><button id="clear">Clear all shared knowledge</button></div></section>
   <section><h2>Versions</h2><ul id="versions" class="list"></ul></section>
-  <section><h2>Activity</h2><ul id="events" class="list"></ul></section>
+  <section id="activity"><h2>Activity</h2><ul id="events" class="list"></ul></section>
 </main>
+</div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
@@ -152,7 +157,7 @@ $("google").onchange = () => act("google", {on: $("google").value === "on"});
 $("follow").onsubmit = async e => { e.preventDefault(); if (await act("watch", {source: $("where").value, query: $("topic").value, hours: Number($("often").value)})) $("topic").value = ""; };
 $("clear").onclick = () => { if (confirm("Remove all shared facts? Your saved reports stay.")) act("forget", {all: true}); };
 $("add").onsubmit = async e => { e.preventDefault(); if (await act("add", {name: $("name").value, focus: $("focus").value})) e.target.reset(); };
-load();
+load().then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());   // the menu links here before the tables are filled
 const news = new EventSource("/events");   // every event refreshes the page
 let soon; news.onmessage = () => { clearTimeout(soon); soon = setTimeout(load, 300); };
 </script>

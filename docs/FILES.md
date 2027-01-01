@@ -20,7 +20,7 @@ Open the app and choose **Files**. Add files, choose the ones you need, and ask.
 4. The **File checker** (a second AI request) sees only sentences and quotes. A sentence without a clear yes is removed. You can read the removed ones and the reason.
 5. If nothing is left, the app says that the files do not answer this, and shows the closest places.
 
-"Worked out" marks a conclusion of the AI. General knowledge is never mixed in. For that, use **Quick answer from AI** on the Ask page.
+"Worked out" marks a conclusion of the AI. General knowledge is never mixed in. For that, use **Quick** on the Ask page.
 
 Tasks: question, summary, simple explanation, side-by-side comparison, study guide, assignment checklist, code review (the code is never run), and calculations over tables: sum, average, median,
 lowest, highest, count, different values, standard deviation, correlation, conditions and groups.

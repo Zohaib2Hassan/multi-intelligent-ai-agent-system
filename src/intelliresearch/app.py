@@ -483,14 +483,11 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
         def do_GET(self):
             if not self.is_local():
                 return self.reply({"error": "Not allowed."}, 403)
-            if self.path == "/":
-                return self.reply(PAGE.read_text(encoding="utf-8"), kind="text/html", csp=PAGE_CSP)
-            if self.path == "/system":
-                style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
-                return self.reply(SYSTEM_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
-            if self.path == "/files":
-                style = re.search(r"<style>.*?</style>", PAGE.read_text(encoding="utf-8"), re.DOTALL)[0]
-                return self.reply(FILES_PAGE.read_text(encoding="utf-8").replace("<!--style-->", style), kind="text/html", csp=PAGE_CSP)
+            if file := {"/": PAGE, "/system": SYSTEM_PAGE, "/files": FILES_PAGE}.get(self.path):   # all pages share the look and the menu of the first one
+                first, page = PAGE.read_text(encoding="utf-8"), file.read_text(encoding="utf-8")
+                for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
+                    page = page.replace(mark, re.search(part, first, re.DOTALL)[0])
+                return self.reply(page.replace(f'<a href="{self.path}">', f'<a href="{self.path}" aria-current="page">', 1), kind="text/html", csp=PAGE_CSP)
             if self.path.startswith("/api/"):
                 try:
                     if self.path == "/api/files":
