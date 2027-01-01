@@ -503,6 +503,9 @@ class Files:
             line = next((x for x in passage["text"].splitlines() if len(x) < 1500 and quote_in_source(quote, x)), quote)
             if len(tokens(quote)) < 4 or line.startswith("Row "):   # a few words mean little without their line
                 quote = line.strip()
+            title = passage["text"].splitlines()[0].strip()
+            if "slide" in json.loads(passage["loc"]) and len(title) < 200 and not quote_in_source(title, quote) and quote_in_source(f"{title} ... {quote}", passage["text"]):
+                quote = f"{title} ... {quote}"   # a slide's title often holds the year or the subject
             out.append({"file": passage["file"], "chunk": passage["id"], "n": passage["n"], "label": passage["label"], "loc": json.loads(passage["loc"]),
                         "hash": passage["hash"], "quote": quote})
         if not out:

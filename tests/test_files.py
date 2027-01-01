@@ -255,6 +255,13 @@ class Answering(Base):
         self.assertEqual(self.files.invalid(a), [1])
         with self.assertRaises(ValueError): outputs.export_answer(self.files, a["id"], "txt")
 
+    def test_a_slide_title_is_part_of_the_proof(self):
+        f, = self.add("water.pptx")
+        say = lambda text, passage: {"text": text, "cites": [{"passage": passage, "quote": "Homes used 41% of the water" if passage == "P1" else "Repair 12 pipes before June"}]}
+        a = self.files.ask("Water?", [f], "ask", Model({"sentences": [say("Homes used 41% of the water in 2025.", "P1"), say("In 2024 homes used 41% of the water.", "P1"), say("Repair 12 pipes in 2025.", "P2")]}))
+        self.assertEqual([i["text"] for i in a["items"]], ["Homes used 41% of the water in 2025."])
+        self.assertEqual(a["citations"][0]["quote"], "Water use in 2025 ... Homes used 41% of the water"); self.assertEqual(self.files.invalid(a), [])
+
     def test_second_check_must_say_yes(self):
         f, = self.add("contract.md")
         for refuse in ((1,),):
