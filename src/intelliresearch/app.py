@@ -498,7 +498,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply({"error": "Not allowed."}, 403)
             if file := {"/": PAGE, "/system": SYSTEM_PAGE, "/files": FILES_PAGE}.get(self.path):   # all pages share the look and the menu of the first one
                 first, page = PAGE.read_text(encoding="utf-8"), file.read_text(encoding="utf-8")
-                for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--ai-->", r'<label class="ai".*?</label>'), ("<!--ai-code-->", r"<script>/\*ai.*?</script>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
+                for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--ai-code-->", r"<script>/\*ai.*?</script>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
                     page = page.replace(mark, re.search(part, first, re.DOTALL)[0])
                 return self.reply(page.replace(f'<a href="{self.path}">', f'<a href="{self.path}" aria-current="page">', 1), kind="text/html", csp=PAGE_CSP)
             if self.path.startswith("/api/"):

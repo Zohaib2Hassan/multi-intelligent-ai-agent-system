@@ -36,7 +36,7 @@ question and press Enter, or add your own documents and read the report. On othe
   `py -3 -m pip install pypdf`.
 - **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
   through the output gate again. If the claims do not answer the question, it says so.
-- **AI** at the top: choose Gemini, Claude Opus 5.6, Claude Sonnet 5.6 or Claude Haiku 5.5. The choice is used on every page and your documents
+- **Gemini or Claude** in the menu: with Claude you also choose Opus 5.6, Sonnet 5.6 or Haiku 5.5. The choice is used on every page and your documents
   go to that company. Claude needs `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com/) and costs money for each question.
 - **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.

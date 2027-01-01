@@ -129,7 +129,7 @@ an option such as `temperature`, the request is repeated without it. A key is se
 
 Claude uses its own Messages API through `ClaudeLLM`, because its newest models refuse options of the shared format. The app has no
 required packages, so this is plain HTTP and not the `anthropic` package. The price of that choice: retries and error texts are our own code.
-The AI chosen at the top of each page is saved as the setting `ai_model`. While Claude is chosen, a Gemini model set for one agent waits.
+The AI chosen in the menu is saved as the setting `ai_model`. While Claude is chosen, a Gemini model set for one agent waits.
 
 If you choose a backup model, it is used when the first one reports a limit, an outage, a refused key or a missing model. It is off
 at first, because the backup gets your documents too.

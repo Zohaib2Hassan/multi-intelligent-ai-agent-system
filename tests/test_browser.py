@@ -53,7 +53,7 @@ class AskPage(Page):
 
     def test_documents_to_a_report_and_back(self):
         page = self.page
-        expect(page.locator("#ai")).to_have_value("")
+        expect(page.get_by_label("Gemini")).to_be_checked()
         self.add(*demo.SOURCES.items())
         expect(page.locator("#files li")).to_have_count(len(demo.SOURCES))
         expect(page.get_by_label("Documents", exact=True)).to_be_checked()   # chosen by itself
@@ -84,18 +84,30 @@ class AskPage(Page):
         self.assertEqual((len(called), called[0][1]["role"]), (3, "analyst"))
 
     def test_choosing_an_ai(self):
-        page, names = self.page, [c["label"] for c in providers.choices()]
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}):
-            page.reload(); expect(page.locator("#ai option")).to_have_count(4)
-            page.select_option("#ai", "anthropic:claude-opus-5-6")
-            expect(page.locator("#message")).to_contain_text("ANTHROPIC_API_KEY"); expect(page.locator("#ai")).to_have_value("")
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}):
-            page.reload(); expect(page.locator("#ai option")).to_have_text([names[0]] + ["Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"] if "needs" not in names[0] else names)
-            page.select_option("#ai", "anthropic:claude-sonnet-5-6"); expect(page.locator("#goes")).to_contain_text("Anthropic charges")
+        page = self.page
+        click = lambda name: page.locator("#aibox label", has_text=name).click()
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "IR_BASE_URL": ""}):
+            page.reload(); expect(page.locator("#ai option")).to_have_count(3)
+            click("Claude")
+            expect(page.locator("#message")).to_contain_text("ANTHROPIC_API_KEY")
+            expect(page.get_by_label("Gemini")).to_be_checked(); expect(page.locator("#ai")).to_be_hidden()
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "IR_BASE_URL": ""}):
+            click("Claude")
+            expect(page.locator("#goes")).to_contain_text("Anthropic charges"); expect(page.locator("#message")).to_be_empty()
+            expect(page.locator("#ai option")).to_have_text(["Opus 5.6", "Sonnet 5.6", "Haiku 5.5"])
+            page.select_option("#ai", "anthropic:claude-sonnet-5-6"); expect(page.locator("#ai")).to_be_enabled()
+            for path in ("files", "system"):   # the same on every page
+                page.goto(page.url.rsplit("/", 1)[0] + "/" + path)
+                expect(page.locator("#ai")).to_have_value("anthropic:claude-sonnet-5-6"); expect(page.locator("#aibox")).to_be_visible()
             self.assertEqual(self.app.llm().model, "claude-sonnet-5-6")
-            page.goto(page.url + "files"); expect(page.locator("#ai")).to_have_value("anthropic:claude-sonnet-5-6")   # the same on every page
-            page.select_option("#ai", ""); expect(page.locator("#ai")).to_have_value("")
+            click("Gemini"); expect(page.locator("#ai")).to_be_hidden()
         self.assertEqual(self.app.store.setting("ai_model", "x"), ""); self.assertEqual(self.problems, [])
+
+    def test_page_file_without_the_app(self):
+        self.page.goto((Path(__file__).parents[1] / "src/intelliresearch/app.html").as_uri())
+        expect(self.page.locator("#message")).to_contain_text("Start App.bat")
+        self.page.locator("#aibox label", has_text="Claude").click()
+        expect(self.page.locator("#message")).to_contain_text("not running"); expect(self.page.get_by_label("Gemini")).to_be_checked()
 
     def test_missing_question_or_document_is_explained(self):
         self.page.click("#send"); expect(self.page.locator("#message")).to_have_text("Please type a question.")
