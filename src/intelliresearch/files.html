@@ -28,6 +28,12 @@ details{margin-top:14px;max-width:90ch}summary{cursor:pointer;font-weight:600}
 @media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);gap:36px}#viewer{padding:18px 16px}}
 @media(max-width:860px){#form{order:0;padding:0}}
 </style>
+<!--file-only: the running app leaves this part out-->
+<p id="notapp" style="margin:0;padding:16px 20px;background:#8f1d2c;color:#fff;font:600 18px/1.5 system-ui">This is only the page file, so nothing works here. Double-click Start App.bat. Then open <a href="http://127.0.0.1:8765/files" style="color:#fff">http://127.0.0.1:8765</a> in your browser.</p>
+<script>   // where the browser allows it, go to the running app without a click
+{ const look = () => [8765, 8770].forEach(port => { const i = new Image(); i.onload = () => location.replace(`http://127.0.0.1:${port}/files`); i.src = `http://127.0.0.1:${port}/here.svg?${Date.now()}`; }); look(); setInterval(look, 2000); }
+</script>
+<!--/file-only-->
 <div class="shell">
 <!--side-->
 <div class="col">

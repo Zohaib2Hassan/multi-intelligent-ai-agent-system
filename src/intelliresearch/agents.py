@@ -23,6 +23,7 @@ REPORT_AGENTS = {
     "coordinator": ("Coordinator", "Chooses specialists and joins their answers", "shared knowledge", True),
 }
 SEARCH_AGENTS = {
+    "find-world": ("World news", "Finds the important events of each day", "Wikipedia, Current events"),
     "find-news": ("News search", "Finds announcements and news, then opens the original pages", "Hacker News links"),
     "find-releases": ("Release search", "Finds software versions and support dates", "endoflife.date"),
     "find-papers": ("Paper search", "Finds scientific papers", "arXiv and Europe PMC"),

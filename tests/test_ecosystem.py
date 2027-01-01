@@ -172,7 +172,7 @@ class ControlPage(test_app.LocalApp):
         self.assertEqual(self.call("POST", "/system/add", {"name": "Law", "focus": "contracts"})[0], 200)
         self.call("POST", "/research", {"question": demo.QUESTION, "files": test_app.FILES}); self.finish()
         data = self.call("GET", "/system/data")[1]
-        self.assertEqual((data["facts"], data["agents"][0]["calls"], len(data["agents"])), (3, 1, 32))
+        self.assertEqual((data["facts"], data["agents"][0]["calls"], len(data["agents"])), (3, 1, 33))
         self.call("POST", "/demo", {}); self.finish()   # scripted demo work is not counted
         self.assertEqual(self.call("GET", "/system/data")[1]["agents"][0]["calls"], 1)
         self.assertEqual(self.call("POST", "/system/forget", {"all": True})[0], 200)

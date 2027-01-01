@@ -15,6 +15,13 @@ PAGES = [Found("news", "annual-report.txt", "https://northwind.example/annual-re
          Found("news", "Note", "https://bank.example/analyst-note.txt", "", demo.SOURCES["analyst-note.txt"])]
 
 
+class futures_one:
+    """Runs one thing after the other, so a test knows the order."""
+    def __enter__(self): return self
+    def __exit__(self, *_): pass
+    def map(self, go, items): return [go(i) for i in items]
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -82,6 +89,27 @@ class Reading(Base):
             f = search._releases("Python programming", True)[0]
             self.assertIn("The latest version of python 3.15 is 3.15.3, released on 8 December 2026.", f.text)
             self.assertEqual((f.mark, search._releases("gemini", True)), ("3.15.3", []))
+
+    def test_world_news_is_from_these_days(self):
+        day, asked = search._day(search.datetime.now().date()), []
+        page = ('<div>{0}, 2027 (2027-01-01) (Friday)</div><h3>Disasters</h3><ul><li><a>Floods in Pakistan</a><ul><li>Ten people are rescued after a river rises in the north. (Dawn)</li></ul></li>'
+                '<li>A <b>new bridge</b> opens between two towns after nine years of work. (Reuters) (AP)</li><li>A third event of the day is long enough to count. (BBC)</li></ul>')
+        def get(url, **_):
+            asked.append(url)
+            return json.dumps({"parse": {"text": page}} if len(asked) != 2 else {"error": {"code": "missingtitle"}}).encode()
+        with mock.patch.object(search, "_get", side_effect=get), mock.patch.object(search, "ThreadPoolExecutor", lambda n: futures_one()):
+            found = search._world("today's important news in the world", True)
+            self.assertEqual((found[0].published, found[0].text.splitlines()[1]), (day, f"{day}: A new bridge opens between two towns after nine years of work. (Reuters) (AP)"))
+            self.assertEqual((len(asked), len(found), found[0].text.count("\n")), (3, 2, 2))   # a missing day is left out, and the date line is no event
+            asked.clear(); found = search._world("pakistan", True)   # the word is only in the heading of the event
+            self.assertEqual((len(asked), found[0].text), (7, f"{day}: Ten people are rescued after a river rises in the north. (Dawn)"))
+
+    def test_questions_about_news_use_the_daily_events(self):
+        plan = {"kind": "general", "searches": [{"source": "news", "query": "top headlines"}]}
+        ask = lambda q: [(s["source"], s["query"]) for s in search.route(q, mock.Mock(ask=lambda *a: plan))["searches"]]
+        for q in ("today important new in the world", "What happened today?", "latest news", "Top headlines this week"): self.assertEqual(ask(q), [("world", "today")], q)
+        self.assertEqual(ask("Pakistan news today"), [("world", "pakistan"), ("news", "top headlines")])
+        for q in ("What is new in Python 3.15?", "latest version of nodejs"): self.assertNotIn("world", [s for s, _ in ask(q)], q)
 
     def test_news_links_are_safe_and_newest_first(self):
         hits = [{"title": "Old", "url": "https://a.example/1", "points": 900, "created_at": "2026-11-01T0"},

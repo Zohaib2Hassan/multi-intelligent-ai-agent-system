@@ -60,6 +60,7 @@ You ask one question. A search planner decides whether it needs a search and whi
 
 | Agent | Looks in | Needs a key |
 |---|---|---|
+| World news | Wikipedia's list of the events of each day, for the last 7 days, with the newspaper of each event | no |
 | News search | Links shared on Hacker News, then opens the original pages. Mostly technology and science | no |
 | Release search | endoflife.date, for software versions and support dates | no |
 | Paper search | arXiv and Europe PMC (summaries, not whole papers) | no |

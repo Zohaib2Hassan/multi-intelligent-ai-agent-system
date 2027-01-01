@@ -45,7 +45,8 @@ class Page(unittest.TestCase):
         self.problems = []
         self.page.on("pageerror", lambda e: self.problems.append(str(e)))
         self.page.on("dialog", lambda d: d.accept())
-        self.page.goto(f"http://127.0.0.1:{server.server_port}{self.path}")
+        self.address = f"http://127.0.0.1:{server.server_port}/"
+        self.page.goto(self.address + self.path[1:])
 
 
 class AskPage(Page):
@@ -145,11 +146,18 @@ class AskPage(Page):
         page.goto(page.url + "files"); expect(page.locator("#aibox .picks label", has_text="Google")).to_be_hidden()
         self.assertEqual(self.problems, [])
 
-    def test_page_file_without_the_app(self):
-        self.page.goto((Path(__file__).parents[1] / "src/intelliresearch/app.html").as_uri())
-        expect(self.page.locator("#message")).to_contain_text("Start App.bat")
-        self.page.locator("#aibox .picks label", has_text="Claude").click()
-        expect(self.page.locator("#message")).to_contain_text("not running"); expect(self.page.get_by_label("Gemini")).to_be_checked()
+    def test_a_page_opened_as_a_file_finds_the_app(self):
+        page, here = self.page, Path(__file__).parents[1] / "src/intelliresearch"
+        for path in ("", "files", "projects", "system"):   # never in the running app
+            page.goto(self.address + path); expect(page.locator("#notapp")).to_have_count(0)
+        running = []
+        answer = lambda route: route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>') if running else route.abort()
+        page.route("http://127.0.0.1:8765/here.svg*", answer); page.route("http://127.0.0.1:8770/here.svg*", lambda route: route.abort())
+        page.route("http://127.0.0.1:8765/files", lambda route: route.fulfill(body="the app"))
+        page.goto((here / "app.html").as_uri()); expect(page.locator("#notapp")).to_contain_text("Start App.bat")
+        page.goto((here / "files.html").as_uri()); expect(page.locator("#notapp")).to_be_visible()
+        running.append(1); page.wait_for_url("http://127.0.0.1:8765/files", timeout=6000)   # by itself, once the app runs
+        self.assertEqual(page.request.get(self.address + "here.svg?1").status, 200)
 
     def test_missing_question_or_document_is_explained(self):
         self.page.click("#send"); expect(self.page.locator("#message")).to_have_text("Please type a question.")

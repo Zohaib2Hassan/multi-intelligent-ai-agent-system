@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from html import unescape
 from urllib.parse import quote, urlencode, urlparse
 from urllib.robotparser import RobotFileParser
@@ -34,6 +34,7 @@ GOOGLE_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GOOGLE_M
 
 # source: (what the search planner may use it for, days until a fact must be looked up again)
 SOURCES = {
+    "world": ("important world events of the last 7 days: politics, war, disasters, business, sport, law. Query: today, or one subject such as pakistan", 1),
     "news": ("recent technology and science news, product and company announcements. Query: 1 to 3 words", 7),
     "releases": ("versions, release dates and support dates of software. Query: only the product, such as python or nodejs", 1),
     "papers": ("scientific papers on any subject. Query: 2 to 5 words", 180),
@@ -54,6 +55,10 @@ Return JSON: {{"kind": "...", "recent": true, "searches": [{{"source": "...", "q
 # The planner cannot call these questions general, because an AI model's own knowledge is always old.
 _CHANGES = re.compile(r"\b(?:latest|newest|current(?:ly)?|today|tonight|now|recent(?:ly)?|news|this (?:week|month|year)|prices?|"
                       r"releases?d?|(?:which|what) version|202[5-9])\b", re.IGNORECASE)
+# A question about the news of the day, and the words in it that name no subject.
+_NEWS = re.compile(r"\b(?:news|headlines?|happen(?:s|ed|ing)?|events?)\b|\bnew\b.{0,20}\bworld\b", re.IGNORECASE)
+_NO_SUBJECT = set("news headline headlines happen happens happened happening event events world worldwide global international today todays tonight yesterday now day week "
+                  "important major main big biggest top breaking current stories story things thing going any some all please show give know most update updates last".split())
 _SMALL = set("a an and are about at be by can compare do does explain find for from give has have how i in is it latest me my new newest "
              "of on or recent research should tell that the this to was were what when where which who why will with you".split())
 
@@ -171,6 +176,37 @@ def _news(query: str, recent: bool) -> list[Found]:
     return []
 
 
+def subject(text: str) -> list[str]:
+    """What a question about news is about. Empty: simply the news."""
+    return [w.lower() for w in re.findall(r"[^\W_][\w-]*", re.sub(r"['\u2019]s\b", "", text)) if w.lower() not in _SMALL | _NO_SUBJECT and not w.isdigit()]
+
+
+def _world(query: str, recent: bool) -> list[Found]:
+    """The events that Wikipedia's editors list for each day, with the newspaper of each one. One source for each day, newest first."""
+    words, today = subject(query)[:3], datetime.now()
+
+    def read(back: int) -> Found | None:
+        day = today - timedelta(days=back)
+        page = f"Portal:Current events/{day.year} {day:%B} {day.day}"
+        html = (_json("https://en.wikipedia.org/w/api.php?" + urlencode(
+            {"action": "parse", "page": page, "prop": "text", "format": "json", "formatversion": 2})).get("parse") or {}).get("text", "")
+        lines, above = [], ""
+        for line in map(_line, html_text(html).splitlines()):
+            if len(line) > 40 and line.endswith(")") and not re.search(r"\(\w+day\)$", line):   # an event ends with its newspaper. Headings do not
+                if all(w in f"{above} {line}".lower() for w in words):
+                    lines.append(f"{_day(day.date())}: {line}")
+                above = ""
+            elif line:
+                above = f"{above} {line}"[-300:]
+        url = "https://en.wikipedia.org/wiki/" + quote(page.replace(" ", "_"))
+        return Found("world", f"World news of {_day(day.date())}", url, _day(day.date()), "\n".join(lines)) if lines else None
+    with ThreadPoolExecutor(4) as pool:
+        days = [d for d in pool.map(read, range(7 if words else 3)) if d]
+    if words:
+        return days[:4]
+    return days[:2] if days and days[0].text.count("\n") >= 2 else days   # early in the day there is little, so look one day further back
+
+
 def _releases(query: str, recent: bool) -> list[Found]:
     products = {re.sub(r"\W", "", p): p for p in _json("https://endoflife.date/api/all.json")}
     words = re.findall(r"[\w.]+", query.lower())
@@ -233,7 +269,7 @@ def _web(query: str, recent: bool) -> list[Found]:
     return found
 
 
-_FIND = {"news": _news, "releases": _releases, "papers": _papers, "code": _code, "wikipedia": _wikipedia, "web": _web}
+_FIND = {"world": _world, "news": _news, "releases": _releases, "papers": _papers, "code": _code, "wikipedia": _wikipedia, "web": _web}
 
 
 def available() -> list[str]:
@@ -260,6 +296,11 @@ def route(question: str, llm) -> dict:
     kind = kind if kind in {"general", "current", "research", "technical", "complex"} else "complex"
     if kind == "general" and not changes:
         return {"kind": "general", "recent": False, "searches": []}
+    if _NEWS.search(question):
+        about = subject(question)
+        world = {"source": "world", "query": " ".join(about[:3]) or "today"}
+        searches = [world] + [s for s in searches if s["source"] != "world"] if about else [world]   # the other sources hold no general news
+        kind = "current"
     if not searches:
         searches = [{"source": s, "query": keywords(question, n)} for s, n in (("web", 9), ("news", 2), ("wikipedia", 4)) if s in usable]
     return {"kind": "current" if kind == "general" else kind, "recent": changes or reply.get("recent") is True, "searches": searches[:MAX_SEARCHES]}

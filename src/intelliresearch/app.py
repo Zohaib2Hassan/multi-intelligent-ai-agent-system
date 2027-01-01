@@ -538,6 +538,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 first, page = PAGE.read_text(encoding="utf-8"), file.read_text(encoding="utf-8")
                 for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--ai-code-->", r"<script>/\*ai.*?</script>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
                     page = page.replace(mark, re.search(part, first, re.DOTALL)[0])
+                page = re.sub(r"<!--file-only.*?<!--/file-only-->\n", "", page, flags=re.DOTALL)
                 return self.reply(page.replace(f'<a href="{self.path}">', f'<a href="{self.path}" aria-current="page">', 1), kind="text/html", csp=PAGE_CSP)
             if self.path.startswith("/api/"):
                 try:
@@ -553,6 +554,8 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         return self.download(*outputs.fetch(app.files, m[1]))
                 except ValueError as exc:
                     return self.reply({"error": str(exc)}, 404)
+            if self.path.startswith("/here.svg"):   # lets a page opened as a file find the running app
+                return self.reply('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', kind="image/svg+xml")
             if self.path == "/events":
                 return self.stream()
             if self.path == "/health":
