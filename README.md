@@ -36,6 +36,8 @@ question and press Enter, or add your own documents and read the report. On othe
   `py -3 -m pip install pypdf`.
 - **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
   through the output gate again. If the claims do not answer the question, it says so.
+- **AI** at the top: choose Gemini, Claude Opus 5.6, Claude Sonnet 5.6 or Claude Haiku 5.5. The choice is used on every page and your documents
+  go to that company. Claude needs `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com/) and costs money for each question.
 - **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
 - **Quick** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".
@@ -111,7 +113,7 @@ The **Control page** in the app shows 29 agents: ten that make reports and answe
 
 - **Reliable messages:** team work is delivered once, tried again after a failure, and kept with its error if it cannot be delivered.
 - **Other AI providers:** save a key for OpenAI, Claude, Mistral or DeepSeek, or use Ollama, to test its models for an agent. You can
-  also choose a backup model. Only Gemini has been tried with a real account.
+  also choose a backup model. Only Gemini has been tried with a real account. Claude has been tested against a pretend server only.
 
 See [the architecture](docs/ARCHITECTURE.md) for how the parts fit together.
 

@@ -21,7 +21,7 @@ html{scroll-padding:86px 0 24px}
 svg.i{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .top{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;min-height:64px;padding:10px 32px;background:var(--bg);border-bottom:1px solid var(--line)}
 .top strong{flex:1;min-width:0;font:600 17px/1.3 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px;white-space:nowrap}.pill.bad{border-color:currentColor}
+.ai{display:flex;gap:8px;align-items:center;margin:0;font:15px/1.3 var(--sans);color:var(--mut);min-width:0}.ai select{padding:8px 10px;font:inherit;font-weight:600;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;min-width:0;max-width:100%}
 .wine{padding:8px 16px;border-radius:9px;background:var(--wine);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
 .panel{position:sticky;top:0;height:100vh;overflow:auto;padding:14px;background:var(--card);border-right:1px solid var(--line)}
 .panel h2{font-size:15px;margin:20px 2px 4px}.panel input{width:100%;margin-top:12px;padding:9px 12px;font:inherit;font-size:15px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px}
@@ -110,7 +110,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
 @media(max-width:1180px){.shell.two,.shell.two.slim{grid-template-columns:212px minmax(0,1fr)}.shell.two .panel{display:none}.shell.two.slim .panel{display:block;visibility:visible;position:fixed;z-index:9;left:212px;width:300px;padding:14px;box-shadow:12px 0 30px rgb(0 0 0/.16)}.shell{grid-template-columns:212px minmax(0,1fr)}}
 @media(max-width:860px){.shell,.shell.two,.shell.two.slim{display:block}main{padding:22px 16px 48px}.top{padding:8px 16px;top:0}
 #side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px 12px}#side .brand{width:100%;padding:0 4px 6px}#side .brand svg{width:24px;height:24px}#side a{padding:7px 11px}#side .sub,#side .foot{display:none}
-.shell.two.slim .panel{left:0;top:0;width:min(320px,88vw)}#form{order:-1;position:static;margin:0;padding:14px 12px 4px;background:none}.top{order:-2}.top .wine{display:none}#nokey+*{margin-top:0}}
+.shell.two.slim .panel{left:0;top:0;width:min(320px,88vw)}#form{order:-1;position:static;margin:0;padding:14px 12px 4px;background:none}.top{order:-2}.top .wine{display:none}.ai span{display:none}.ai{flex:0 1 170px}}
 @media(max-width:480px){.lead{font-size:17px}.source{font-size:19px}#sample,#working{padding:20px 18px}#attach span{display:none}#modes{order:-1}}
 </style>
 <div class="shell two" id="shell">
@@ -130,9 +130,9 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
   <ul id="savedlist"></ul>
 </section>
 <div class="col">
-<header class="top"><button type="button" id="fold" aria-label="Show or hide saved reports" aria-controls="saved" style="padding:8px 10px;display:grid"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14"/></svg></button><strong id="thread">New question</strong><span id="key" class="pill" hidden></span><a class="wine" href="/files">My files</a></header>
+<header class="top"><button type="button" id="fold" aria-label="Show or hide saved reports" aria-controls="saved" style="padding:8px 10px;display:grid"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14"/></svg></button><strong id="thread">New question</strong><label class="ai" id="aibox" hidden><span>AI:</span> <select id="ai"></select></label><a class="wine" href="/files">My files</a></header>
 <main>
-  <p id="nokey" class="bad" hidden>No AI key was found, so you can only use the demo and the example. Save GEMINI_API_KEY, then start the app again.</p>
+  <p id="nokey" class="bad" hidden>This AI has no key, so you can only use the demo and the example. Save GEMINI_API_KEY for Gemini or ANTHROPIC_API_KEY for Claude, then start the app again.</p>
   <section id="welcome">
     <h1>What do you want to know?</h1>
     <p class="lead">The agents search public sources, or read your own documents, and give an answer with proof for every sentence.</p>
@@ -223,7 +223,7 @@ iframe{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid var
       <button id="send" aria-label="Ask" title="Ask"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
   </div>
-  <p class="mut small fine">AI can make mistakes. Your question and documents go to your AI provider, normally Google Gemini, and search words go to public sources. Do not add anything private.</p>
+  <p class="mut small fine">AI can make mistakes. Your question and documents go to <span id="goes">your AI provider</span>, and search words go to public sources. Do not add anything private.</p>
 </form>
 </div>
 </div>
@@ -507,7 +507,7 @@ $("demo").onclick = () => { $("thread").textContent = "Offline demo"; start("/de
 $("example").onclick = () => { say(); show("example", "Example: Python 3.9 and 3.10", "A saved report made with a real AI model and two official Python documents."); };
 
 fetch("/status").then(r => r.json()).then(job => {
-  ready = job.ready; $("nokey").hidden = ready; $("key").hidden = false; $("key").textContent = ready ? "AI connected" : "No AI key"; $("key").classList.toggle("bad", !ready); $("example").hidden = !job.example;
+  ready = job.ready; $("nokey").hidden = ready; $("example").hidden = !job.example;
   if (job.state === "running") { busy = true; began = Date.now(); watch(); }
   buttons();
 });
@@ -517,9 +517,33 @@ $("new").onclick = () => {
 };
 $("fold").onclick = () => $("shell").classList.toggle("slim");
 $("find").oninput = () => { const q = $("find").value.trim().toLowerCase(); [...$("savedlist").children].forEach(li => { li.hidden = !li.textContent.toLowerCase().includes(q); }); };
+document.addEventListener("ai", e => { ready = e.detail.ready; $("nokey").hidden = ready; $("goes").textContent = e.detail.claude ? "Claude, and Anthropic charges for each one" : "your AI provider, normally Google Gemini"; buttons(); });
 setMode("search");
 showRoles();
 showSaved();
 buttons();
+</script>
+<script>/*ai: the same chooser on every page*/
+{
+  const pick = document.getElementById("ai"), say = text => { document.getElementById("message").textContent = text; };
+  let now = "";
+  const show = async () => {
+    const job = await (await fetch("/status")).json();
+    now = job.ai.now;
+    pick.replaceChildren(...job.ai.choices.map(c => new Option(c.label + (c.missing ? " (needs a key)" : ""), c.id, false, c.id === now)));
+    document.getElementById("aibox").hidden = false;
+    document.dispatchEvent(new CustomEvent("ai", {detail: {ready: job.ready, claude: now.startsWith("anthropic:")}}));
+  };
+  pick.onchange = async () => {
+    say("");
+    try {
+      const reply = await fetch("/system/ai", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({model: pick.value})});
+      if (!reply.ok) { say((await reply.json()).error); pick.value = now; return; }
+      await show();
+    } catch { say("The app is not running. Start it again."); pick.value = now; }
+  };
+  addEventListener("focus", () => show().catch(() => {}));   // another tab may have changed it
+  show().catch(() => {});
+}
 </script>
 </html>

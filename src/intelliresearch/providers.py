@@ -1,4 +1,4 @@
-"""AI providers. All are reached through their OpenAI-compatible address, so agents never depend on one of them.
+"""AI providers. Claude has its own format, the others share one. Agents never depend on any of them.
 
 A model is written "provider:model", such as "openai:gpt-x". Without a known provider it belongs to the main one.
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 
-from .llm import GEMINI_URL, ChatLLM, LLMError
+from .llm import GEMINI_URL, ChatLLM, ClaudeLLM, LLMError
 
 # id: (name, address, name of the environment variable that holds the key)
 PROVIDERS = {
@@ -17,6 +17,22 @@ PROVIDERS = {
     "deepseek": ("DeepSeek", "https://api.deepseek.com", "DEEPSEEK_API_KEY"),
     "ollama": ("Ollama, for Llama and others on this computer", "http://localhost:11434/v1", "OLLAMA_ON"),
 }
+
+
+# What a person can choose in the app. "" is the main provider.
+CHOICES = {"": "Gemini", "anthropic:claude-opus-5-6": "Claude Opus 5.6", "anthropic:claude-sonnet-5-6": "Claude Sonnet 5.6",
+           "anthropic:claude-haiku-5-5": "Claude Haiku 5.5"}
+
+
+def choices() -> list[dict]:
+    """Every choice, and the key that is still missing."""
+    found = []
+    for model, label in CHOICES.items():
+        provider = split(model)[0] or main_provider()
+        key = PROVIDERS[provider][2] if provider else ""
+        found.append({"id": model, "label": label if provider else os.environ.get("IR_MODEL", "Your own model"),
+                      "missing": "" if not key or os.environ.get(key) else key})
+    return found
 
 
 def main_provider() -> str:
@@ -38,7 +54,6 @@ def client(model: str) -> ChatLLM:
     title, address, key = PROVIDERS[provider]
     if not os.environ.get(key):
         raise LLMError(f"{title} is not connected. Set {key}, then start the app again.")
-    llm = ChatLLM(address, name, "" if provider == "ollama" else os.environ[key])
-    if provider == "anthropic":   # its model list uses its own headers
-        llm.headers = {"x-api-key": os.environ[key], "anthropic-version": "2023-06-01"}
-    return llm
+    if provider == "anthropic":
+        return ClaudeLLM(address, name, os.environ[key])
+    return ChatLLM(address, name, "" if provider == "ollama" else os.environ[key])

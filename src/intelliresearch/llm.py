@@ -18,7 +18,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 DEFAULT_MODEL = "gemini-3.1-flash-lite"   # same worker default as irys-stateful-swarms
 LIST_KEYS = {"planner": "questions", "reader": "claims", "repairer": "repairs", "skeptic": "reviews", "writer": "sections",
              "file-answerer": "sentences", "file-checker": "checks"}
-RETRY_CODES = {429, 500, 502, 503, 504}
+RETRY_CODES = {429, 500, 502, 503, 504, 529}
 
 
 class LLMError(RuntimeError):
@@ -123,26 +123,34 @@ class ChatLLM:
                 raise
             return parse_json(self._complete(prompt + "\n\nReturn ONLY one valid JSON object."), LIST_KEYS.get(role))
 
-    def _complete(self, prompt: str) -> str:
-        options = {"temperature": 0, "response_format": {"type": "json_object"}}
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
+    def _request(self, prompt) -> tuple[dict, dict, dict]:
+        """Headers, body, and the options a model may refuse."""
+        return ({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {},
+                {"model": self.model, "messages": [{"role": "user", "content": prompt}]},
+                {"temperature": 0, "response_format": {"type": "json_object"}})
+
+    def _read(self, data: dict) -> tuple[str, int]:
+        """Text and tokens used."""
+        return data["choices"][0]["message"]["content"] or "", (data.get("usage") or {}).get("total_tokens", 0)
+
+    def _complete(self, prompt) -> str:
+        headers, fixed, options = self._request(prompt)
+        headers["Content-Type"] = "application/json"
         for attempt in range(self.tries):
             problem, last = "", attempt == self.tries - 1
-            body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}],
-                               **{k: v for k, v in options.items() if k not in self.left_out}}).encode()
+            body = json.dumps(fixed | {k: v for k, v in options.items() if k not in self.left_out}).encode()
             try:
                 request = urllib.request.Request(self.url, body, headers)
                 with _OPENER.open(request, timeout=self.timeout) as response:
                     data = json.load(response)
+                text, used = self._read(data)
                 with self._lock:
-                    self.tokens += (used := (data.get("usage") or {}).get("total_tokens", 0))
+                    self.tokens += used
                 self.local.tokens = getattr(self.local, "tokens", 0) + used
-                return data["choices"][0]["message"]["content"] or ""
+                return text
             except urllib.error.HTTPError as exc:
                 detail = exc.read(300).decode("utf-8", "replace")
-                refused = {k for k in options if k in detail} - self.left_out
+                refused = {k for k in options if k in detail or k == "output_config" and "effort" in detail} - self.left_out
                 if exc.code == 400 and refused and not last:   # providers do not all accept the same options
                     self.left_out |= refused
                     continue
@@ -151,6 +159,10 @@ class ChatLLM:
                                    "keeps happening, your daily limit may be used up.") from exc
                 if exc.code >= 500 and last:
                     raise LLMError(f"The AI provider is busy or has a problem (HTTP {exc.code}). Please try again in a few minutes.") from exc
+                if "credit balance" in detail:
+                    raise LLMError("Your AI account has no credit left. Add credit at the provider, or choose another AI.") from exc
+                if exc.code == 401:
+                    raise LLMError("The AI provider did not accept your key (HTTP 401). Save the key again, then start the app again.") from exc
                 if exc.code not in RETRY_CODES or last:
                     raise LLMError(f"Model request failed: HTTP {exc.code} {detail}") from exc
                 problem = f"HTTP {exc.code}"
@@ -163,3 +175,42 @@ class ChatLLM:
             print(f"Model request failed ({problem}), retrying in {2 ** attempt}s", file=sys.stderr)
             time.sleep(2 ** attempt)
         raise LLMError("Model request failed.")
+
+
+class ClaudeLLM(ChatLLM):
+    """Claude through Anthropic's own Messages API. Its newest models refuse options the shared format sends."""
+    HEADERS = {"anthropic-version": "2026-10-21"}
+
+    def __init__(self, base_url: str, model: str, api_key: str):
+        super().__init__(base_url, model, api_key)
+        self.url = base_url.rstrip("/") + "/messages"
+
+    @property
+    def timeout(self) -> int:
+        return self._timeout
+
+    @timeout.setter
+    def timeout(self, seconds: int) -> None:
+        self._timeout = max(seconds, 120)   # these models think before they answer
+
+    def list_models(self) -> list[str]:
+        other = ChatLLM(self.url.removesuffix("/messages"), self.model)
+        other.headers = {"x-api-key": self.api_key, **self.HEADERS}
+        return other.list_models()
+
+    def _request(self, prompt) -> tuple[dict, dict, dict]:
+        if isinstance(prompt, list):   # text and a picture
+            prompt = [p if p["type"] == "text" else {"type": "image", "source": {
+                "type": "base64", "media_type": p["image_url"]["url"][5:].split(";")[0], "data": p["image_url"]["url"].split(",", 1)[1]}} for p in prompt]
+        return ({"x-api-key": self.api_key, **self.HEADERS},
+                {"model": self.model, "max_tokens": 16000, "system": "Reply with exactly one JSON object and no other text.",
+                 "messages": [{"role": "user", "content": prompt}]},
+                {"output_config": {"effort": "medium"}})
+
+    def _read(self, data: dict) -> tuple[str, int]:
+        if data["stop_reason"] == "refusal":
+            raise LLMError("Claude declined to answer this. Ask in another way, or choose Gemini.")
+        if data["stop_reason"] == "max_tokens":
+            raise LLMError("Claude's answer was too long and was cut off. Ask a smaller question.")
+        usage = data.get("usage") or {}
+        return "".join(b["text"] for b in data["content"] if b["type"] == "text"), usage.get("input_tokens", 0) + usage.get("output_tokens", 0)

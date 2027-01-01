@@ -129,9 +129,14 @@ class App:
         # Older reports get today's look. Their files are not changed.
         return html and re.sub(r"<style>.*?</style>", lambda m: f"<style>{CSS}</style>", html, count=1, flags=re.DOTALL)
 
+    def llm(self):
+        """The AI chosen in the app. Without a choice, the one set up on this computer."""
+        chosen = self.store.setting("ai_model", "")
+        return providers.client(chosen) if chosen in providers.CHOICES and chosen else self.make_llm()
+
     def quick_llm(self):
         """Short questions normally take a second or two, so retry a request that hangs instead of waiting a minute."""
-        llm = self.make_llm()
+        llm = self.llm()
         llm.timeout = 15
         return llm
 
@@ -147,7 +152,7 @@ class App:
 
     def ready(self) -> bool:
         try:
-            self.make_llm()
+            self.llm()
             return True
         except LLMError:
             return False
@@ -330,7 +335,7 @@ class App:
         elif action == "retry":
             files.retry(file)
         elif action == "read-picture":
-            files.read_picture(file, self.make_llm())
+            files.read_picture(file, self.llm())
         elif action == "clean-table":
             return outputs.export_table(files, file, data.get("table"), data.get("format"))
         else:
@@ -378,6 +383,14 @@ class App:
             store.event(f"{improve.name_of(store, agent)}: you went back to version {store.roll_back(agent)}.", "AGENT_UPDATED")
         elif action in ("pause", "resume"):
             set_paused(store, agent, action == "pause")
+        elif action == "ai":
+            found = next((c for c in providers.choices() if c["id"] == data.get("model")), None)
+            if not found:
+                raise ValueError("Choose an AI from the list.")
+            if found["missing"]:
+                raise ValueError(f"{found['label']} is not connected yet. Save your key under the name {found['missing']}, then start the app again.")
+            store.set("ai_model", found["id"])
+            store.event(f"You chose {found['label']}.", "MODEL_UPDATED")
         elif action == "backup-model":
             model = data.get("model")
             if model != "" and not store.rows("select id from models where id=?", str(model)):
@@ -485,7 +498,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply({"error": "Not allowed."}, 403)
             if file := {"/": PAGE, "/system": SYSTEM_PAGE, "/files": FILES_PAGE}.get(self.path):   # all pages share the look and the menu of the first one
                 first, page = PAGE.read_text(encoding="utf-8"), file.read_text(encoding="utf-8")
-                for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
+                for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--ai-->", r'<label class="ai".*?</label>'), ("<!--ai-code-->", r"<script>/\*ai.*?</script>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
                     page = page.replace(mark, re.search(part, first, re.DOTALL)[0])
                 return self.reply(page.replace(f'<a href="{self.path}">', f'<a href="{self.path}" aria-current="page">', 1), kind="text/html", csp=PAGE_CSP)
             if self.path.startswith("/api/"):
@@ -509,7 +522,8 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 return self.reply(app.system())
             if self.path == "/status":
                 job = app.job
-                self.reply({**job, "ready": app.ready(), "example": "example" in app.reports})
+                self.reply({**job, "ready": app.ready(), "example": "example" in app.reports,
+                            "ai": {"now": app.store.setting("ai_model", ""), "choices": providers.choices()}})
                 return job["state"] == "done" and job.pop("google", None)   # shown once, never kept
             if self.path == "/roles":
                 return self.reply({"roles": [{"id": i, "label": r["label"], "questions": r["questions"]}
@@ -560,7 +574,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                     if not isinstance(data, dict):
                         raise ValueError("Unknown action.")
                     if self.path == "/api/query":
-                        llm = app.make_llm()
+                        llm = app.llm()
                         return self.reply(app.files.ask(data.get("question"), data.get("files"), data.get("mode", "ask"), Metered(llm, app.store, "files")))
                     if self.path == "/api/exports":
                         return self.reply(outputs.export_answer(app.files, str(data.get("answer")), data.get("format")))
@@ -601,7 +615,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                 elif self.path == "/research":
                     data = json.loads(body)
                     question, documents = read_request(data)
-                    started = app.start(question, documents, app.make_llm(), role=check_role(data.get("role")))
+                    started = app.start(question, documents, app.llm(), role=check_role(data.get("role")))
                 else:
                     return self.reply({"error": "Not found."}, 404)
             except (ValueError, LLMError) as exc:

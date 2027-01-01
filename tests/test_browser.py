@@ -1,9 +1,10 @@
 """The pages in a real browser, with a scripted AI. Needs playwright and Chrome, otherwise it is skipped. No AI key."""
-import sys, tempfile, threading, unittest
+import os, sys, tempfile, threading, unittest
+from unittest import mock
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parents[1] / p) for p in ("src", "evals", "tests")]
 import make_files as made
-from intelliresearch import demo, formats
+from intelliresearch import demo, formats, providers
 from intelliresearch.app import App, make_server
 from test_files import NOTICE, Model
 
@@ -52,7 +53,7 @@ class AskPage(Page):
 
     def test_documents_to_a_report_and_back(self):
         page = self.page
-        expect(page.locator("#key")).to_have_text("AI connected")
+        expect(page.locator("#ai")).to_have_value("")
         self.add(*demo.SOURCES.items())
         expect(page.locator("#files li")).to_have_count(len(demo.SOURCES))
         expect(page.get_by_label("Documents", exact=True)).to_be_checked()   # chosen by itself
@@ -81,6 +82,20 @@ class AskPage(Page):
             expect(self.page.locator("#message")).to_have_text("stop"); expect(self.page.locator("#send")).to_be_enabled()
             self.assertEqual((called[-1][0], called[-1][1]["question"]), (path, f"Q {name}"))
         self.assertEqual((len(called), called[0][1]["role"]), (3, "analyst"))
+
+    def test_choosing_an_ai(self):
+        page, names = self.page, [c["label"] for c in providers.choices()]
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}):
+            page.reload(); expect(page.locator("#ai option")).to_have_count(4)
+            page.select_option("#ai", "anthropic:claude-opus-5-6")
+            expect(page.locator("#message")).to_contain_text("ANTHROPIC_API_KEY"); expect(page.locator("#ai")).to_have_value("")
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}):
+            page.reload(); expect(page.locator("#ai option")).to_have_text([names[0]] + ["Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"] if "needs" not in names[0] else names)
+            page.select_option("#ai", "anthropic:claude-sonnet-5-6"); expect(page.locator("#goes")).to_contain_text("Anthropic charges")
+            self.assertEqual(self.app.llm().model, "claude-sonnet-5-6")
+            page.goto(page.url + "files"); expect(page.locator("#ai")).to_have_value("anthropic:claude-sonnet-5-6")   # the same on every page
+            page.select_option("#ai", ""); expect(page.locator("#ai")).to_have_value("")
+        self.assertEqual(self.app.store.setting("ai_model", "x"), ""); self.assertEqual(self.problems, [])
 
     def test_missing_question_or_document_is_explained(self):
         self.page.click("#send"); expect(self.page.locator("#message")).to_have_text("Please type a question.")

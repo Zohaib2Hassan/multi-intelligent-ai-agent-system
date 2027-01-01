@@ -38,7 +38,7 @@ Downloads: Word, Excel, CSV, web page, Markdown, text, JSON, and a cleaned copy 
 | PDF with text | needs `py -3 -m pip install pypdf` | Tried with real manuals of up to 1,200 pages. Very long books are cut at 2 million characters. Pictures are not read. Some protected PDFs (AES) cannot be opened |
 | ZIP, TAR, GZ | partly | Files inside are read, archives inside archives are not |
 | RTF | partly | Plain text only |
-| Pictures (png, jpg, webp) | partly | Gemini copies the text, only when you ask |
+| Pictures (png, jpg, webp) | partly | The chosen AI copies the text, only when you ask |
 | Scanned PDF, old Office (doc, xls, ppt), Parquet, sound, video, gif, bmp, tiff | no | The app says so |
 
 Limits: 50 MB a file, 200 files, 10 files in one question, 50,000 rows a table, 2 million characters a file, 60 seconds to read.

@@ -6,7 +6,7 @@ import re
 import time
 
 from . import providers
-from .llm import LLMError
+from .llm import ChatLLM, ClaudeLLM, LLMError
 from .store import Store
 
 # id: (name, what it does, tools, uses an AI model)
@@ -92,7 +92,7 @@ def name_of(store: Store, agent: str) -> str:
     return REPORT_AGENTS[agent][0] if agent in REPORT_AGENTS else specialists(store).get(agent, (agent,))[0]
 
 
-_PROVIDER_TROUBLE = re.compile(r"HTTP (?:40[1-4]|429|5\d\d)|Could not reach|not connected")
+_PROVIDER_TROUBLE = re.compile(r"HTTP (?:40[1-4]|429|5\d\d)|Could not reach|not connected|no credit left")
 
 
 class Metered:
@@ -109,6 +109,8 @@ class Metered:
         if self.trial and role in self.trial:
             now = now | self.trial[role]
         llm = self.llm
+        if isinstance(llm, ClaudeLLM) and not providers.split(now["model"])[0]:
+            now = now | {"model": ""}   # the person chose Claude, so a Gemini model set for one agent waits
         if now["model"]:
             llm = self._with_model(now["model"])
         if now["extra"]:
@@ -130,7 +132,7 @@ class Metered:
         if providers.split(model)[0]:
             llm = providers.client(model)
         else:
-            llm = copy.copy(self.llm)
+            llm = copy.copy(ChatLLM.from_env() if isinstance(self.llm, ClaudeLLM) else self.llm)   # never send a model name to the wrong provider
             llm.model, llm.left_out = model, set()
         llm.timeout = getattr(self.llm, "timeout", 60)
         return llm

@@ -30,11 +30,11 @@ details{margin-top:14px;max-width:90ch}summary{cursor:pointer;font-weight:600}
 <div class="shell">
 <!--side-->
 <div class="col">
-<header class="top"><strong>Files</strong><a class="wine" href="/">New question</a></header>
+<header class="top"><strong>Files</strong><!--ai--><a class="wine" href="/">New question</a></header>
 <main>
   <h1>Ask your files</h1>
   <p class="lead">Add files, choose the ones you need, and ask. Every sentence comes with the exact place in your file, and sentences without proof are removed.</p>
-  <p id="nokey" class="bad" hidden>There is no AI key yet, so you can add and read files but not ask questions.</p>
+  <p id="nokey" class="bad" hidden>This AI has no key yet, so you can add and read files but not ask questions.</p>
   <p id="message" class="bad" role="alert"></p>
 
   <div class="work">
@@ -134,7 +134,7 @@ function drawFiles() {
     f.warnings.slice(0, 2).forEach(w => info.append(make("div", w, "warn small")));
     if (f.warnings.length > 2) info.append(make("div", `${f.warnings.length - 2} more. Open the file to read them.`, "mut small"));
     if (f.parts) acts.append(link("Open", () => view(f.id), `Open ${f.name}`));
-    if (f.format === "image" && READY.includes(f.status)) acts.append(link(f.parts ? "Read again with Gemini" : "Read the text with Gemini", () => { if (confirm("This sends the picture to your AI provider. Continue?")) act(() => api(`/api/files/${f.id}/read-picture`, {})); }));
+    if (f.format === "image" && READY.includes(f.status)) acts.append(link(f.parts ? "Read again with AI" : "Read the text with AI", () => { if (confirm("This sends the picture to your AI provider. Continue?")) act(() => api(`/api/files/${f.id}/read-picture`, {})); }));
     if (!BUSY.includes(f.status)) {
       acts.append(link("Rename", () => { const name = prompt("New name", f.name); if (name) act(() => api(`/api/files/${f.id}/rename`, {name})); }, `Rename ${f.name}`));
       if (bad) acts.append(link("Try again", () => act(() => api(`/api/files/${f.id}/retry`, {})), `Try ${f.name} again`));
@@ -236,6 +236,7 @@ function shut() { $("viewer").hidden = true; open = null; }
 $("jump").onchange = () => { const n = Number($("jump").value); view(open.id, {n}); };
 $("close").onclick = () => { shut(); $("mine").scrollIntoView({block: "center"}); };
 $("mode").onchange = kind;
+document.addEventListener("ai", () => load());
 $("pick").onchange = () => { add([...$("pick").files]); $("pick").value = ""; };
 $("all").onclick = () => { data.files.filter(f => READY.includes(f.status) && f.parts).slice(0, 10).forEach(f => chosen.add(f.id)); drawFiles(); buttons(); };
 $("none").onclick = () => { chosen.clear(); drawFiles(); buttons(); };
@@ -250,4 +251,5 @@ $("form").onsubmit = async e => {
 for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(kind, e => { e.preventDefault(); $("drop").classList.toggle("over", kind === "dragover"); if (kind === "drop") add([...e.dataTransfer.files]); });
 load();
 </script>
+<!--ai-code-->
 </html>

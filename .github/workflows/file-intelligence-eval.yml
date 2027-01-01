@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --only-binary :all: pypdf==7.4.2
-      - run: python -m unittest tests/test_files.py tests/test_verify.py tests/test_app.py
+      - run: python -m unittest tests/test_files.py tests/test_verify.py tests/test_app.py tests/test_claude.py
       - run: python evals/run_eval.py --offline
       - if: always()
         uses: actions/upload-artifact@v4
