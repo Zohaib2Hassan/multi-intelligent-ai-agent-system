@@ -77,7 +77,7 @@ The checks prove that a sentence matches its source. They do not prove that the 
 
 Choose **Files** at the top of the app to add Word, Excel, PowerPoint, text, data, code, ZIP and other files, and ask questions about them. You can also compare files, make a summary,
 study guide, assignment checklist or code review, calculate over tables, and download the answer. Each sentence links to its exact place in the file. Sentences without proof are removed,
-and the app says when your files do not hold the answer. PDF needs the package named above. Scanned PDFs and old Office files cannot be read.
+and the app says when your files do not hold the answer. PDF needs the package named above. Scanned PDFs, some protected PDFs and old Office files cannot be read.
 
 [`docs/FILES.md`](docs/FILES.md) explains the steps, file types, safety, limits and tests.
 

@@ -7,6 +7,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
+[project.optional-dependencies]
+pdf = ["pypdf>=7.4"]
+
 [project.scripts]
 intelliresearch = "intelliresearch.__main__:main"
 

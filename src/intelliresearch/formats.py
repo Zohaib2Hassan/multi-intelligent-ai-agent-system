@@ -33,7 +33,7 @@ CODE = {"py", "js", "ts", "jsx", "tsx", "css", "sql", "java", "cpp", "cc", "h", 
 IMAGES = {"png", "jpeg", "webp"}   # Gemini can read these
 # format: (name for people, status when all is well, note). The page shows this list, so it must stay true.
 REGISTRY = {
-    "pdf": ("PDF", "supported", "Needs the free package pypdf. Scanned pages and pictures are not read."),
+    "pdf": ("PDF", "supported", "Needs the free package pypdf. Scanned pages, pictures and some protected PDFs are not read."),
     "docx": ("Word (docx)", "supported", "Text, headings, tables, notes, page headers and footers. Pictures and comments are not read."),
     "odt": ("OpenDocument text", "supported", "Text, headings and tables."),
     "rtf": ("Rich text (rtf)", "partial", "Plain text only."),
@@ -477,6 +477,14 @@ def open_document(z: Zip, out: Reading) -> None:
         out.warn("Pictures were not read.")
 
 
+def _has_picture(page) -> bool:
+    try:
+        found = page["/Resources"]["/XObject"]
+        return any(found[name].get("/Subtype") == "/Image" for name in found)
+    except Exception:   # no resources, or damaged ones
+        return False
+
+
 def pdf(data: bytes, out: Reading) -> None:
     try:
         import pypdf
@@ -486,7 +494,7 @@ def pdf(data: bytes, out: Reading) -> None:
         reader = pypdf.PdfReader(io.BytesIO(data))
         if reader.is_encrypted and not reader.decrypt(""):
             raise Refused("encrypted", "This PDF is protected with a password. Remove the password and add it again.")
-        pages, empty = len(reader.pages), []
+        pages, empty, pictures = len(reader.pages), [], 0
         for n in range(1, min(pages, 2000) + 1):
             try:
                 text = reader.pages[n - 1].extract_text() or ""
@@ -495,6 +503,7 @@ def pdf(data: bytes, out: Reading) -> None:
             if len(text.strip()) < 10:
                 empty.append(n)
                 continue
+            pictures += _has_picture(reader.pages[n - 1])
             block: list[str] = []
             for line in text.splitlines() + [None]:
                 if line is None or sum(map(len, block)) + len(line) > CHUNK:
@@ -505,10 +514,14 @@ def pdf(data: bytes, out: Reading) -> None:
     except Refused:
         raise
     except Exception as exc:
+        if type(exc).__name__ == "DependencyError":   # AES needs one more package, which is not worth it for every user
+            raise Refused("encrypted", "This PDF is protected in a way this app cannot open. Save a copy without protection, for example with Print and Save as PDF, and add that.") from exc
         raise Refused("failed", "This PDF is damaged and could not be opened.") from exc
     out.meta["pages"] = pages
     if pages > 2000:
         out.warn("Only the first 2,000 pages were read.")
+    if pictures:
+        out.warn(f"{pictures} pages may also have pictures. Pictures were not read.", False)
     if empty:
         out.warn(f"No text on {len(empty)} of {pages} pages ({', '.join(map(str, empty[:10]))}). They may be scans or pictures.")
 

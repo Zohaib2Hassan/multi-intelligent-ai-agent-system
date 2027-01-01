@@ -100,6 +100,31 @@ class Reading(unittest.TestCase):
         self.assertEqual((got["status"], got["parts"][0]["loc"]), ("partial", {"page": 1})); self.assertIn("1 of 2 pages (2)", got["warnings"][0])
 
 
+@unittest.skipUnless(files_module.has_pdf(), "needs pypdf")
+class RealPdf(unittest.TestCase):
+    def test_pages_and_warnings(self):
+        got = result(DOCS["clinic.pdf"], "clinic.pdf")
+        self.assertEqual([(p["label"], p["text"]) for p in got["parts"]], [(f"Page {i}", "\n".join(x)) for i, x in enumerate(made.CLINIC, 1)])
+        self.assertEqual((got["status"], got["warnings"], got["meta"]), ("supported", [], {"pages": 3}))
+        self.assertIn("1 of 2 pages (2)", result(DOCS["scan.pdf"], "scan.pdf")["warnings"][0])
+        self.assertIn("orders for an AI", result(DOCS["orders.pdf"], "a.pdf")["warnings"][0])
+
+    def test_protection(self):
+        import pypdf
+        for password, status in (("secret", "encrypted"), ("", "supported")):   # only a print lock, without a password, can be read
+            w, out = pypdf.PdfWriter(clone_from=io.BytesIO(DOCS["clinic.pdf"])), io.BytesIO()
+            w.encrypt(password, "owner", algorithm="RC4-128"); w.write(out)
+            self.assertEqual(result(out.getvalue(), "a.pdf")["status"], status)
+        with mock.patch("pypdf.PdfReader", side_effect=type("DependencyError", (Exception,), {})("aes")):
+            got = result(DOCS["clinic.pdf"], "a.pdf")
+        self.assertEqual(got["status"], "encrypted"); self.assertIn("Save a copy", got["warnings"][0])
+
+    def test_damaged_pdfs_fail_calmly(self):
+        data = DOCS["clinic.pdf"]
+        for cut in range(10, len(data), 120):
+            self.assertIn(result(data[:cut], "a.pdf")["status"], ("failed", "partial", "supported"))
+
+
 class Counting(unittest.TestCase):
     table = {"name": "T", "columns": ["Who", "Pay", "Age"], "first_row": 2, "rows": [["Ann", 0.1, 30], ["Bob", 0.2, 40], ["ann", None, 50], ["Cy", "n/a", 60]]}
 

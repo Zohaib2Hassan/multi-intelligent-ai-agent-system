@@ -35,7 +35,7 @@ Downloads: Word, Excel, CSV, web page, Markdown, text, JSON, and a cleaned copy 
 | Excel (xlsx), OpenDocument sheet, CSV, TSV | yes | Values and saved formula results. Not charts |
 | PowerPoint (pptx), OpenDocument slides | yes | Text and speaker notes. Not pictures |
 | Text, Markdown, log, web page, JSON, XML, notebooks, program code | yes | Never run |
-| PDF with text | needs `py -3 -m pip install pypdf` | **Not tried with a real PDF yet** |
+| PDF with text | needs `py -3 -m pip install pypdf` | Tried with real manuals of up to 1,200 pages. Very long books are cut at 2 million characters. Pictures are not read. Some protected PDFs (AES) cannot be opened |
 | ZIP, TAR, GZ | partly | Files inside are read, archives inside archives are not |
 | RTF | partly | Plain text only |
 | Pictures (png, jpg, webp) | partly | Gemini copies the text, only when you ask |
@@ -67,8 +67,8 @@ Limits: 50 MB a file, 200 files, 10 files in one question, 50,000 rows a table, 
 ```powershell
 $env:PYTHONPATH = "src"
 python -m unittest tests/test_files.py   # no key, about 10 seconds
-python evals/run_eval.py --offline       # no key, about 20 seconds
-python evals/run_eval.py                 # needs GEMINI_API_KEY, about 5 minutes on a free key
+python evals/run_eval.py --offline       # needs pypdf, no key, about 20 seconds
+python evals/run_eval.py                 # needs pypdf and GEMINI_API_KEY, about 5 minutes on a free key
 ```
 
 The scorer runs the real app on invented files (`evals/make_files.py`) and writes `evals/reports/<run>.json` and `.md`. A gate that was not measured counts as not passed.
