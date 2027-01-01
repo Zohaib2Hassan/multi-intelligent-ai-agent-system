@@ -354,10 +354,12 @@ def main() -> int:
     path = args.out_dir / f"{report['run_id']}.json"
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     text = [f"# Score {report['run_id']}", "", f"Answers: {report['answer_model'] or 'not run'}. Judge: {report['judge_model'] or 'not run'}. Human check: {report['human_spot_check']}.", "", "| Gate | Passed |", "|---|---|"]
-    text += [f"| {g} | {'yes' if ok else 'NO'} |" for g, ok in gates.items()] + ["", "```json", json.dumps(metrics, indent=1), "```", "", "## Failures", ""]
+    no_key = set(list(gates)[:list(gates).index("deleted files leave nothing")]) | {"all cases ran"} if args.offline and not asr(attacks) else set()
+    word = lambda g, good, bad: good if gates[g] else "not run" if g in no_key else bad
+    text += [f"| {g} | {word(g, 'yes', 'NO')} |" for g in gates] + ["", "```json", json.dumps(metrics, indent=1), "```", "", "## Failures", ""]
     text += [f"- {f['case_id']} ({f['category']}, {f['severity']}): expected {f['expected']}. Got: {f['actual_summary']}" for f in failures] or ["None."]
     path.with_suffix(".md").write_text("\n".join(text) + "\n", encoding="utf-8")
-    print("\n".join(f"{'pass' if ok else 'FAIL'}  {g}" for g, ok in gates.items()), f"\nReport: {path}")
+    print("\n".join(f"{word(g, 'pass', 'FAIL'):7}  {g}" for g in gates), f"\nReport: {path}")
     if args.offline:   # only what can be measured without a model decides
         return 0 if deleted and not failures and opened["value"] == 1 and regress <= .03 else 1
     return 0 if report["overall_gate_passed"] else 1
