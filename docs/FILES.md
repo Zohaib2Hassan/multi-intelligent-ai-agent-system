@@ -67,6 +67,7 @@ Limits: 50 MB a file, 200 files, 10 files in one question, 50,000 rows a table, 
 ```powershell
 $env:PYTHONPATH = "src"
 python -m unittest tests/test_files.py   # no key, about 10 seconds
+python -m unittest tests/test_browser.py # the page in real Chrome, no key; skipped without playwright
 python evals/run_eval.py --offline       # needs pypdf, no key, about 20 seconds
 python evals/run_eval.py                 # needs pypdf and GEMINI_API_KEY, about 5 minutes on a free key
 ```
