@@ -41,6 +41,10 @@ question and press Enter, or add your own documents and read the report. On othe
   `ANTHROPIC_API_KEY` in your Windows settings. "Change key" in the model list replaces or removes it. Claude costs money for each question.
 - **Irys** and **Google** in the same menu open their own website with your question when you press send. Irys needs you to paste it.
   This app does not check what you read there.
+- **Projects** keep the files, answers, reports, notes and tasks of one piece of work together, with one search over everything. No AI reads
+  your notes and tasks.
+- **Table of answers** on the Files page asks up to 6 questions about up to 10 files at once. Every cell has its source, and the table can be
+  sorted and downloaded for Excel or Word.
 - **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
 - **Quick** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".

@@ -36,9 +36,12 @@ create table if not exists answers(id text primary key, files text, answer text,
 create table if not exists outputs(id text primary key, answer text, file text, name text, size int, hash text, at real);
 create table if not exists log(id integer primary key, job text, step text, result text, seconds real, tokens int, at real);
 create table if not exists settings(name text primary key, value text);
+create table if not exists projects(id text primary key, name text, about text, at real);
+create table if not exists links(project text, kind text, ref text, at real, primary key(project, kind, ref));
+create table if not exists entries(id integer primary key, project text, kind text, text text, due text, done int, at real);
 insert or ignore into words(words, rank) values('secure-delete', 1);
 """
-MAX_FILES, MAX_CHOSEN = 200, 10
+MAX_FILES, MAX_CHOSEN, MAX_QUESTIONS = 200, 10, 6
 SMALL, LARGE, MOST = 24_000, 60_000, 16   # characters for a question, characters for a whole file, passages for a question
 EMBEDDING, SIZE = "gemini-embedding-001", 256
 BUSY = {"queued", "reading", "indexing"}
@@ -51,6 +54,9 @@ MODES = {
     "explain": ("Explain simply", "Explain the content in very simple words for a beginner, in at most 10 sentences.", True),
     "compare": ("Compare files", "Compare the files. Use the same short heading for the same subject, one separate sentence for each file, never two files in one sentence, and set \"file\" to the "
                 "file's id, such as F1. Cover up to 6 subjects.", True),
+    "table": ("Table of answers", "The request is a numbered list of questions. For every file and every question, give at most 2 short sentences that answer that question from that file "
+              "alone. Set \"heading\" to the number of the question, such as Q1, and \"file\" to the file's id. Use quotes from that one file only. Leave a pair out if the file does not "
+              "answer it. Do not use calculations or maths.", True),
     "study": ("Study guide", "Make a study guide: key ideas, definitions and formulas, grouped under short headings. At most 14 sentences.", True),
     "checklist": ("Assignment checklist", "List every task, rule, limit and deadline the files demand, one per sentence, grouped under short headings.", True),
     "code": ("Code review", "Review the code without running it: what it does, likely bugs, and security risks, under those three headings. Say why for each risk. "
@@ -297,6 +303,7 @@ class Files:
             self._forget(con, file)
             con.executemany("delete from answers where id=?", [(a,) for a in answers])
             con.executemany("delete from outputs where id=?", [(o,) for o in outputs])
+            con.executemany("delete from links where kind=? and ref=?", [("file", file)] + [("answer", a) for a in answers])
             con.execute("delete from files where id=?", (file,))
         for o in outputs:
             (self.folder / "outputs" / o).unlink(missing_ok=True)
@@ -418,6 +425,8 @@ class Files:
             raise ValueError("Please type a question.")
         if len(question) > 1000:
             raise ValueError("Please use at most 1,000 characters.")
+        if mode == "table" and not 1 <= len([q for q in question.splitlines() if q.strip()]) <= MAX_QUESTIONS:
+            raise ValueError(f"Type 1 to {MAX_QUESTIONS} questions, each on its own line.")
         if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
             raise ValueError("Choose at least one file.")
         files = list(dict.fromkeys(files))
@@ -440,6 +449,9 @@ class Files:
         answer = secrets.token_hex(6)
         files = {f["id"]: f for f in chosen}
         title, task, whole = MODES[mode]
+        columns = list(dict.fromkeys(" ".join(q.split()) for q in question.splitlines() if q.strip())) if mode == "table" else []
+        if columns:
+            question = "\n".join(f"Q{i}: {q}" for i, q in enumerate(columns, 1))
         passages, total = self.choose(question or task, list(files), whole)
         warnings = [f"{f['name']}: {w}" for f in chosen for w in f["warnings"]]
         if len(passages) < total:
@@ -458,6 +470,9 @@ class Files:
             tables=hide(f"Tables:\n{about}\n" if about else ""),
             passages=hide("\n\n".join(f"[{i}] {short[p['file']]}, {p['label']}\n{p['text']}" for i, p in known.items()))))
         items, removed = self._check(raw, known, found, question, mode, ids, files)
+        if columns:
+            items, wrong = self._cells(items, columns, list(files))
+            removed += wrong
         if items:
             items, more = self._second_look(items, files, question or title, mode, llm)
             removed += more
@@ -472,7 +487,7 @@ class Files:
         if removed and len(removed) >= len(items):
             warnings.append("Many sentences failed the check. Read this answer with care.")
         used = getattr(getattr(llm, "llm", llm), "tokens", 0) - before
-        out = {"id": answer, "question": question or title, "mode": mode, "state": "answered" if items else "not_found", "items": items,
+        out = {"id": answer, "question": " / ".join(columns) or question or title, "columns": columns, "mode": mode, "state": "answered" if items else "not_found", "items": items,
                "citations": [{"number": i, **c, "name": files[c["file"]]["name"]} for i, c in enumerate(citations, 1)], "removed": removed, "warnings": warnings,
                "files": [{"id": f, "name": x["name"]} for f, x in files.items()],
                "close": [{"file": p["file"], "name": files[p["file"]]["name"], "chunk": p["id"], "n": p["n"], "label": p["label"]} for p in self._closest(question, passages)]
@@ -486,6 +501,19 @@ class Files:
                 con.execute("insert into answers values(?,?,?,?)", (answer, json.dumps(list(files)), json.dumps(out, ensure_ascii=False), time.time()))
         self.log(answer, "answer", f"{out['state']}, {len(items)} kept, {len(removed)} removed", out["stats"]["seconds"], used)
         return out
+
+    @staticmethod
+    def _cells(items: list[dict], columns: list[str], files: list[str]) -> tuple[list[dict], list[dict]]:
+        """Put each sentence in the cell of its question and of the file its quotes really come from."""
+        kept, removed = [], []
+        for item in items:
+            number = re.fullmatch(r"Q?([1-9])\b.*", item["heading"])
+            sources = {q["file"] for q in item["quotes"]}
+            if item["type"] != "text" or not number or int(number[1]) > len(columns) or len(sources) != 1:
+                removed.append({"text": item["text"], "reason": "It does not belong to one question and one file."})
+            else:
+                kept.append(item | {"heading": columns[int(number[1]) - 1], "file": sources.pop()})
+        return sorted(kept, key=lambda i: (columns.index(i["heading"]), files.index(i["file"]))), removed
 
     def _closest(self, question: str, passages: list[dict]) -> list[dict]:
         order = self.search(question, list({p["file"] for p in passages}), 3) if question else []

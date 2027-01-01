@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects</title>
+<!--style-->
+<style>
+input,select,textarea{padding:10px 12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical}label{margin:0 0 6px}h2{margin-bottom:10px;overflow-wrap:anywhere}#name:focus{outline:none}
+.plain{list-style:none;margin:0;padding:0}.plain li{display:flex;gap:6px 14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.plain li>:first-child{flex:1;min-width:0;text-align:left}
+.plain li.note>:first-child{white-space:pre-wrap}.plain input[type=checkbox]{width:18px;height:18px;margin:0 10px 0 0;vertical-align:-3px;accent-color:var(--ink)}.plain label{font:inherit}
+.add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.add input[type=text],.add input[type=search]{flex:1 1 240px;min-width:0}.add select{flex:1 1 200px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:34px}.done{color:var(--mut);text-decoration:line-through}.late{color:var(--bad);font-weight:600}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="shell">
+<!--side-->
+<div class="col">
+<header class="top"><strong>Projects</strong><a class="wine" href="/">New question</a></header>
+<main>
+  <p id="message" class="bad" role="alert"></p>
+  <div id="all">
+    <h1>Your projects</h1>
+    <p class="lead">Keep the files, answers, reports, notes and tasks of one piece of work together.</p>
+    <form id="make" class="add"><input id="newname" type="text" maxlength="80" aria-label="Name of the new project" placeholder="Name of the new project"><button class="main">Make project</button></form>
+    <ul id="projects" class="plain" style="margin-top:26px"></ul>
+    <section style="margin-top:46px"><h2>Find anything</h2>
+      <form id="search" class="add"><input id="words" type="search" maxlength="200" aria-label="Words to find" placeholder="A name, a word in a note, a question you asked"><button>Find</button></form>
+      <p id="hits" class="mut small" role="status" style="margin-top:12px"></p><ul id="found" class="plain"></ul></section>
+  </div>
+  <div id="one" hidden>
+    <button type="button" id="back" class="link">All projects</button>
+    <h1 id="name" tabindex="-1" style="margin-top:10px;overflow-wrap:anywhere"></h1>
+    <p id="about" class="lead" style="white-space:pre-wrap"></p>
+    <div class="row"><a class="wine" id="askhere" href="/files">Ask these files</a><button type="button" id="edit">Edit</button><button type="button" id="delete">Delete project</button></div>
+    <form id="change" hidden style="margin-top:18px;max-width:640px"><label for="editname">Name</label><input id="editname" type="text" maxlength="80" style="width:100%"><label for="editabout" style="margin-top:14px">What is it about?</label><textarea id="editabout" maxlength="500"></textarea><div class="row"><button>Save</button></div></form>
+    <div class="two">
+      <section><h2>Files</h2><ul id="filelist" class="plain"></ul><div class="add" id="filerow"><select id="addfile" aria-label="Add a file"></select></div></section>
+      <section><h2>Tasks</h2><ul id="tasks" class="plain"></ul><form id="newtask" class="add"><input id="tasktext" type="text" maxlength="300" aria-label="New task" placeholder="New task"><input id="due" type="date" aria-label="Due date, optional"><button>Add task</button></form></section>
+      <section><h2>Answers and reports</h2><ul id="answers" class="plain"></ul><div class="add" id="answerrow"><select id="addanswer" aria-label="Add an answer or report"></select></div></section>
+      <section><h2>Notes</h2><ul id="notes" class="plain"></ul><form id="newnote" style="margin-top:12px"><textarea id="notetext" maxlength="5000" aria-label="New note" placeholder="New note"></textarea><div class="row"><button>Add note</button></div></form></section>
+    </div>
+  </div>
+  <p class="mut small" style="margin-top:46px">Projects, notes and tasks stay on this computer and are not sent to an AI.</p>
+</main>
+</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const link = (text, go, label) => { const b = make("button", text, "link"); b.type = "button"; b.onclick = go; if (label) b.setAttribute("aria-label", label); return b; };
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+const say = text => { $("message").textContent = text || ""; };
+let data = {projects: [], known: {file: [], answer: [], report: []}}, now = null;
+
+async function api(path, body) {
+  const reply = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const out = await reply.json();
+  if (!reply.ok) throw new Error(out.error);
+  return out;
+}
+async function act(go) { say(); try { await go(); await load(); return true; } catch (e) { say(e instanceof TypeError ? "The app is not running. Start it again." : e.message); } }
+const change = (action, more) => act(() => api(`/api/projects/${action}`, {project: now.id, ...more}));
+const where = l => l.kind === "report" ? `/report/${l.id}` : `/files#${l.kind}=${l.id}`;
+function to(l) { const a = make("a", l.name); a.href = where(l); if (l.kind === "report") { a.target = "_blank"; a.rel = "noopener"; } return a; }
+const fill = (list, items, empty) => $(list).replaceChildren(...(items.length ? items : [make("li", empty, "mut")]));
+const day = text => new Date(`${text}T00:00`).toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"});
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const row = (first, ...more) => { const li = document.createElement("li"); li.append(first, ...more); return li; };
+
+function draw() {
+  const id = location.hash.slice(1), before = now?.id;
+  now = data.projects.find(p => p.id === id) || null;
+  $("all").hidden = !!now; $("one").hidden = !now;
+  if (!now) {
+    return fill("projects", data.projects.map(p => {
+      const open = p.entries.filter(e => e.kind === "task" && !e.done), late = open.filter(e => e.due && e.due < today()).length, a = make("a", p.name); a.href = `#${p.id}`;
+      const files = p.links.filter(l => l.kind === "file").length;
+      return row(a, make("span", [many(files, "file", "files"), many(p.links.length - files, "answer", "answers"), many(open.length, "open task", "open tasks")].join(", "), "mut small"), ...(late ? [make("span", `${late} late`, "late small")] : []));
+    }), "No projects yet. Type a name above to make the first one.");
+  }
+  const kind = k => now.links.filter(l => l.kind === k), off = l => link("Remove", () => change("unlink", {kind: l.kind, ref: l.id}), `Remove ${l.name} from this project`);
+  $("name").textContent = now.name; $("about").textContent = now.about; $("about").hidden = !now.about;
+  $("askhere").hidden = !kind("file").length; $("askhere").href = `/files#project=${now.id}`;
+  fill("filelist", kind("file").map(l => row(to(l), off(l))), "No files yet.");
+  fill("answers", [...kind("answer"), ...kind("report")].map(l => row(to(l), ...(l.kind === "report" ? [make("span", "Report", "mut small")] : []), off(l))), "No answers yet.");
+  const rest = k => data.known[k].filter(x => !now.links.some(l => l.kind === k && l.id === x.id)), short = t => t.length > 80 ? t.slice(0, 80) + "…" : t;
+  const files = rest("file"), answers = [...rest("answer").map(x => [`answer:${x.id}`, x.name]), ...rest("report").map(x => [`report:${x.id}`, `Report: ${x.name}`])];
+  $("addfile").replaceChildren(new Option(files.length ? "Add a file" : data.known.file.length ? "Every file is here" : "Add files on the Files page first", ""), ...files.map(x => new Option(short(x.name), x.id))); $("addfile").disabled = !files.length;
+  $("addanswer").replaceChildren(new Option(answers.length ? "Add an answer or report" : "Nothing to add yet", ""), ...answers.map(([v, t]) => new Option(short(t), v))); $("addanswer").disabled = !answers.length;
+  fill("tasks", now.entries.filter(e => e.kind === "task").map(e => {
+    const box = document.createElement("input"), label = make("label", ""), late = !e.done && e.due && e.due < today();
+    box.type = "checkbox"; box.checked = !!e.done; box.onchange = () => change("done", {id: e.id, done: box.checked}); label.append(box, make("span", e.text, e.done ? "done" : ""));
+    return row(label, ...(e.due ? [make("span", late ? `Late, ${day(e.due)}` : day(e.due), late ? "late small" : "mut small")] : []), link("Delete", () => change("remove", {id: e.id}), `Delete the task ${e.text}`));
+  }), "No tasks yet.");
+  fill("notes", now.entries.filter(e => e.kind === "note").map(e => { const li = row(make("div", e.text), link("Delete", () => { if (confirm("Delete this note? This cannot be undone.")) change("remove", {id: e.id}); }, `Delete the note ${e.text.slice(0, 40)}`)); li.className = "note"; return li; }), "No notes yet.");
+  if (before !== now.id) { $("change").hidden = true; scrollTo(0, 0); $("name").focus({preventScroll: true}); }
+}
+async function load() { data = await api("/api/projects"); draw(); }
+
+$("make").onsubmit = e => { e.preventDefault(); act(async () => { const made = await api("/api/projects/new", {name: $("newname").value}); $("newname").value = ""; location.hash = made.id; }); };
+$("search").onsubmit = e => { e.preventDefault(); act(async () => {
+  const {found, total} = await api("/api/projects/find", {words: $("words").value}), names = {project: "Project", note: "Note", task: "Task", file: "File", answer: "Answer", report: "Report"};
+  $("hits").textContent = total > found.length ? `${total} found. The first ${found.length} are shown.` : `${total} found.`;
+  $("found").replaceChildren(...found.map(f => { const a = ["project", "note", "task"].includes(f.kind) ? make("a", f.name) : to(f); if (!a.href) a.href = `#${f.id}`; return row(a, make("span", names[f.kind] + (f.in ? ` in ${f.in}` : ""), "mut small")); }));
+}); };
+$("back").onclick = () => { history.pushState(null, "", "/projects"); say(); draw(); };
+$("edit").onclick = () => { $("change").hidden = !$("change").hidden; $("editname").value = now.name; $("editabout").value = now.about; if (!$("change").hidden) $("editname").focus(); };
+$("change").onsubmit = async e => { e.preventDefault(); if (await change("change", {name: $("editname").value, about: $("editabout").value})) $("change").hidden = true; };
+$("delete").onclick = () => { if (confirm(`Delete the project ${now.name} with its notes and tasks? This cannot be undone. Its files, answers and reports stay.`)) act(async () => { await api("/api/projects/delete", {project: now.id}); history.replaceState(null, "", "/projects"); }); };
+$("addfile").onchange = () => { if ($("addfile").value) change("link", {kind: "file", ref: $("addfile").value}); };
+$("addanswer").onchange = () => { const [kind, ref] = $("addanswer").value.split(":"); if (ref) change("link", {kind, ref}); };
+$("newtask").onsubmit = async e => { e.preventDefault(); if (await change("add", {kind: "task", text: $("tasktext").value, due: $("due").value})) $("tasktext").value = $("due").value = ""; };
+$("newnote").onsubmit = async e => { e.preventDefault(); if (await change("add", {kind: "note", text: $("notetext").value})) $("notetext").value = ""; };
+addEventListener("hashchange", () => { say(); draw(); }); addEventListener("popstate", draw);
+act(async () => {});
+</script>
+<!--ai-code-->
+</html>

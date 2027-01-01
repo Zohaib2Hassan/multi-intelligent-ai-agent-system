@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from . import demo, improve, outputs, providers, search
+from . import demo, improve, outputs, projects, providers, search
 from .agents import FILE_AGENTS, IMPROVABLE, REPORT_AGENTS, SEARCH_AGENTS, Metered, add_specialist, record_report, set_paused, specialists
 from .board import Board
 from .broker import Broker
@@ -32,6 +32,7 @@ from .team import ask_team
 PAGE = Path(__file__).with_name("app.html")
 SYSTEM_PAGE = Path(__file__).with_name("system.html")
 FILES_PAGE = Path(__file__).with_name("files.html")
+PROJECTS_PAGE = Path(__file__).with_name("projects.html")
 EXAMPLE = Path(__file__).parents[2] / "examples/python-upgrade/report.html"
 TYPES = {".txt", ".md", ".html", ".htm", ".pdf"}
 MAX_BODY, MAX_FILES, MAX_QUESTION = 20_000_000, 20, 1000
@@ -533,7 +534,7 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
         def do_GET(self):
             if not self.is_local():
                 return self.reply({"error": "Not allowed."}, 403)
-            if file := {"/": PAGE, "/system": SYSTEM_PAGE, "/files": FILES_PAGE}.get(self.path):   # all pages share the look and the menu of the first one
+            if file := {"/": PAGE, "/system": SYSTEM_PAGE, "/files": FILES_PAGE, "/projects": PROJECTS_PAGE}.get(self.path):   # all pages share the look and the menu of the first one
                 first, page = PAGE.read_text(encoding="utf-8"), file.read_text(encoding="utf-8")
                 for mark, part in (("<!--style-->", r"<style>.*?</style>"), ("<!--ai-code-->", r"<script>/\*ai.*?</script>"), ("<!--side-->", r'<nav id="side".*?</nav>')):
                     page = page.replace(mark, re.search(part, first, re.DOTALL)[0])
@@ -544,6 +545,8 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         return self.reply(app.files.overview() | {"ready": app.ready()})
                     if m := re.fullmatch(r"/api/files/(\w+)(?:\?from=(\d{1,7}))?", self.path):
                         return self.reply(app.files.detail(m[1], int(m[2] or 1)))
+                    if self.path == "/api/projects":
+                        return self.reply(projects.overview(app.files, app.saved()))
                     if m := re.fullmatch(r"/api/answers/(\w+)", self.path):
                         return self.reply(app.files.saved(m[1]))
                     if m := re.fullmatch(r"/api/exports/(\w+)", self.path):
@@ -615,6 +618,10 @@ def make_server(app: App, port: int) -> ThreadingHTTPServer:
                         return self.reply(app.files.ask(data.get("question"), data.get("files"), data.get("mode", "ask"), Metered(llm, app.store, "files")))
                     if self.path == "/api/exports":
                         return self.reply(outputs.export_answer(app.files, str(data.get("answer")), data.get("format")))
+                    if self.path == "/api/projects/find":
+                        return self.reply(projects.find(app.files, data.get("words"), app.saved()))
+                    if self.path.startswith("/api/projects/"):
+                        return self.reply(projects.act(app.files, self.path.removeprefix("/api/projects/"), data, app.saved()))
                     if self.path == "/api/meaning":
                         return self.reply(app.by_meaning(data.get("on")))
                     if m := re.fullmatch(r"/api/files/(\w+)/([\w-]+)", self.path):

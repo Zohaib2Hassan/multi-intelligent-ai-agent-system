@@ -74,3 +74,12 @@ python evals/run_eval.py                 # needs pypdf and GEMINI_API_KEY, about
 
 The scorer runs the real app on invented files (`evals/make_files.py`) and writes `evals/reports/<run>.json` and `.md`. A gate that was not measured counts as not passed.
 A different model judges whether each sentence is proven. A judge can be wrong, and nobody has checked its decisions by hand yet: read `cases` in the report before you trust a score.
+
+## Table of answers and projects
+
+For a table, the code and not the AI decides the cell: the row is the file that the quotes come from, and a sentence with quotes from two files,
+or without a known question, is removed. An empty cell says "Not found in this file". That means the AI gave no proven answer. It is not proof
+that the file says nothing about it.
+
+Projects are in the files' database. Deleting a file also removes it, and the answers made from it, from every project. Deleting a project
+removes its notes and tasks, but keeps the files, answers and reports. Notes are stored as plain text on this computer.

@@ -66,6 +66,9 @@ def lines(answer: dict) -> list[tuple[str, str]]:
 def grid(answer: dict) -> list[list]:
     sources = {c["number"]: c for c in answer["citations"]}
     names = {f["id"]: f["name"] for f in answer["files"]}
+    if columns := answer.get("columns"):   # one row for each file, one column for each question
+        cell = lambda f, q: "\n".join(f"{i['text']} ({'; '.join(sources[n]['label'] for n in i['cites'])})" for i in answer["items"] if (i["file"], i["heading"]) == (f, q))
+        return [["File"] + columns] + [[name] + [cell(f, q) or "Not found in this file" for q in columns] for f, name in names.items()]
     rows: list[list] = [["Heading", "File", "Statement", "Value", "Type", "Sources"]]
     for i in answer["items"]:
         where = "; ".join(f"{sources[n]['name']}, {sources[n]['label']}" for n in i["cites"])

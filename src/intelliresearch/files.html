@@ -17,6 +17,7 @@ select{padding:9px 12px;font:inherit;color:inherit;background:var(--card);border
 .warn{margin-top:8px;padding-left:12px;border-left:3px solid var(--mark);max-width:80ch}
 #answer .item{padding:10px 0;border-top:1px solid var(--line);max-width:80ch;overflow-wrap:anywhere}.cite{margin-left:4px;font-size:14px}.value{font:600 24px/1.3 var(--head);margin:2px 0}
 .wrap{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cells th button{font:inherit;text-align:left;color:inherit;text-decoration:underline;text-underline-offset:3px}.cells td{min-width:170px}.work:has(#answer:not([hidden]) .cells){grid-template-columns:minmax(0,1fr)}.cells td p{margin:0 0 6px}
 th,td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-top:1px solid var(--line)}th{border:0;font:600 15px/1.3 var(--head)}td.n,th.n{text-align:right}
 .bar{height:10px;min-width:2px;background:var(--ink);border-radius:2px;margin-top:7px}td.wide{width:45%;min-width:110px}
 #sources li{display:grid;gap:2px}#sources q{font:17px/1.5 var(--source)}
@@ -51,6 +52,7 @@ details{margin-top:14px;max-width:90ch}summary{cursor:pointer;font-weight:600}
     <section>
       <form id="form">
         <label for="mode">What should the agents do?</label><select id="mode"></select>
+        <p id="inproject" class="warn" hidden></p>
         <label for="question" style="margin-top:20px" id="qlabel">Your question</label>
         <textarea id="question" maxlength="1000" placeholder="What does the contract say about late payment?"></textarea>
         <div class="row"><button class="main" id="go">Ask</button><span id="state" class="mut" role="status"></span></div>
@@ -60,6 +62,7 @@ details{margin-top:14px;max-width:90ch}summary{cursor:pointer;font-weight:600}
         <div id="removed"></div>
         <h3 id="stitle">Sources</h3><ol id="sources" class="plain"></ol>
         <div class="row"><label for="format" style="margin:0">Download as</label><select id="format"><option value="docx">Word</option><option value="xlsx">Excel</option><option value="csv">CSV</option><option value="html">Web page</option><option value="md">Markdown</option><option value="txt">Text</option><option value="json">JSON</option></select><button id="save">Download</button></div>
+        <div class="row" id="keeprow"><label for="keep" style="margin:0">Keep in project</label><select id="keep"></select></div>
         <p id="stats" class="mut small" style="margin-top:14px"></p>
       </div>
     </section>
@@ -164,7 +167,44 @@ async function load() {
   $("log").replaceChildren(...data.log.map(l => make("li", `${l.job || "all"}: ${l.step}, ${l.result}${l.seconds ? `, ${l.seconds.toFixed(1)} s` : ""}${l.tokens ? `, ${l.tokens.toLocaleString()} tokens` : ""}`)));
   if (data.files.some(f => BUSY.includes(f.status))) timer = setTimeout(load, 700);
 }
-function kind() { const ask = $("mode").value === "ask"; $("qlabel").textContent = ask ? "Your question" : "Anything special? (optional)"; $("question").placeholder = ask ? "What does the contract say about late payment?" : "Focus on the costs"; $("go").textContent = ask ? "Ask" : "Start"; }
+function kind() {
+  const mode = $("mode").value, [label, example, go] = {ask: ["Your question", "What does the contract say about late payment?", "Ask"], table: ["Your questions, one on each line (up to 6)", "When does it end?\nWho pays for repairs?", "Make the table"]}[mode] || ["Anything special? (optional)", "Focus on the costs", "Start"];
+  $("qlabel").textContent = label; $("question").placeholder = example; $("go").textContent = go;
+}
+// One row for each file, one column for each question. A click on a question sorts by it.
+function cells(a) {
+  const table = make("table", "", "cells"), wrap = make("div", "", "wrap"), say = (f, q) => a.items.filter(i => i.file === f.id && i.heading === q);
+  let by = -1, back = false;
+  const key = f => by < 0 ? f.name : say(f, a.columns[by]).map(i => i.text).join(" ");
+  const draw = () => {
+    const head = document.createElement("tr");
+    head.append(...["File", ...a.columns].map((q, i) => { const th = document.createElement("th"); th.scope = "col"; th.ariaSort = i - 1 === by ? back ? "descending" : "ascending" : "none"; th.append(link(q, () => { back = by === i - 1 && !back; by = i - 1; draw(); table.querySelectorAll("th button")[i].focus(); })); return th; }));
+    const rows = [...a.files].sort((x, y) => { const [p, q] = [key(x), key(y)]; return !p - !q || p.localeCompare(q, undefined, {numeric: true}) * (back ? -1 : 1); });   // empty cells stay last
+    table.replaceChildren(head, ...rows.map(f => { const tr = document.createElement("tr"); tr.append(make("td", f.name), ...a.columns.map(q => { const td = document.createElement("td"), list = say(f, q);
+      if (!list.length) td.append(make("span", "Not found in this file", "mut small"));
+      list.forEach(i => { const p = make("p", i.text); p.append(...cites(a, i.cites)); if (i.kind === "inferred") p.append(make("span", " Worked out by the AI", "mut small")); td.append(p); }); return td; })); return tr; }));
+  };
+  draw(); wrap.append(table); return wrap;
+}
+const keepSafely = async go => { try { await go(); } catch (e) { explain(e); } };
+let projects = [], inside = "";
+async function loadProjects() {
+  projects = (await api("/api/projects")).projects;
+  const mine = projects.find(p => p.id === inside);
+  $("keeprow").hidden = !projects.length; $("keep").replaceChildren(new Option("Choose a project", ""), ...projects.map(p => new Option(p.name, p.id)));
+  $("inproject").hidden = !mine; if (!mine) return;
+  $("inproject").replaceChildren(`Answers are kept in the project ${mine.name}. `, link("Stop", () => { inside = ""; history.replaceState(null, "", "/files"); loadProjects(); }));
+  return mine;
+}
+async function keep(project) { await api("/api/projects/link", {project, kind: "answer", ref: answer.id}); $("keep").value = project; say(); $("state").textContent = `Kept in ${projects.find(p => p.id === project).name}.`; }
+async function arrive() {   // from the Projects page: #project=ID, #answer=ID or #file=ID
+  const [what, id] = location.hash.slice(1).split("=");
+  if (!/^\w+$/.test(id || "")) return loadProjects();
+  if (what === "project") { inside = id; const p = await loadProjects(); if (p) { chosen.clear(); p.links.filter(l => l.kind === "file").slice(0, 10).forEach(l => chosen.add(l.id)); drawFiles(); buttons(); } return; }
+  await loadProjects();
+  if (what === "answer") show(await api(`/api/answers/${id}`));
+  if (what === "file") await view(id);
+}
 
 function cites(a, numbers) { return numbers.map(n => { const c = a.citations.find(c => c.number === n), b = link(String(n), () => view(c.file, c), `Source ${n}: ${c.name}, ${c.label}`); b.classList.add("cite"); b.title = `${c.name}, ${c.label}\n${c.quote.slice(0, 200)}`; return b; }); }
 function result(a, i) {
@@ -185,6 +225,7 @@ function show(a) {
   $("warnings").replaceChildren(...a.warnings.slice(0, 8).map(w => make("p", w, "warn small")));
   const out = [];
   if (a.state === "not_found") { out.push(make("p", "The chosen files do not answer this.")); if (a.close.length) { const p = make("p", "The closest places: ", "mut"); a.close.forEach((c, i) => p.append(i ? "; " : "", link(`${c.name}, ${c.label}`, () => view(c.file, c)))); out.push(p); } }
+  if (a.columns?.length && a.items.length) out.push(cells(a));
   const sides = a.mode === "compare" && a.items.some(i => i.file);
   if (sides) {
     const heads = [...new Set(a.items.filter(i => i.file).map(i => i.heading || "Other"))], table = document.createElement("table"), top = document.createElement("tr"), wrap = make("div", "", "wrap");
@@ -193,7 +234,7 @@ function show(a) {
     wrap.append(table); out.push(wrap);
   }
   let last = "";
-  a.items.filter(i => !(sides && i.file)).forEach(i => { if (i.heading && i.heading !== last) out.push(make("h3", last = i.heading)); out.push(result(a, i)); });
+  a.items.filter(i => !a.columns?.length && !(sides && i.file)).forEach(i => { if (i.heading && i.heading !== last) out.push(make("h3", last = i.heading)); out.push(result(a, i)); });
   $("items").replaceChildren(...out);
   $("removed").replaceChildren();
   if (a.removed.length) { const d = document.createElement("details"); d.append(make("summary", `${many(a.removed.length, "sentence was", "sentences were")} removed by the checks`), ...a.removed.map(r => { const p = make("p", "", "small"); p.style.marginTop = "8px"; p.append(make("s", r.text), make("div", r.reason, "mut")); return p; })); $("removed").append(d); }
@@ -245,11 +286,13 @@ $("save").onclick = () => act(async () => { location.href = (await api("/api/exp
 $("form").onsubmit = async e => {
   e.preventDefault(); if ($("go").disabled) return;
   asking = true; buttons(); $("state").textContent = "One agent reads and another checks. This takes about 10 seconds.";
-  await act(async () => show(await api("/api/query", {question: $("question").value, files: [...chosen], mode: $("mode").value})));
-  asking = false; buttons();
+  let after; await act(async () => { show(await api("/api/query", {question: $("question").value, files: [...chosen], mode: $("mode").value})); if (inside) after = () => keep(inside); });
+  asking = false; buttons(); if (after) await keepSafely(after);
 };
 for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(kind, e => { e.preventDefault(); $("drop").classList.toggle("over", kind === "dragover"); if (kind === "drop") add([...e.dataTransfer.files]); });
-load();
+$("keep").onchange = () => { if ($("keep").value) keepSafely(() => keep($("keep").value)); };
+load().then(arrive).catch(explain);
+addEventListener("hashchange", () => arrive().catch(explain));
 </script>
 <!--ai-code-->
 </html>

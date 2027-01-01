@@ -1,5 +1,5 @@
 """The pages in a real browser, with a scripted AI. Needs playwright and Chrome, otherwise it is skipped. No AI key."""
-import os, sys, tempfile, threading, unittest
+import io, os, sys, tempfile, threading, unittest
 from unittest import mock
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parents[1] / p) for p in ("src", "evals", "tests")]
@@ -234,6 +234,46 @@ class FilesPage(Page):
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375)
         self.page.focus("#question"); self.page.keyboard.type("Notice?"); self.page.keyboard.press("Tab"); self.page.keyboard.press("Enter")
         expect(self.page.locator("#items")).to_contain_text("60 days")
+
+
+
+class ProjectsPage(Page):
+    path = "/projects"
+    llm = staticmethod(lambda: Model({"sentences": [
+        {"text": "The rent is 700 euros.", "heading": "Q1", "file": "F2", "kind": "stated", "cites": [{"passage": "P2", "quote": "The rent is 700 euros."}]},
+        {"text": "The rent is 500 euros.", "heading": "Q1", "file": "F1", "kind": "stated", "cites": [{"passage": "P1", "quote": "The rent is 500 euros."}]},
+        {"text": "Pets are not allowed.", "heading": "Q2", "file": "F2", "kind": "stated", "cites": [{"passage": "P2", "quote": "Pets are not allowed."}]}]}))
+
+    def test_a_whole_project(self):
+        page = self.page
+        expect(page.locator("#projects")).to_contain_text("No projects yet"); expect(page.locator("#side [aria-current]")).to_have_text("Projects")
+        for name, text in (("b.md", "The rent is 500 euros."), ("a.md", "The rent is 700 euros. Pets are not allowed.")):
+            self.app.files.receive(io.BytesIO(text.encode()), len(text), name)
+        for _ in range(300):
+            if not self.app.files.rows("select 1 from files where status in ('queued','reading','indexing')"): break
+            page.wait_for_timeout(30)
+        page.fill("#newname", "New <b>flat</b>"); page.press("#newname", "Enter")
+        expect(page.locator("#name")).to_have_text("New <b>flat</b>")   # shown as text, never as markup
+        page.select_option("#addfile", label="b.md"); expect(page.locator("#filelist li")).to_have_count(1)
+        page.select_option("#addfile", label="a.md"); expect(page.locator("#filelist li")).to_have_count(2); expect(page.locator("#addfile")).to_be_disabled()
+        page.fill("#tasktext", "Call the owner"); page.fill("#due", "2020-01-02"); page.press("#tasktext", "Enter")
+        expect(page.locator("#tasks .late")).to_contain_text("Late"); page.get_by_label("Call the owner", exact=True).check(); expect(page.locator("#tasks .late")).to_have_count(0)
+        page.fill("#notetext", "Near the school"); page.get_by_role("button", name="Add note").click(); expect(page.locator("#notes")).to_contain_text("Near the school")
+        page.click("#askhere")
+        expect(page.locator("#state")).to_have_text("Uses 2 files."); expect(page.locator("#inproject")).to_contain_text("New <b>flat</b>")
+        page.select_option("#mode", "table"); page.fill("#question", "How much is the rent?\nAre pets allowed?"); page.click("#go")
+        rows = page.locator(".cells tr"); expect(rows).to_have_count(3); expect(rows.nth(1)).to_contain_text("a.md"); expect(rows.nth(2)).to_contain_text("Not found in this file")
+        page.locator(".cells th button").nth(1).click(); expect(rows.nth(1)).to_contain_text("b.md")   # 500 before 700
+        page.locator(".cells th button").nth(2).click(); page.locator(".cells th button").nth(2).click(); expect(rows.nth(2)).to_contain_text("Not found")   # empty cells stay last
+        rows.nth(1).locator(".cite").first.click(); expect(page.locator("#parts mark")).to_be_visible()
+        with page.expect_download(): page.select_option("#format", "xlsx"); page.click("#save")
+        expect(page.locator("#keep")).not_to_have_value("")
+        page.click("#side a[href='/projects']"); page.locator("#projects a").click(); expect(page.locator("#answers")).to_contain_text("How much is the rent?")
+        page.locator("#answers a").click(); expect(page.locator(".cells")).to_be_visible()   # opens the kept answer
+        page.click("#side a[href='/projects']"); page.fill("#words", "school"); page.press("#words", "Enter"); expect(page.locator("#found")).to_contain_text("Note in New")
+        page.locator("#found a").click(); expect(page.locator("#name")).to_be_visible(); page.click("#delete")
+        expect(page.locator("#projects")).to_contain_text("No projects yet"); self.assertEqual(len(self.app.files.rows("select id from files")), 2)
+        self.assertEqual(self.problems, [])
 
 
 if __name__ == "__main__":
