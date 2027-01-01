@@ -38,6 +38,7 @@ question and press Enter, or add your own documents and read the report. On othe
   through the output gate again. If the claims do not answer the question, it says so.
 - **Gemini or Claude** in the menu: with Claude you also choose Opus 5.6, Sonnet 5.6 or Haiku 5.5. The choice is used on every page and your documents
   go to that company. Claude needs `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com/) and costs money for each question.
+- **Open Irys** opens the Irys website in a new tab and copies your question, so you can paste it there. Its answers are not checked by this app.
 - **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about
   almost anything. Very long articles are shortened, and the app says so. Your topic is sent to Wikipedia.
 - **Quick** needs no documents. **More detail** makes it longer. It is the model's own answer and is marked "Not checked".

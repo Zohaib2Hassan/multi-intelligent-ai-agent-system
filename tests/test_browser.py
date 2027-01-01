@@ -103,6 +103,18 @@ class AskPage(Page):
             click("Gemini"); expect(page.locator("#ai")).to_be_hidden()
         self.assertEqual(self.app.store.setting("ai_model", "x"), ""); self.assertEqual(self.problems, [])
 
+    def test_irys_opens_with_the_question_copied(self):
+        page = self.page
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        page.context.route("https://core.iqidis.ai/**", lambda route: route.fulfill(body="Irys"))   # never the real site
+        page.locator("#question").fill("What does the contract say?")
+        with page.context.expect_page() as opened: page.locator("#irys").click()
+        self.assertEqual(opened.value.url, "https://core.iqidis.ai/")   # the question is not in the address
+        opened.value.close()
+        expect(page.locator("#message")).to_contain_text("copied")
+        self.assertEqual(page.evaluate("navigator.clipboard.readText()"), "What does the contract say?")
+        expect(page.get_by_label("Gemini")).to_be_checked()
+
     def test_page_file_without_the_app(self):
         self.page.goto((Path(__file__).parents[1] / "src/intelliresearch/app.html").as_uri())
         expect(self.page.locator("#message")).to_contain_text("Start App.bat")
