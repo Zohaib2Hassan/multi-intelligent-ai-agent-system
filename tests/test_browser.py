@@ -103,17 +103,27 @@ class AskPage(Page):
             click("Gemini"); expect(page.locator("#ai")).to_be_hidden()
         self.assertEqual(self.app.store.setting("ai_model", "x"), ""); self.assertEqual(self.problems, [])
 
-    def test_irys_opens_with_the_question_copied(self):
-        page = self.page
-        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-        page.context.route("https://core.iqidis.ai/**", lambda route: route.fulfill(body="Irys"))   # never the real site
-        page.locator("#question").fill("What does the contract say?")
-        with page.context.expect_page() as opened: page.locator("#irys").click()
-        self.assertEqual(opened.value.url, "https://core.iqidis.ai/")   # the question is not in the address
-        opened.value.close()
-        expect(page.locator("#message")).to_contain_text("copied")
-        self.assertEqual(page.evaluate("navigator.clipboard.readText()"), "What does the contract say?")
-        expect(page.get_by_label("Gemini")).to_be_checked()
+    def test_irys_and_google_open_their_own_site(self):
+        page, pages = self.page, self.page.context
+        pages.grant_permissions(["clipboard-read", "clipboard-write"])
+        for site in ("https://core.iqidis.ai/**", "https://www.google.com/**"):
+            pages.route(site, lambda route: route.fulfill(body="stand-in"))   # never the real site
+        click = lambda name: page.locator("#aibox label", has_text=name).click()
+        question = "Is 5% & more allowed?"
+        for name, address in (("Irys", "https://core.iqidis.ai/"), ("Google", "https://www.google.com/search?q=Is%205%25%20%26%20more%20allowed%3F")):
+            click(name); expect(page.locator("#hint")).to_contain_text(f"Opens {name}"); expect(page.locator("#modes")).to_be_hidden()
+            expect(page.locator("#goes")).to_have_text(f"Your question goes to {name} when you ask there")
+            page.fill("#question", ""); page.click("#send"); expect(page.locator("#message")).to_contain_text("Please type a question")
+            page.fill("#question", question)
+            with pages.expect_page() as opened: page.click("#send")
+            opened.value.wait_for_url(address); opened.value.close()
+            expect(page.locator("#message")).to_contain_text(f"{name} opened"); expect(page.get_by_role("radio", name=name)).to_be_checked()
+        self.assertEqual(page.evaluate("navigator.clipboard.readText()"), question)
+        page.click("#new"); expect(page.locator("#hint")).to_contain_text("Opens Google")
+        self.assertEqual(self.app.job["state"], "idle")   # our own AI was not asked
+        click("Gemini"); expect(page.locator("#modes")).to_be_visible(); expect(page.locator("#hint")).to_contain_text("checks every sentence")
+        page.goto(page.url + "files"); expect(page.locator("#aibox label", has_text="Google")).to_be_hidden()
+        self.assertEqual(self.problems, [])
 
     def test_page_file_without_the_app(self):
         self.page.goto((Path(__file__).parents[1] / "src/intelliresearch/app.html").as_uri())
