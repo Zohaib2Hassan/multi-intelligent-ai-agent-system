@@ -132,6 +132,9 @@ required packages, so this is plain HTTP and not the `anthropic` package. The pr
 Irys and Google in the menu are not connected AIs. Pressing send only opens their website: Irys has a waiting list for its API and forbids
 automatic use of its website, and Google Search inside Gemini is refused for a free key (HTTP 429).
 
+A Claude key can be typed into the app. It is tried with a free request first, then kept in the Windows settings of that person, like the other
+keys. Windows does not encrypt it there. The app never logs it or sends it back to the page. The app never signs in to a website for anyone.
+
 The AI chosen in the menu is saved as the setting `ai_model`. While Claude is chosen, a Gemini model set for one agent waits.
 
 If you choose a backup model, it is used when the first one reports a limit, an outage, a refused key or a missing model. It is off

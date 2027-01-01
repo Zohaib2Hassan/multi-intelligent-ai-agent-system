@@ -37,7 +37,8 @@ question and press Enter, or add your own documents and read the report. On othe
 - **Ask another question about this report** answers from the claims that passed, with links to their proof. Each sentence goes
   through the output gate again. If the claims do not answer the question, it says so.
 - **Gemini or Claude** in the menu: with Claude you also choose Opus 5.6, Sonnet 5.6 or Haiku 5.5. The choice is used on every page and your documents
-  go to that company. Claude needs `ANTHROPIC_API_KEY` from the [Claude Console](https://platform.claude.com/) and costs money for each question.
+  go to that company. The first time, choosing Claude opens a box for your key from the [Claude Console](https://platform.claude.com/). It is saved as
+  `ANTHROPIC_API_KEY` in your Windows settings. "Change key" in the model list replaces or removes it. Claude costs money for each question.
 - **Irys** and **Google** in the same menu open their own website with your question when you press send. Irys needs you to paste it.
   This app does not check what you read there.
 - **Any topic** adds the best matching English Wikipedia article as a document, so you can get a report with proof about

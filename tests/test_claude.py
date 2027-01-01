@@ -27,7 +27,7 @@ class Claude(unittest.TestCase):
             def send(self, code, data):
                 self.send_response(code); self.end_headers(); self.wfile.write(json.dumps(data).encode())
             def do_GET(self):
-                outer.seen.append((self.path, dict(self.headers), None)); self.send(200, {"data": [{"id": "claude-opus-5-6"}]})
+                outer.seen.append((self.path, {k.lower(): v for k, v in self.headers.items()}, None)); self.send(200, {"data": [{"id": "claude-opus-5-6"}]})
             def do_POST(self):
                 outer.seen.append((self.path, {k.lower(): v for k, v in self.headers.items()}, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
                 self.send(*outer.replies.pop(0))
@@ -91,6 +91,28 @@ class Claude(unittest.TestCase):
             self.assertEqual([c["missing"] for c in providers.choices()], [""] + ["ANTHROPIC_API_KEY"] * 3)
             app = App(self.folder / "b", demo.ScriptedLLM); self.addCleanup(app.files.pool.shutdown)
             with self.assertRaisesRegex(ValueError, "ANTHROPIC_API_KEY"): app.admin("ai", {"model": "anthropic:claude-opus-5-6"})
+
+
+    @unittest.skipUnless(os.name == "nt", "Windows only")
+    def test_the_key_is_kept_in_the_windows_settings_of_this_person(self):
+        import winreg
+        from intelliresearch.app import save_key
+        with mock.patch("winreg.OpenKey") as place, mock.patch("winreg.SetValueEx") as write, mock.patch("winreg.DeleteValue", side_effect=FileNotFoundError) as remove:
+            save_key("ANTHROPIC_API_KEY", "new"); self.assertEqual(os.environ["ANTHROPIC_API_KEY"], "new")
+            save_key("ANTHROPIC_API_KEY", ""); self.assertNotIn("ANTHROPIC_API_KEY", os.environ)
+        self.assertEqual(place.call_args.args[:2], (winreg.HKEY_CURRENT_USER, "Environment"))
+        self.assertEqual((write.call_args.args[1:], remove.call_count), (("ANTHROPIC_API_KEY", 0, winreg.REG_SZ, "new"), 1))
+
+    def test_connect_needs_a_working_connection(self):
+        app = App(self.folder / "c", demo.ScriptedLLM); self.addCleanup(app.files.pool.shutdown)
+        with mock.patch("intelliresearch.app.save_key") as save:
+            for bad in (None, 5, "", "a b" * 20, "x" * 400, "key\r\nHost: other-" + "x" * 20):
+                with self.assertRaises(ValueError): app.admin("connect", {"key": bad})
+            with mock.patch.object(ClaudeLLM, "list_models", side_effect=LLMError("timed out")), self.assertRaisesRegex(ValueError, "not saved"):
+                app.admin("connect", {"key": "k" * 40})
+            save.assert_not_called()
+            app.admin("connect", {"key": " " + "k" * 40 + " "}); save.assert_called_once_with("ANTHROPIC_API_KEY", "k" * 40)
+        self.assertEqual(self.seen[-1][1]["x-api-key"], "k" * 40)   # the key was tried before it was kept
 
 
 if __name__ == "__main__":

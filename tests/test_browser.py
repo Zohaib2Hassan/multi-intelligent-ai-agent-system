@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parents[1] / p) for p in ("src", "evals", "tests")]
 import make_files as made
 from intelliresearch import demo, formats, providers
+from intelliresearch.llm import LLMError
 from intelliresearch.app import App, make_server
 from test_files import NOTICE, Model
 
@@ -85,16 +86,16 @@ class AskPage(Page):
 
     def test_choosing_an_ai(self):
         page = self.page
-        click = lambda name: page.locator("#aibox label", has_text=name).click()
+        click = lambda name: page.locator("#aibox .picks label", has_text=name).click()
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "IR_BASE_URL": ""}):
-            page.reload(); expect(page.locator("#ai option")).to_have_count(3)
+            page.reload(); expect(page.locator("#ai option")).to_have_count(4)
             click("Claude")
-            expect(page.locator("#message")).to_contain_text("ANTHROPIC_API_KEY")
+            expect(page.locator("#connect")).to_be_visible(); page.click("#keyclose")
             expect(page.get_by_label("Gemini")).to_be_checked(); expect(page.locator("#ai")).to_be_hidden()
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "IR_BASE_URL": ""}):
             click("Claude")
             expect(page.locator("#goes")).to_contain_text("Anthropic charges"); expect(page.locator("#message")).to_be_empty()
-            expect(page.locator("#ai option")).to_have_text(["Opus 5.6", "Sonnet 5.6", "Haiku 5.5"])
+            expect(page.locator("#ai option")).to_have_text(["Opus 5.6", "Sonnet 5.6", "Haiku 5.5", "Change key"])
             page.select_option("#ai", "anthropic:claude-sonnet-5-6"); expect(page.locator("#ai")).to_be_enabled()
             for path in ("files", "system"):   # the same on every page
                 page.goto(page.url.rsplit("/", 1)[0] + "/" + path)
@@ -103,12 +104,31 @@ class AskPage(Page):
             click("Gemini"); expect(page.locator("#ai")).to_be_hidden()
         self.assertEqual(self.app.store.setting("ai_model", "x"), ""); self.assertEqual(self.problems, [])
 
+    def test_connecting_claude_once(self):
+        page, kept, secret = self.page, {}, "sk-ant-pretend-key-0123456789"
+        keep = lambda name, value: (kept.update({name: value}), os.environ.update({name: value}))
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "", "IR_BASE_URL": ""}), mock.patch("intelliresearch.app.save_key", keep), \
+                mock.patch("intelliresearch.llm.ClaudeLLM.list_models", side_effect=[LLMError("HTTP Error 401: Unauthorized"), ["m"]]):
+            page.reload(); page.locator("#aibox .picks label", has_text="Claude").click()
+            expect(page.locator("#connect")).to_be_visible(); self.assertEqual(page.get_attribute("#key", "type"), "password")
+            page.fill("#key", "short"); page.click("#keysave"); expect(page.locator("#keynote")).to_contain_text("does not look like a key")
+            page.fill("#key", secret); page.click("#keysave"); expect(page.locator("#keynote")).to_contain_text("did not accept"); self.assertEqual(kept, {})
+            page.click("#keysave"); expect(page.locator("#message")).to_contain_text("Claude is connected"); expect(page.locator("#connect")).to_be_hidden()
+            self.assertEqual(kept, {"ANTHROPIC_API_KEY": secret}); expect(page.get_by_role("radio", name="Claude")).to_be_checked()
+            self.assertEqual(self.app.llm().model, "claude-opus-5-6")
+            self.assertEqual(page.input_value("#key"), ""); self.assertNotIn(secret, page.content())
+            self.assertNotIn(secret, page.evaluate("Promise.all(['/status', '/system/data'].map(u => fetch(u).then(r => r.text()))).then(t => t.join())"))
+            page.goto(page.url + "files"); page.select_option("#ai", "key"); page.click("#keyremove")   # the same box on every page
+            expect(page.locator("#message")).to_contain_text("removed"); expect(page.get_by_role("radio", name="Gemini")).to_be_checked()
+            self.assertEqual(kept, {"ANTHROPIC_API_KEY": ""}); self.assertEqual(self.app.store.setting("ai_model", ""), "")
+        self.problems = [p for p in self.problems if "400" not in p]; self.assertEqual(self.problems, [])
+
     def test_irys_and_google_open_their_own_site(self):
         page, pages = self.page, self.page.context
         pages.grant_permissions(["clipboard-read", "clipboard-write"])
         for site in ("https://core.iqidis.ai/**", "https://www.google.com/**"):
             pages.route(site, lambda route: route.fulfill(body="stand-in"))   # never the real site
-        click = lambda name: page.locator("#aibox label", has_text=name).click()
+        click = lambda name: page.locator("#aibox .picks label", has_text=name).click()
         question = "Is 5% & more allowed?"
         for name, address in (("Irys", "https://core.iqidis.ai/"), ("Google", "https://www.google.com/search?q=Is%205%25%20%26%20more%20allowed%3F")):
             click(name); expect(page.locator("#hint")).to_contain_text(f"Opens {name}"); expect(page.locator("#modes")).to_be_hidden()
@@ -122,13 +142,13 @@ class AskPage(Page):
         page.click("#new"); expect(page.locator("#hint")).to_contain_text("Opens Google")
         self.assertEqual(self.app.job["state"], "idle")   # our own AI was not asked
         click("Gemini"); expect(page.locator("#modes")).to_be_visible(); expect(page.locator("#hint")).to_contain_text("checks every sentence")
-        page.goto(page.url + "files"); expect(page.locator("#aibox label", has_text="Google")).to_be_hidden()
+        page.goto(page.url + "files"); expect(page.locator("#aibox .picks label", has_text="Google")).to_be_hidden()
         self.assertEqual(self.problems, [])
 
     def test_page_file_without_the_app(self):
         self.page.goto((Path(__file__).parents[1] / "src/intelliresearch/app.html").as_uri())
         expect(self.page.locator("#message")).to_contain_text("Start App.bat")
-        self.page.locator("#aibox label", has_text="Claude").click()
+        self.page.locator("#aibox .picks label", has_text="Claude").click()
         expect(self.page.locator("#message")).to_contain_text("not running"); expect(self.page.get_by_label("Gemini")).to_be_checked()
 
     def test_missing_question_or_document_is_explained(self):

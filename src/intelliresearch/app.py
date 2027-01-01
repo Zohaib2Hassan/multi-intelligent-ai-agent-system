@@ -21,7 +21,7 @@ from .board import Board
 from .broker import Broker
 from .files import Files
 from .formats import MAX_FILE
-from .llm import ChatLLM, LLMError
+from .llm import ChatLLM, ClaudeLLM, LLMError
 from .report import CSS, render
 from .roles import ROLES, check_role
 from .sources import fetch, html_text, look_up, pdf_text
@@ -93,6 +93,24 @@ def read_request(data) -> tuple[str, dict[str, str]]:
             raise ValueError(f"Two documents are called {name}. Please rename one.")
         documents[name] = text
     return question, documents
+
+
+def save_key(name: str, value: str) -> None:
+    """Keep a key where load_key looks: the person's own Windows settings. Elsewhere it lasts until the app closes."""
+    if os.name == "nt":
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_SET_VALUE) as key:
+            if value:
+                winreg.SetValueEx(key, name, 0, winreg.REG_SZ, value)
+            else:
+                try:
+                    winreg.DeleteValue(key, name)
+                except FileNotFoundError:
+                    pass
+    if value:
+        os.environ[name] = value
+    else:
+        os.environ.pop(name, None)
 
 
 class App:
@@ -391,6 +409,25 @@ class App:
                 raise ValueError(f"{found['label']} is not connected yet. Save your key under the name {found['missing']}, then start the app again.")
             store.set("ai_model", found["id"])
             store.event(f"You chose {found['label']}.", "MODEL_UPDATED")
+        elif action == "connect":   # the key is never logged or sent back to the page
+            title, address, name = providers.PROVIDERS["anthropic"]
+            key = data.get("key")
+            if not isinstance(key, str) or not re.fullmatch(r"[\w-]{20,300}", key := key.strip(), re.ASCII):
+                raise ValueError("That does not look like a key. Copy the whole key from the Claude Console.")
+            try:
+                ClaudeLLM(address, "any", key).list_models()   # free
+            except LLMError as exc:
+                if re.search(r"HTTP Error 40[13]", str(exc)):
+                    raise ValueError("Claude did not accept this key. Copy the whole key again, or make a new one.") from None
+                raise ValueError("Claude could not be reached, so the key was not saved. Try again in a moment.") from None
+            save_key(name, key)
+            store.event(f"You connected {title}.", "MODEL_UPDATED")
+        elif action == "disconnect":
+            title, _, name = providers.PROVIDERS["anthropic"]
+            save_key(name, "")
+            if store.setting("ai_model", "").startswith("anthropic:"):
+                store.set("ai_model", "")
+            store.event(f"You removed the key of {title}.", "MODEL_UPDATED")
         elif action == "backup-model":
             model = data.get("model")
             if model != "" and not store.rows("select id from models where id=?", str(model)):
