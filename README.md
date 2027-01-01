@@ -73,7 +73,7 @@ What they find becomes ordinary documents, so every fact passes the same checks 
 sentence to its source, names failed searches, and shows where sources disagree. If the sources prove nothing, it says so and gives
 the AI's own answer, marked "Not checked".
 
-- **Without a web search key, some subjects are not covered well**, such as local prices, law, sport and general news.
+- **Without a web search key, some subjects are not covered well**, such as local prices, law, sport and small local news.
 - **Google Search is off at first** and shown apart from the checked answer, because Google's terms do not allow saving or analysing its
   results. With the free key used for testing, Google refused every search, so a real Google answer has not been seen in this app.
 - At most six sources are read for one question. Pages that forbid programs in robots.txt are skipped.
@@ -107,7 +107,7 @@ role cannot get a rejected claim into the report. The roles have been tried by h
 
 ## Agents that work together and improve under control
 
-The **Control page** in the app shows 29 agents: ten that make reports and answers, seven that search, and twelve specialists. You can add your own.
+The **Control page** in the app shows 32 agents: ten that make reports and answers, eight that search, two that read files, and twelve specialists. You can add your own.
 
 - **Team:** a Coordinator picks up to three specialists, gives each a part, lets them object to each other's
   answers, and joins the result. The answer is marked "Not checked by code".
@@ -194,8 +194,8 @@ That bug has since been fixed, but the fix has not been benchmarked.
 - The code checks prove a quote exists, not that it means what the claim says. The Skeptic judges that, and
   it is a model that can be wrong.
 - A source can itself be wrong. This system checks faithfulness to sources, not truth.
-- It reads web pages you give it and can look up one Wikipedia article at a time, but does not search the rest of the web. Wikipedia
-  can be wrong, and the checks only show that a claim matches the article. It cannot read scanned PDFs.
+- Without a Tavily key it searches only the services in the table above, not the whole web. Wikipedia and other pages can be wrong, and
+  the checks only show that a claim matches its page. It cannot read scanned PDFs.
 - The second try was added after both benchmarks and has only been checked on development data, not benchmarked.
 - It does not notice when two sources describe different versions of the same thing. On the Irys documents it
   reports both $4.64 and $1.30 per task without explaining that they come from different benchmark runs.
