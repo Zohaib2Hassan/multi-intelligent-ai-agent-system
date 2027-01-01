@@ -100,6 +100,7 @@ const say = text => { $("message").textContent = text || ""; };
 const num = v => typeof v === "number" ? v.toLocaleString([], {maximumFractionDigits: 6}) : v;
 const STATE = {queued: "Waiting to be read", reading: "Reading", indexing: "Preparing the search", supported: "Ready", partial: "Partly read", unsupported: "Cannot be read", encrypted: "Locked with a password", failed: "Failed"};
 const BUSY = ["queued", "reading", "indexing"], READY = ["supported", "partial"];
+const seen = new Set();   // files that were in the list before
 let data = {files: []}, answer = null, open = null, timer, asking = false;
 
 async function api(path, body, method) {
@@ -131,7 +132,11 @@ function send(file) {
 async function add(files) { say(); for (const f of files) await send(f); }
 
 function drawFiles() {
-  for (const id of chosen) if (!data.files.some(f => f.id === id && !["failed", "unsupported", "encrypted"].includes(f.status))) chosen.delete(id);
+  for (const id of chosen) {   // a file that was just sent may be missing from an older list, so it stays chosen
+    const f = data.files.find(f => f.id === id);
+    if (f ? ["failed", "unsupported", "encrypted"].includes(f.status) : seen.has(id)) chosen.delete(id);
+  }
+  data.files.forEach(f => seen.add(f.id));
   $("allrow").hidden = !data.files.length;
   $("mine").replaceChildren(...(data.files.length ? data.files.map(f => {
     const li = document.createElement("li"), box = document.createElement("input"), info = document.createElement("div"), label = make("label", f.name), acts = make("div", "", "acts");

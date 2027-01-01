@@ -194,6 +194,11 @@ class FilesPage(Page):
     def row(self, name):
         return self.page.locator("#mine li").filter(has=self.page.get_by_text(name, exact=True))
 
+    def test_a_file_just_sent_stays_chosen(self):
+        self.drop("contract.md"); expect(self.page.locator("#state")).to_have_text("Uses 1 file.")
+        self.assertEqual(self.page.evaluate("chosen.add('justsent'), drawFiles(), chosen.size"), 2)   # not in the list yet
+        self.assertEqual(self.page.evaluate("seen.add('justsent'), drawFiles(), chosen.size"), 1)   # deleted since
+
     def test_drop_ask_jump_and_delete(self):
         self.drop("contract.md", "offer.md")
         self.row("offer.md").get_by_role("checkbox").uncheck()
